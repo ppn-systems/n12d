@@ -29,6 +29,8 @@ and speaks the encrypted WebSocket your server already has.
   their own.
 - **It tells you what is wrong.** Spikes and leaks are found in your browser and summed up in one verdict.
 - **Your own limits.** Say how high or low a number may go, and for how long, and a breach becomes part of that verdict.
+- **It calls you back.** With the dashboard open in the background, a notification tells you about a critical problem or a lost
+  connection. No push service involved.
 - **Days of history.** Read back what the server recorded, or record a session yourself and export it as CSV.
 - **English and Tiếng Việt**, light and dark, switched without losing a sample.
 

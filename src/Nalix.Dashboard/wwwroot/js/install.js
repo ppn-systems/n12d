@@ -25,6 +25,8 @@ window.n12dInstall = (() => {
   });
 
   return {
+    ios,
+    standalone,
     // Answers with the state instead of calling back: the component may be gone again before a call arrives.
     watch(ref) {
       watchers.add(ref);

@@ -1,0 +1,43 @@
+@inject DashboardStore Store
+@inject INotificationCenter Center
+@implements IDisposable
+
+@* The switch is on only when notifications are both wanted and allowed; the line below says what stands in the way. *@
+<div class="notify">
+    <UiSwitch Class="notify__switch" Label="@L["Alerts_Switch"]" Value="@IsOn" ValueChanged="SetAsync" Disabled="@(!CanAsk)" />
+    <p>@L["Alerts_When"]</p>
+    <p class="@(IsProblem ? "notify__problem" : null)" role="status">@State</p>
+    <p>@L["Alerts_Limit"]</p>
+</div>
+
+@code {
+    private bool _unanswered;
+
+    private bool IsOn => Store.Settings.Notifications && Center.Access == NotificationAccess.Granted;
+
+    private bool CanAsk => Center.Access is NotificationAccess.Granted or NotificationAccess.NotAsked;
+
+    private bool IsProblem => !CanAsk || _unanswered;
+
+    private string State => Center.Access switch
+    {
+        NotificationAccess.NotAsked when _unanswered => L["Alerts_Unanswered"],
+        var access => L["Alerts_" + access],
+    };
+
+    /// <inheritdoc/>
+    public void Dispose() => Center.Changed -= OnChanged;
+
+    /// <inheritdoc/>
+    protected override void OnInitialized() => Center.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private async Task SetAsync(bool on)
+    {
+        // First of all: the browser only asks during the click.
+        bool granted = on && await Center.RequestAsync() == NotificationAccess.Granted;
+        _unanswered = on && !granted;
+        await Store.UpdateSettingsAsync(Store.Settings with { Notifications = granted });
+    }
+}

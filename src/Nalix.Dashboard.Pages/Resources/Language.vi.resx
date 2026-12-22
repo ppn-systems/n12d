@@ -171,6 +171,21 @@
   <data name="Set_Connection" xml:space="preserve"><value>Kết nối</value></data>
   <data name="Set_DisconnectHint" xml:space="preserve"><value>Khi ngắt kết nối, khoá truy cập của server này sẽ bị xoá.</value></data>
 
+  <data name="Set_Alerts" xml:space="preserve"><value>Thông báo</value></data>
+  <data name="Alerts_Switch" xml:space="preserve"><value>Báo cho tôi khi có vấn đề nghiêm trọng</value></data>
+  <data name="Alerts_When" xml:space="preserve"><value>Khi bạn đang ở tab hoặc ứng dụng khác, máy sẽ hiện thông báo nếu có vấn đề nghiêm trọng hoặc mất kết nối quá lâu.</value></data>
+  <data name="Alerts_Limit" xml:space="preserve"><value>Chỉ hoạt động khi dashboard vẫn đang mở ở chế độ nền; đóng lại là không còn thông báo. Điện thoại thường sớm tạm dừng ứng dụng chạy nền nên thông báo có thể đến muộn hoặc không đến.</value></data>
+  <data name="Alerts_NotAsked" xml:space="preserve"><value>Khi bạn bật, trình duyệt sẽ hỏi quyền gửi thông báo.</value></data>
+  <data name="Alerts_Unanswered" xml:space="preserve"><value>Chưa có quyền nên thông báo vẫn tắt. Bật lại để trình duyệt hỏi lần nữa.</value></data>
+  <data name="Alerts_Granted" xml:space="preserve"><value>Trình duyệt đã cho phép. Nếu vẫn không thấy thông báo, hãy kiểm tra cài đặt thông báo trên máy.</value></data>
+  <data name="Alerts_Blocked" xml:space="preserve"><value>Trang này đang bị chặn thông báo. Để bỏ chặn, bấm biểu tượng cạnh thanh địa chỉ (hoặc mở cài đặt ứng dụng nếu bạn đã cài) rồi cho phép thông báo.</value></data>
+  <data name="Alerts_Unsupported" xml:space="preserve"><value>Trình duyệt không hiện được thông báo ở đây. Cần trình duyệt mới và địa chỉ https.</value></data>
+  <data name="Alerts_NeedsInstall" xml:space="preserve"><value>Trên iPhone và iPad, chỉ ứng dụng đã cài mới gửi được thông báo. Trong Safari, chạm Chia sẻ, chọn Thêm vào MH chính, rồi mở ứng dụng từ đó và bật lại mục này.</value></data>
+  <data name="Alert_Finding" xml:space="preserve"><value>Nghiêm trọng: {0}</value></data>
+  <data name="Alert_Lost" xml:space="preserve"><value>Mất kết nối tới server</value></data>
+  <data name="Alert_LostText" xml:space="preserve"><value>{0} không phản hồi suốt {1} qua. Dashboard vẫn đang thử kết nối lại.</value></data>
+  <data name="Alert_Back" xml:space="preserve"><value>Đã kết nối lại</value></data>
+  <data name="Alert_BackText" xml:space="preserve"><value>{0} đã hoạt động trở lại sau {1} gián đoạn.</value></data>
   <data name="Sec_Unknown" xml:space="preserve"><value>Không có phần này</value></data>
   <data name="Sec_UnknownText" xml:space="preserve"><value>Không có báo cáo nào tên '{0}'.</value></data>
   <data name="Sec_Formatted" xml:space="preserve"><value>Dạng bảng</value></data>
@@ -186,7 +201,7 @@
   <data name="Diag_Window" xml:space="preserve"><value>Khoảng dữ liệu</value></data>
   <data name="Diag_Tracked" xml:space="preserve"><value>theo dõi {0} chỉ số</value></data>
   <data name="Diag_Findings" xml:space="preserve"><value>Phát hiện</value></data>
-  <data name="Diag_Analyzed" xml:space="preserve"><value>Phân tích lúc {0}; tự làm mới mỗi 10 s khi trang đang mở.</value></data>
+  <data name="Diag_Analyzed" xml:space="preserve"><value>Phân tích lúc {0}; tự làm mới sau vài giây khi trang đang mở.</value></data>
   <data name="Diag_Clear" xml:space="preserve"><value>Không có vấn đề</value></data>
   <data name="Diag_ClearText" xml:space="preserve"><value>Không thấy gì bất thường. Cần khoảng 30 mẫu để thấy đột biến và 2 phút để thấy rò rỉ.</value></data>
 

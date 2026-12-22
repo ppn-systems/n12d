@@ -54,9 +54,11 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 | `IHistoryReader` | `NalixHistoryReader` |
 | `IRecordingExporter` | `CsvRecordingExporter` |
 | `ISettingsStore`, `IFileSaver` | `BrowserSettingsStore`, `BrowserFileSaver` |
+| `INotificationCenter` | `BrowserNotificationCenter` |
 
 `DashboardStore` is a facade. The work is in `ConnectionSupervisor` (status, reconnect), `SamplingLoop` (timer),
-`SectionWatchList` (which sections the open views need) and `MetricRecorder`.
+`SectionWatchList` (which sections the open views need), `MetricRecorder` and `HealthMonitor` (one shared analysis of the
+samples, on demand and at most every 5 s; with a long history less often, so that it takes no more than about 2 % of the time).
 
 ## Data flow
 
@@ -77,8 +79,8 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 
 ## Diagnostics and limits
 
-`DiagnosticsAnalyzer` runs over the kept samples when a view asks for it (every 5 to 10 s, never per sample) and returns
-`DiagnosticFinding`s: spikes, trends, and breaches of the user's limits. A limit is a `MetricRule` in `DashboardSettings`:
+`DiagnosticsAnalyzer` runs over the kept samples when a view or the notifications ask `HealthMonitor` for it (every 5 s at most,
+never per sample, one result for all) and returns `DiagnosticFinding`s: spikes, trends, and breaches of the user's limits. A limit is a `MetricRule` in `DashboardSettings`:
 metric, above or below, value, hold, severity, on or off. There are none by default.
 
 - `LimitDetector` keeps no state; it reads the breach off the history, so a new rule applies to samples already kept, and
@@ -137,6 +139,30 @@ with `Language.resx` and `Language.vi.resx`, and components read `L["Key"]` from
 - Server fields go through `FieldNames`: `Fields.vi.resx` where it has the name, otherwise the English words of the name itself.
 - To add a language, add it to `UiLanguage.Supported`, add its `.xx.resx` files and list them in the two project files.
   `LocalizationTests` fails on a missing key or a different placeholder.
+
+## Notifications
+
+Off by default (`DashboardSettings.Notifications`). They are local notifications of the browser: there is no push service, so the
+page has to stay open.
+
+- `AlertWatcher` (`Application/Alerts`) follows the store on every page and raises an `Alert` while the page is hidden.
+  What happens while it is visible counts as seen. `IncidentTracker` (`Domain/Diagnostics`) decides what is news: a metric with
+  a new critical finding of any `FindingKind` that had none for 10 minutes. A problem that lasts, or keeps coming back within
+  that time, is one incident.
+- Spikes in the first 30 samples after connecting or switching servers, or after a gap of more than 90 s, are passed over:
+  counters jump over a gap, and that looks like a spike. A leak or a breached limit that is still there afterwards is told then.
+- A lost connection is told after 30 s, with the next attempt to reconnect.
+- `AlertNotifier` (`Pages/Layout`) and `AlertText` put the alert into words. A server has one notification for findings and one
+  for its connection, replaced by `tag`; further metrics within a minute join without a sound. All go away when the page is visible.
+- `js/notifications.js` asks for permission and hands the notification to the service worker, since Android has no
+  `new Notification`. Both workers import `js/notification-click.js`: a click brings back the tab that sent it and moves there
+  without a reload, or opens a new one.
+
+Hidden pages: Chromium 159 lets a chained timer of a page fire once a minute after 5 minutes in the background. Sampling and
+reconnecting are not affected, because their timers start from network events: 60 samples a minute over 8 hidden minutes, a spike
+told after about 5 s, a lost connection after about 35 s (the last two with that grace period cut to 10 s for the test). Keep it that way: do not add a timer that restarts itself. What cannot
+be avoided is a frozen page: phones, sleeping computers and the energy savers of browsers stop it completely, and it goes on when
+woken. Firefox, Safari and real phones have not been measured.
 
 ## Installing, offline and updates
 

@@ -19,14 +19,14 @@
         <UiStat Label="@L["Diag_Window"]" Value="@UiFormat.Duration(WindowMs)" Hint="@L["Diag_Tracked", Store.History.Count]" />
     </UiStatGroup>
 
-    <UiCard Title="@L["Diag_Findings"]" Subtitle="@(_lastRun is null ? null : L["Diag_Analyzed", $"{_lastRun:HH:mm:ss}"].Value)">
-        @if (_findings.Count == 0)
+    <UiCard Title="@L["Diag_Findings"]" Subtitle="@(Store.Health.AnalyzedAt == 0 ? null : L["Diag_Analyzed", UiFormat.Time(Store.Health.AnalyzedAt)].Value)">
+        @if (Store.Health.Findings.Count == 0)
         {
             <UiEmpty Title="@L["Diag_Clear"]" Message="@L["Diag_ClearText"]" />
         }
         else
         {
-            <FindingList Findings="@_findings" ShowMetric="true" />
+            <FindingList Findings="@Store.Health.Findings" ShowMetric="true" />
         }
     </UiCard>
 
@@ -34,11 +34,6 @@
 </div>
 
 @code {
-    private readonly DiagnosticsAnalyzer _analyzer = new();
-    private List<DiagnosticFinding> _findings = [];
-    private IReadOnlyList<MetricRule> _rules = [];
-    private DateTimeOffset? _lastRun;
-
     private double WindowMs
     {
         get
@@ -51,30 +46,21 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        Analyze();
+        _ = Store.RefreshHealth();
     }
 
     protected override bool ShouldRender()
     {
-        if (_lastRun is null || !ReferenceEquals(_rules, Store.Settings.Rules) || DateTimeOffset.Now - _lastRun.Value >= TimeSpan.FromSeconds(10))
-        {
-            Analyze();
-        }
-
+        _ = Store.RefreshHealth();
         return true;
     }
 
-    private void Analyze()
-    {
-        _rules = Store.Settings.Rules;
-        _findings = _analyzer.Analyze(Store.History, _rules);
-        _lastRun = DateTimeOffset.Now;
-    }
+    private void Analyze() => _ = Store.RefreshHealth(force: true);
 
     private string Count(FindingSeverity severity)
     {
         int count = 0;
-        foreach (DiagnosticFinding finding in _findings)
+        foreach (DiagnosticFinding finding in Store.Health.Findings)
         {
             if (finding.Severity == severity)
             {

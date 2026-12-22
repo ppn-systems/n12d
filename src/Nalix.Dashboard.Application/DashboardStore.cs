@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Application.Connection;
+using Nalix.Dashboard.Application.Diagnostics;
 using Nalix.Dashboard.Application.Logging;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Application.Sampling;
@@ -115,6 +116,9 @@ public sealed class DashboardStore : IAsyncDisposable
 
     /// <summary>Gets the per-metric history.</summary>
     public MetricHistory History { get; private set; }
+
+    /// <summary>Gets the latest analysis of the samples; <see cref="RefreshHealth"/> keeps it current.</summary>
+    public HealthMonitor Health { get; } = new();
 
     /// <summary>Gets the recorder.</summary>
     public MetricRecorder Recorder { get; } = new();
@@ -290,6 +294,13 @@ public sealed class DashboardStore : IAsyncDisposable
 
         return handle;
     }
+
+    /// <summary>
+    /// Brings <see cref="Health"/> up to date if it is more than a few seconds old.
+    /// </summary>
+    /// <param name="force">Whether to analyse in any case.</param>
+    /// <returns><see langword="true"/> when the samples were analysed again.</returns>
+    public bool RefreshHealth(bool force = false) => Health.Refresh(History, Settings.Rules, Latest?.SampledAt ?? 0, SampleCount, force);
 
     /// <summary>
     /// Pauses or resumes sampling.

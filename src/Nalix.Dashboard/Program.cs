@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.Localization;
 using Nalix.Dashboard;
 using Nalix.Dashboard.Application;
+using Nalix.Dashboard.Application.Alerts;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Controls.Localization;
@@ -25,7 +26,10 @@ _ = builder.Services.AddSingleton<IHistoryReader, NalixHistoryReader>();
 _ = builder.Services.AddSingleton<IRecordingExporter, CsvRecordingExporter>();
 _ = builder.Services.AddSingleton<ISettingsStore, BrowserSettingsStore>();
 _ = builder.Services.AddSingleton<IFileSaver, BrowserFileSaver>();
+_ = builder.Services.AddSingleton<INotificationCenter, BrowserNotificationCenter>();
 _ = builder.Services.AddSingleton<DashboardStore>();
+_ = builder.Services.AddSingleton(static s => new AlertWatcher(
+    s.GetRequiredService<DashboardStore>(), s.GetRequiredService<INotificationCenter>(), AlertPolicy.Default, TimeProvider.System));
 
 // One language for the whole app; every text comes from the resx files beside the components.
 _ = builder.Services.AddSingleton<UiLanguage>();
