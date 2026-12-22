@@ -76,6 +76,7 @@ public sealed class UiFormatTests
         Assert.Equal("5m 0s", UiFormat.Text("00:05:00"));
         Assert.Equal("1d 2h", UiFormat.Text("1.02:00:00"));
         Assert.Equal(UiFormat.Dash, UiFormat.Text("0001-01-01T00:00:00+00:00"));
+        Assert.Equal(UiFormat.Dash, UiFormat.Text("0001-01-01T00:00:00"));
         Assert.Equal("::ffff:10.0.0.1", UiFormat.Text("::ffff:10.0.0.1"));
         Assert.Equal("Nalix.Hosting.Protocols.DefaultProtocol", UiFormat.Text("Nalix.Hosting.Protocols.DefaultProtocol"));
         Assert.Equal(UiFormat.Dash, UiFormat.Text(null));
