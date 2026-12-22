@@ -117,6 +117,28 @@ public sealed class MetricHistoryTests
         Assert.NotNull(second.Get("ObjectPools.Pools[Pool900].Gets"));
     }
 
+    [Fact]
+    public void Require_IsKeptWhateverIsFollowedUntilItIsNoLongerNamed()
+    {
+        const string Limited = "ObjectPools.Pools[Pool900].Gets";
+        string json = List("ObjectPools", "Pools", 1300, "\"PoolCount\":1300");
+        MetricHistory history = new(10);
+        history.Require([Limited]);
+        for (int i = 0; i < 40; i++)
+        {
+            history.Follow("ObjectPools.Pools[Pool" + i + "].Gets");
+        }
+
+        history.Record(ReportFixtures.Snapshot(1000, json));
+        MetricHistory next = new(20, history);
+        next.Record(ReportFixtures.Snapshot(2000, json));
+        next.Require([]);
+        next.Record(ReportFixtures.Snapshot(3000, json));
+
+        Assert.Equal(1, history.Get(Limited)!.Count);
+        Assert.Equal(1, next.Get(Limited)!.Count);
+    }
+
     private static string List(string section, string list, int count, string scalars)
     {
         IEnumerable<string> items = Enumerable.Range(0, count).Select(static i => "{\"Type\":\"Pool" + i + "\",\"Gets\":" + i + ",\"Hits\":1,\"Misses\":2,\"Outstanding\":3}");

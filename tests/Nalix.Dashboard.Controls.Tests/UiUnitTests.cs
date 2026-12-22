@@ -1,0 +1,87 @@
+// Copyright (c) 2026 PPN Corporation. All rights reserved.
+// Licensed under the Apache License, Version 2.0.
+
+namespace Nalix.Dashboard.Controls.Tests;
+
+/// <summary>
+/// Tests for UiUnit and UiChartLimit.
+/// </summary>
+public sealed class UiUnitTests
+{
+    private const double Gibi = 1024d * 1024 * 1024;
+
+    [Theory]
+    [InlineData("CpuPercent", "80", 80)]
+    [InlineData("CpuPercent", " 80 % ", 80)]
+    [InlineData("CpuPercent", "-2.5", -2.5)]
+    [InlineData("WorkingSetBytes", "1.5 GiB", 1.5 * Gibi)]
+    [InlineData("WorkingSetBytes", "1,5gb", 1.5 * Gibi)]
+    [InlineData("WorkingSetBytes", "1.5G", 1.5 * Gibi)]
+    [InlineData("WorkingSetBytes", "512", 512)]
+    [InlineData("WorkingSetMB", "2 GiB", 2048)]
+    [InlineData("AllocationBytesPerSecond", "1 KB/s", 1024)]
+    [InlineData("RoundTripMs", "500", 500)]
+    [InlineData("RoundTripMs", "1.5 s", 1500)]
+    [InlineData("UptimeSeconds", "2m", 120)]
+    [InlineData("GcPerSecond", "3/s", 3)]
+    [InlineData("TotalPackets", "1,250", 1250)]
+    [InlineData("TotalPackets", "1.250.000", 1250000)]
+    [InlineData("TotalPackets", "1,250.5", 1250.5)]
+    [InlineData("TotalPackets", "1.250,5", 1250.5)]
+    [InlineData("TotalPackets", "0,125", 0.125)]
+    public void TryRead_UnderstandsWhatPeopleType(string name, string text, double expected)
+    {
+        int unit = 0;
+        Assert.True(UiUnit.TryRead(UiUnit.For(name), text, ref unit, out double value), text);
+        Assert.Equal(expected, value, 6);
+    }
+
+    [Theory]
+    [InlineData("CpuPercent", "")]
+    [InlineData("CpuPercent", null)]
+    [InlineData("CpuPercent", "%")]
+    [InlineData("CpuPercent", "80 GiB")]
+    [InlineData("WorkingSetBytes", "GiB")]
+    [InlineData("WorkingSetBytes", "1-2")]
+    [InlineData("RoundTripMs", "NaN")]
+    public void TryRead_RefusesTheRest(string name, string? text)
+    {
+        int unit = 0;
+        Assert.False(UiUnit.TryRead(UiUnit.For(name), text, ref unit, out double value), text);
+        Assert.True(double.IsNaN(value), "NaN");
+        Assert.Equal(0, unit);
+    }
+
+    [Fact]
+    public void TryRead_ABareNumberTakesTheChosenUnit()
+    {
+        IReadOnlyList<UiUnit> units = UiUnit.For("WorkingSetBytes");
+        int unit = 3;
+        Assert.True(UiUnit.TryRead(units, "1.5", ref unit, out double value), "read");
+        Assert.Equal(1.5 * Gibi, value);
+        Assert.True(UiUnit.TryRead(units, "1.5 mib", ref unit, out _), "read");
+        Assert.Equal("MiB", units[unit].Symbol);
+    }
+
+    [Theory]
+    [InlineData("CpuPercent", 80, "80%")]
+    [InlineData("WorkingSetBytes", 1.5 * Gibi, "1.5 GiB")]
+    [InlineData("WorkingSetBytes", 1000, "1,000 B")]
+    [InlineData("WorkingSetBytes", 0, "0 B")]
+    [InlineData("WorkingSetMB", 1024, "1 GiB")]
+    [InlineData("RoundTripMs", 500, "500 ms")]
+    [InlineData("RoundTripMs", 90000, "1.5 min")]
+    [InlineData("TotalPackets", 1250, "1,250")]
+    [InlineData("TotalPackets", double.NaN, "—")]
+    public void Write_IsShortAndExact(string name, double value, string expected) => Assert.Equal(expected, UiUnit.Write(name, value));
+
+    [Fact]
+    public void ChartLimit_MakesRoomOnlyWithinReach()
+    {
+        Assert.Equal((5, 80), new UiChartLimit(80, UiTone.Warn).Extend(5, 20));
+        Assert.Equal((5, 20), new UiChartLimit(5000, UiTone.Warn).Extend(5, 20));
+        Assert.Equal((5, 20), new UiChartLimit(10, UiTone.Warn).Extend(5, 20));
+        Assert.Equal((-8, 20), new UiChartLimit(-8, UiTone.Warn).Extend(-5, 20));
+        Assert.Equal((5, 20), new UiChartLimit(-8, UiTone.Warn).Extend(5, 20));
+    }
+}

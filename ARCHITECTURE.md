@@ -6,9 +6,12 @@
 dotnet run --project src/Nalix.Dashboard                               # run
 dotnet test src/Nalix.Dashboard.slnx                                   # test; add --filter <part of a name>
 dotnet publish src/Nalix.Dashboard -c Release                          # static site
+dotnet test tests/Nalix.Dashboard.E2E.Tests -c Release                 # browser tests of that static site, see below
+dotnet run --project tests/Nalix.Dashboard.FakeServer                  # a server with fixed reports to connect to
 ```
 
 Pull requests and pushes to `master` run `.github/workflows/deploy.yml`, which tests and deploys to Cloudflare Pages.
+Pull requests also run `.github/workflows/e2e.yml`, the browser tests.
 
 ## Layout
 
@@ -23,7 +26,9 @@ n12d/
 │   ├── Nalix.Dashboard.Infrastructure/    # Adapter: CSV export, browser storage and download
 │   └── Nalix.Dashboard.Domain/            # Reports, metrics, history, diagnostics, statistics, recording, notices; no I/O, no UI
 ├── tests/                                 # xUnit v3, one Nalix.Dashboard.<Project>.Tests per project under src
-│   └── Nalix.Dashboard.TestKit/           # What several test projects share
+│   ├── Nalix.Dashboard.TestKit/           # What several test projects share
+│   ├── Nalix.Dashboard.E2E.Tests/         # Browser tests of the published site; not in the solution
+│   └── Nalix.Dashboard.FakeServer/        # The Nalix server they connect to; not in the solution
 ├── docs/images/                           # Screenshots of the README
 ├── library/                               # Vendored Nalix.Observability.Contracts.dll (not on NuGet)
 └── Directory.Build.props · Directory.Packages.props · Version.props · global.json
@@ -56,19 +61,41 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 ## Data flow
 
 1. `SamplingLoop` runs one `PeriodicTimer`. Each tick `DashboardStore` builds a target mask: the overview basics
-   (`PROCESS | CONNECTIONS | DISPATCH`), plus whatever the open views registered with `Watch(...)`, or `ALL`
-   while recording.
+   (`PROCESS | CONNECTIONS | DISPATCH`), plus whatever the open views registered with `Watch(...)` and the user's
+   limits need, or `ALL` while recording.
 2. `NalixSnapshotSource` sends one encrypted `RuntimeObservation` request. The server
    (`Nalix.Observability`) writes every requested section into one JSON object and replies; the Nalix frame
    pipeline compresses it when worthwhile.
 3. `ReportJsonReader` parses the payload into an immutable `ReportNode` tree, decoding property names on the
    stack and reusing cached strings, since the same names arrive every tick.
-4. `MetricHistory` appends every numeric leaf to a fixed-size ring buffer keyed by path
+4. `MetricHistory` appends the numeric leaves to a fixed-size ring buffer keyed by path
    (`Dispatch.MiddlewareMetrics[Auth].TotalExecutions`) and derives rates from cumulative counters
-   (CPU %, allocation rate, GC/s) through `ProcessRates`.
+   (CPU %, allocation rate, GC/s) through `ProcessRates`. Lists of more than 32 items are not kept, except the items
+   somebody opened (`Follow`, the last 16) or set a limit on (`Require`); values outside lists and items of lists have
+   separate limits, so a server with a thousand object pools leaves room for every other section. `MetricRecorder` reads
+   long lists from the report itself, up to 4,096 columns, and counts what it left out.
 5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
-   `RenderOn`: a sample never re-renders the shell. Charts draw at most 240 points per line, keeping each bucket's
+   `RenderOn`: a sample never re-renders the shell. Views draw a sample in a browser task of their own, after the one
+   that read it, so scrolling and typing get a turn in between. Charts draw at most 240 points per line, keeping each bucket's
    minimum and maximum so spikes survive.
+
+## Diagnostics and limits
+
+`DiagnosticsAnalyzer` runs over the kept samples when a view asks for it (every 5 to 10 s, never per sample) and returns
+`DiagnosticFinding`s: spikes, trends, and breaches of the user's limits. A limit is a `MetricRule` in `DashboardSettings`:
+metric, above or below, value, hold, severity, on or off. There are none by default.
+
+- `LimitDetector` keeps no state; it reads the breach off the history, so a new rule applies to samples already kept, and
+  switching servers, which drops the samples, starts every hold again. The rules are the same for every server.
+- **Starting is strict**: every sample of the hold must be past the limit, two at least. **Ending is lenient**: it takes three
+  samples in a row within the limit. NaN and missing samples do neither; a pause in sampling ends the run.
+- A rule has at most one finding, dated to its latest breaching sample. An ended breach is reported for five more minutes,
+  in the past tense (`WasAboveLimit`).
+- The section of an enabled rule is sampled on every tick, whichever view is open.
+- `MetricRulesJsonConverter` skips stored rules it cannot read, one by one, so that a rule from another version never costs
+  the other settings. `MetricRule.Clean` drops invalid ones and keeps 20 at most, one per
+  `Identity`: a rule on and the same rule off are one rule, and `Put` lets the one just added or edited win.
+- `UiUnit` reads what people type (`1.5 GiB`, `1,5`, `500 ms`) in the units `UiFormat.Auto` writes.
 
 ## Several servers
 
@@ -93,6 +120,10 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 - **Measurements** (`Controls/UiLanes`, `Pages/Shared/MetricLanes`): one lane per measurement over a shared time axis.
   Pointing, touching or using the arrow keys reads every lane at that moment. `js/plot.js` moves the guide line;
   .NET only supplies the values.
+- **Tables** (`Controls/UiTable`, `Controls/Tables`): `UiTableModel` holds the columns, order, search and row window
+  without any UI. Above 50 rows only those near the view are drawn, between two spacer rows, so rows have one fixed height
+  and columns a width that only grows. A row draws itself again only if a value changed. While the list is scrolled or a cell
+  has the focus, a sample changes values but not the order. `js/table.js` reports the scroll position and has the one click handler.
 - **Connect screen** (`SignalField`): five looping traces that swing wider while connecting and go flat after a failure.
   Only transforms are animated, and nothing moves under `prefers-reduced-motion`.
 - **Cost.** `UiTracer` writes integer SVG coordinates by hand, because number formatting dominated a tick in the WASM
@@ -151,9 +182,37 @@ On a dropped connection or three consecutive failed samples `ConnectionSuperviso
 The contracts live in `nalix/extensions/observability/src/Nalix.Observability.Contracts`; refresh `library/` after a change
 (see `library/README.md`).
 
+## Browser tests
+
+`tests/Nalix.Dashboard.E2E.Tests` drives Chromium through Playwright against the **published** site, since the trimmed
+build and its service worker are what users get. It is not in `Nalix.Dashboard.slnx`, so testing the solution (and the
+deploy workflow) needs no browser and gets no slower.
+
+```bash
+dotnet publish src/Nalix.Dashboard -c Release                          # again after every change under src
+dotnet build tests/Nalix.Dashboard.E2E.Tests -c Release
+pwsh artifacts/bin/Nalix.Dashboard.E2E.Tests/release/playwright.ps1 install chromium --no-shell   # once per Playwright version
+dotnet test tests/Nalix.Dashboard.E2E.Tests -c Release                 # add --filter <part of a name>
+```
+
+| Variable | Meaning |
+| :--- | :--- |
+| `N12D_E2E_CHROMIUM` | Path of a Chromium to use; `playwright install` is then not needed |
+| `N12D_E2E_SITE` | Another `wwwroot` to test |
+| `N12D_E2E_TRACE=1` | Also keep a Playwright trace of failed tests; slower. In CI: re-run the job with debug logging |
+
+- `SiteServer` serves the site like Cloudflare Pages, without its `_headers`: unknown paths get `index.html`. It can also stop, or publish a
+  next version, for the offline and update tests.
+- `Nalix.Dashboard.FakeServer` hosts `Nalix.Hosting` with the two opcodes above and answers from `reports.json`, in a process
+  of its own so that a test can kill it. The key is generated for each run; `N12D_FAKE_CONNECTIONS` tells two servers apart. `Nalix.Hosting` must have the version of `Nalix.SDK`.
+- Every page of `NavModel` is opened at 360 and 1440 px in both languages; a new page is covered without a new test.
+- Wait for a condition, never for a time, and find elements by role, label or id. `DashboardPage` is the one place that knows
+  the connect form and the header.
+- A failed test leaves a screenshot and its console errors in `artifacts/e2e`; CI uploads them.
+
 ## Conventions
 
 - C# preview on .NET 10, nullable enabled, warnings are errors, code style enforced in build (`.editorconfig`).
-- No third-party packages: `Directory.Packages.props` lists everything the dashboard ships. xUnit is for tests only.
+- No third-party packages: `Directory.Packages.props` lists everything the dashboard ships. xUnit, Playwright and `Nalix.Hosting` are for tests only.
 - Hot paths (parsing, history) avoid LINQ and per-sample allocations where it is cheap to do so.
 - Release publish strips symbols and XML docs from the downloadable output.

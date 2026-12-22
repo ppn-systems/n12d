@@ -18,6 +18,14 @@
                     <span class="uilc__legend-value">@Reading(Series[s])</span>
                 </span>
             }
+            @foreach (UiChartLimit limit in Limits)
+            {
+                <span class="uilc__legend-item">
+                    <span class="uilc__swatch uilc__swatch--limit" style="color: @limit.Color" aria-hidden="true"></span>
+                    <span>@L["Limit"]</span>
+                    <span class="uilc__legend-value">@Format(limit.Value)</span>
+                </span>
+            }
             <span class="uilc__time">@UiFormat.Time(_pointed ?? _end)</span>
         </figcaption>
         <div class="uilc__plot" style="height: @(Height)px">
@@ -30,6 +38,14 @@
                     @for (int s = 0; s < Series.Count; s++)
                     {
                         <polyline class="uilc__line" points="@_traces[s].Line" style="stroke: @Series[s].Color" vector-effect="non-scaling-stroke" />
+                    }
+                    @foreach (UiChartLimit limit in Limits)
+                    {
+                        if (limit.Value >= _axis.Low && limit.Value <= _axis.High)
+                        {
+                            int y = (int)((_axis.High - limit.Value) / _axis.Span * UiTracer.Size);
+                            <line class="uilc__limit" x1="0" x2="@UiTracer.Size" y1="@y" y2="@y" style="stroke: @limit.Color" vector-effect="non-scaling-stroke" />
+                        }
                     }
                 </svg>
                 <span class="uilc__guide" aria-hidden="true"></span>
@@ -60,6 +76,7 @@
     private (string Line, string Area)[] _traces = [];
     private ElementReference _root;
     private UiPlotPointer? _pointer;
+    private UiAxis _axis;
     private long _start;
     private long _end;
     private long? _pointed;
@@ -67,6 +84,9 @@
 
     /// <summary>Gets or sets the lines to draw.</summary>
     [Parameter] public IReadOnlyList<UiChartSeries> Series { get; set; } = [];
+
+    /// <summary>Gets or sets the limits to draw across the plot. The axis makes room for the ones within reach of the data.</summary>
+    [Parameter] public IReadOnlyList<UiChartLimit> Limits { get; set; } = [];
 
     /// <summary>Gets or sets the plot height in pixels.</summary>
     [Parameter] public int Height { get; set; } = 220;
@@ -109,10 +129,18 @@
             return;
         }
 
-        UiAxis axis = UiAxis.Fit(min, max, GridLineCount - 1, Binary);
+        // Each limit is measured against the data alone, so that one cannot pull the next into view.
+        (double low, double high) = (min, max);
+        foreach (UiChartLimit limit in Limits)
+        {
+            (double from, double to) = limit.Extend(min, max);
+            (low, high) = (Math.Min(low, from), Math.Max(high, to));
+        }
+
+        _axis = UiAxis.Fit(low, high, GridLineCount - 1, Binary);
         for (int g = 0; g < GridLineCount; g++)
         {
-            _gridLabel[g] = Format(axis.High - ((double)g / (GridLineCount - 1) * axis.Span));
+            _gridLabel[g] = Format(_axis.High - ((double)g / (GridLineCount - 1) * _axis.Span));
         }
 
         if (_traces.Length != Series.Count)
@@ -122,7 +150,7 @@
 
         for (int s = 0; s < _traces.Length; s++)
         {
-            _traces[s] = _tracer.Trace(Series[s].Times.Span, Series[s].Values.Span, _start, _end, axis, MaxPoints);
+            _traces[s] = _tracer.Trace(Series[s].Times.Span, Series[s].Values.Span, _start, _end, _axis, MaxPoints);
         }
     }
 

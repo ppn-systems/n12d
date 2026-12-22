@@ -9,6 +9,8 @@
   <data name="No" xml:space="preserve"><value>No</value></data>
   <data name="NoData" xml:space="preserve"><value>No data yet</value></data>
   <data name="LineChart" xml:space="preserve"><value>Line chart</value></data>
+  <data name="Limit" xml:space="preserve"><value>Limit</value></data>
+  <data name="Unit" xml:space="preserve"><value>Unit</value></data>
   <data name="OverTime" xml:space="preserve"><value>{0} over time</value></data>
   <data name="Items" xml:space="preserve"><value>{0} items</value></data>
   <data name="Table_Find" xml:space="preserve"><value>Find in this list</value></data>

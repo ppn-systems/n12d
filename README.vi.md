@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/Nalix.Dashboard/wwwroot/favicon.svg" width="88" alt="" />
+<img src="src/Nalix.Dashboard.Controls/wwwroot/brand/n12d-logo.svg" width="168" alt="N12D" />
 
 # n12d
 
@@ -28,6 +28,7 @@ và dùng luôn kết nối WebSocket mã hoá mà server đã có sẵn.
 - **Số nào cũng có biểu đồ.** Bấm vào một con số bất kỳ trong 14 báo cáo để xem nó thay đổi theo thời gian. Server có thêm
   trường mới thì dashboard tự hiển thị.
 - **Tự chỉ ra vấn đề.** Đột biến và rò rỉ được phân tích ngay trong trình duyệt, tóm gọn thành một kết luận.
+- **Tự đặt ngưỡng cảnh báo.** Chọn mức cao nhất hoặc thấp nhất cho một chỉ số và thời gian cho phép; vượt ngưỡng là dashboard báo ngay.
 - **Xem lại nhiều ngày.** Đọc lịch sử server đã ghi, hoặc tự ghi một phiên rồi xuất ra CSV.
 - **Tiếng Anh và tiếng Việt**, giao diện sáng và tối, đổi qua lại không mất dữ liệu đang xem.
 

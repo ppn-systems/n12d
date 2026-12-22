@@ -9,6 +9,8 @@
   <data name="No" xml:space="preserve"><value>Không</value></data>
   <data name="NoData" xml:space="preserve"><value>Chưa có dữ liệu</value></data>
   <data name="LineChart" xml:space="preserve"><value>Biểu đồ đường</value></data>
+  <data name="Limit" xml:space="preserve"><value>Ngưỡng</value></data>
+  <data name="Unit" xml:space="preserve"><value>Đơn vị</value></data>
   <data name="OverTime" xml:space="preserve"><value>{0} theo thời gian</value></data>
   <data name="Items" xml:space="preserve"><value>{0} mục</value></data>
   <data name="Table_Find" xml:space="preserve"><value>Tìm trong danh sách</value></data>

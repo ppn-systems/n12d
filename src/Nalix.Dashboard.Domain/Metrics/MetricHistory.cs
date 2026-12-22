@@ -14,7 +14,7 @@ namespace Nalix.Dashboard.Domain.Metrics;
 /// <c>Dispatch.MiddlewareMetrics[AuthMiddleware].TotalExecutions</c>.
 /// <para>
 /// Every value outside a list is kept, and so are the items of lists up to <see cref="LongList"/> items. A longer list
-/// (a server can have over a thousand object pools) is kept only for the items named by <see cref="Follow"/>.
+/// (a server can have over a thousand object pools) is kept only for the items named by <see cref="Follow"/> or <see cref="Require"/>.
 /// </para>
 /// </remarks>
 public sealed class MetricHistory
@@ -30,6 +30,8 @@ public sealed class MetricHistory
     private readonly MetricPathCache _paths = new((MaxScalars + MaxItemValues) * 2);
     private readonly HashSet<string> _longLists = new(StringComparer.Ordinal);
     private readonly List<string> _followed = [];
+    private string[] _required = [];
+    private string[] _wanted = [];
     private readonly ProcessRates _rates = new();
     private int _itemValues;
     private long _previousAt;
@@ -47,6 +49,7 @@ public sealed class MetricHistory
         if (previous is not null)
         {
             _followed.AddRange(previous._followed);
+            Require(previous._required);
         }
     }
 
@@ -55,6 +58,9 @@ public sealed class MetricHistory
 
     /// <summary>Gets the number of tracked series.</summary>
     public int Count => _series.Count;
+
+    /// <summary>Gets the time of the most recent snapshot in Unix milliseconds, or 0 before the first.</summary>
+    public long LatestTime { get; private set; }
 
     /// <summary>Gets all series keyed by path.</summary>
     public IReadOnlyDictionary<string, MetricSeries> Series => _series;
@@ -80,6 +86,18 @@ public sealed class MetricHistory
         }
 
         _followed.Add(path);
+        _wanted = [.. _followed.Union(_required)];
+    }
+
+    /// <summary>
+    /// Keeps the items these metrics belong to for as long as they are named here, whatever else is followed.
+    /// </summary>
+    /// <param name="paths">The metric paths. They replace the ones of the previous call.</param>
+    public void Require(IEnumerable<string> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        _required = [.. paths];
+        _wanted = [.. _followed.Union(_required)];
     }
 
     /// <summary>
@@ -109,6 +127,7 @@ public sealed class MetricHistory
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         long t = snapshot.SampledAt;
+        LatestTime = t;
 
         foreach (ReportNode section in snapshot.Root.Children)
         {
@@ -176,7 +195,7 @@ public sealed class MetricHistory
         }
 
         _ = _longLists.Add(path);
-        foreach (string followed in _followed)
+        foreach (string followed in _wanted)
         {
             if (!IS_INSIDE(followed, path) || followed[path.Length] != separator)
             {
@@ -230,7 +249,7 @@ public sealed class MetricHistory
             return;
         }
 
-        if (!HAS_ROOM(isItem, t) && !_followed.Contains(path))
+        if (!HAS_ROOM(isItem, t) && !_wanted.Contains(path))
         {
             return;
         }
@@ -262,7 +281,7 @@ public sealed class MetricHistory
         List<MetricSeries> stale = [];
         foreach (MetricSeries series in _series.Values)
         {
-            if (series.IsItem == isItem && series.LatestTime < _previousAt && !_followed.Contains(series.Path))
+            if (series.IsItem == isItem && series.LatestTime < _previousAt && !_wanted.Contains(series.Path))
             {
                 stale.Add(series);
             }

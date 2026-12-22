@@ -25,9 +25,10 @@ window.n12dInstall = (() => {
   });
 
   return {
+    // Answers with the state instead of calling back: the component may be gone again before a call arrives.
     watch(ref) {
       watchers.add(ref);
-      return ref.invokeMethodAsync("Changed", state());
+      return state();
     },
     // A reference arrives as a new object each time, so it is found by its id.
     unwatch(ref) { watchers.forEach(known => { if (known._id === ref._id) watchers.delete(known); }); },

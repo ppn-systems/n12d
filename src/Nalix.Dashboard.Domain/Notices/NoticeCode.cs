@@ -75,5 +75,17 @@ public enum NoticeCode : byte
     Spike,
 
     /// <summary>Growth of {0} per minute over {1} minutes, R² {2}, p-value {3}.</summary>
-    Rising
+    Rising,
+
+    /// <summary>A value of {0}, above the limit of {1} for the last {2}.</summary>
+    AboveLimit,
+
+    /// <summary>A value of {0}, below the limit of {1} for the last {2}.</summary>
+    BelowLimit,
+
+    /// <summary>A breach that ended: it peaked at {0}, above the limit of {1}, and lasted {2}.</summary>
+    WasAboveLimit,
+
+    /// <summary>A breach that ended: it fell to {0}, below the limit of {1}, and lasted {2}.</summary>
+    WasBelowLimit
 }

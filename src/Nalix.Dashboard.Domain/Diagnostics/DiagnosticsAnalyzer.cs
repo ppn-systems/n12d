@@ -8,7 +8,7 @@ using Nalix.Dashboard.Domain.Metrics;
 namespace Nalix.Dashboard.Domain.Diagnostics;
 
 /// <summary>
-/// Runs the spike and trend detectors over the metrics where those anomalies mean something.
+/// Runs the spike and trend detectors over the metrics where those anomalies mean something, and the user's own limits.
 /// </summary>
 /// <remarks>
 /// Only curated metrics are analysed: running both detectors over every leaf of every report would cost
@@ -53,19 +53,27 @@ public sealed class DiagnosticsAnalyzer
 
     private readonly SpikeDetector _spikes = new();
     private readonly TrendDetector _trends = new();
+    private readonly LimitDetector _limits = new();
 
     /// <summary>
     /// Analyses <paramref name="history"/>.
     /// </summary>
     /// <param name="history">The metric history.</param>
+    /// <param name="rules">The user's limits.</param>
     /// <returns>Findings ordered by severity, then most recent first.</returns>
-    public List<DiagnosticFinding> Analyze(MetricHistory history)
+    public List<DiagnosticFinding> Analyze(MetricHistory history, IReadOnlyList<MetricRule> rules)
     {
         ArgumentNullException.ThrowIfNull(history);
+        ArgumentNullException.ThrowIfNull(rules);
         List<DiagnosticFinding> findings = [];
 
         RUN(history, s_spikeMetrics, findings, spikes: true);
         RUN(history, s_trendMetrics, findings, spikes: false);
+
+        foreach (MetricRule rule in rules)
+        {
+            _limits.Detect(rule, history, findings);
+        }
 
         findings.Sort(static (a, b) =>
         {

@@ -3,6 +3,7 @@
 
 using Nalix.Dashboard.Application.Tests.TestSupport;
 using Nalix.Dashboard.Domain.Connection;
+using Nalix.Dashboard.Domain.Diagnostics;
 using Nalix.Dashboard.Domain.Reports;
 using Nalix.Observability.Contracts;
 
@@ -65,6 +66,34 @@ public sealed class DashboardStoreTests
         await store.DisconnectAsync();
         Assert.Equal(ConnectionStatus.Disconnected, store.Status);
         Assert.Empty(server.Keys);
+    }
+
+    [Fact]
+    public async Task Rules_AreCleanedAndKeepTheirSectionsSampled()
+    {
+        FakeServer server = new();
+        DashboardStore store = await ConnectedAsync(server);
+        MetricRule tasks = new("Tasks.WorkersRunning", RuleDirection.Above, 5);
+        MetricRule off = new("Buffers.RentCount", RuleDirection.Above, 5, Enabled: false);
+        await store.SetRulesAsync([tasks, off, tasks, tasks with { Limit = double.NaN }]);
+        Assert.Equal([tasks, off], store.Settings.Rules);
+
+        // Any view that asks for a section triggers a sample; the rule's section comes along.
+        using IDisposable watch = store.Watch(RuntimeObservationTargets.SESSIONS);
+        Assert.Equal(DashboardStore.BaseTargets | RuntimeObservationTargets.SESSIONS | RuntimeObservationTargets.TASKS, server.LastTargets);
+    }
+
+    [Fact]
+    public async Task Rules_KeepTheirMetricEvenInALongList()
+    {
+        IEnumerable<string> pools = Enumerable.Range(0, 1300).Select(static i => "{\"Type\":\"Pool" + i + "\",\"Gets\":" + i + "}");
+        FakeServer server = new() { Report = "{\"ObjectPools\":{\"Pools\":[" + string.Join(',', pools) + "]}}" };
+        DashboardStore store = await ConnectedAsync(server);
+        await store.SetRulesAsync([new("ObjectPools.Pools[Pool900].Gets", RuleDirection.Above, 5)]);
+        using IDisposable watch = store.Watch(RuntimeObservationTargets.SESSIONS);
+
+        Assert.Equal(900, store.History.Get("ObjectPools.Pools[Pool900].Gets")?.Latest ?? double.NaN, 0);
+        Assert.Null(store.History.Get("ObjectPools.Pools[Pool901].Gets"));
     }
 
     private static async Task<DashboardStore> ConnectedAsync(FakeServer server)

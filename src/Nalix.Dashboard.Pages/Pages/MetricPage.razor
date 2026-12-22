@@ -32,8 +32,10 @@ else
             </UiStatGroup>
 
             <UiCard Title="@L["Nav_History"]">
-                <UiLineChart Series="@([ChartWindow.Slice(data, Name, 1, 0)!])" Height="320" Formatter="@Format" Binary="@UiFormat.IsBytes(Name)" />
+                <UiLineChart Series="@([ChartWindow.Slice(data, Name, 1, 0)!])" Height="320" Formatter="@Format" Binary="@UiFormat.IsBytes(Name)" Limits="@_limits" />
             </UiCard>
+
+            <LimitsCard Metric="@Path" />
 
             <UiCard Title="@L["Met_Anomalies"]" Subtitle="@L["Met_AnomaliesHint"]">
                 @if (_findings.Count == 0)
@@ -58,6 +60,8 @@ else
     private long _analyzedAt;
     private string? _followed;
     private ObservationSnapshot? _openedOn;
+    private IReadOnlyList<MetricRule> _rules = [];
+    private UiChartLimit[] _limits = [];
 
     [SupplyParameterFromQuery(Name = "p")]
     public string? Path { get; set; }
@@ -77,7 +81,7 @@ else
     }
 
     /// <inheritdoc/>
-    protected override StoreChange RenderOn => StoreChange.Samples;
+    protected override StoreChange RenderOn => StoreChange.Samples | StoreChange.Settings;
 
     protected override RuntimeObservationTargets WatchedTargets => SectionOf(Path)?.Target ?? RuntimeObservationTargets.NONE;
 
@@ -95,13 +99,27 @@ else
         }
 
         base.OnParametersSet();
-        _analyzedAt = 0;
+        PickRules();
     }
 
     protected override bool ShouldRender()
     {
+        if (!ReferenceEquals(_rules, Store.Settings.Rules))
+        {
+            PickRules();
+        }
+
         Summarize();
         return true;
+    }
+
+    private void PickRules()
+    {
+        _rules = Store.Settings.Rules;
+        _limits = [.. _rules
+            .Where(rule => rule.Enabled && rule.Metric == Path)
+            .Select(static rule => new UiChartLimit(rule.Limit, rule.Severity == FindingSeverity.Critical ? UiTone.Danger : UiTone.Warn))];
+        _analyzedAt = 0;
     }
 
     private string Format(double value) => UiFormat.Auto(Name, value);
@@ -133,5 +151,12 @@ else
         _findings.Clear();
         new Nalix.Dashboard.Domain.Statistics.SpikeDetector().Detect(Path!, times, values, _findings);
         new Nalix.Dashboard.Domain.Statistics.TrendDetector().Detect(Path!, times, values, _findings);
+        foreach (MetricRule rule in _rules)
+        {
+            if (rule.Metric == Path)
+            {
+                new Nalix.Dashboard.Domain.Statistics.LimitDetector().Detect(rule, Store.History, _findings);
+            }
+        }
     }
 }
