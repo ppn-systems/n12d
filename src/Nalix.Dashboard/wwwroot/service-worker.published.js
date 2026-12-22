@@ -5,7 +5,7 @@
 // A version is installed completely or not at all, so a page never mixes files of two builds. The old version
 // keeps serving until the new one is told to take over (js/app-update.js).
 
-self.importScripts("./service-worker-assets.js");
+self.importScripts("./service-worker-assets.js", "./js/notification-click.js");
 
 const CACHE_PREFIX = "n12d-app-";
 const CACHE = CACHE_PREFIX + self.assetsManifest.version;

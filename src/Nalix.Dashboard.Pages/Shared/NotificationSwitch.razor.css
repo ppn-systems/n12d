@@ -1,0 +1,24 @@
+/* NotificationSwitch: the switch, what it does, and what the browser allows. */
+
+.notify {
+  display: grid;
+  gap: 8px;
+  max-width: 68ch;
+}
+
+.notify ::deep .notify__switch {
+  justify-self: start;
+  min-height: 44px;
+  text-align: left;
+}
+
+.notify p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.notify .notify__problem {
+  color: var(--text-primary);
+  font-weight: 500;
+}
