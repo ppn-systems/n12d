@@ -141,6 +141,7 @@
   <data name="Log_EmptyText" xml:space="preserve"><value>Chưa có gì xảy ra.</value></data>
 
   <data name="Rec_Hint" xml:space="preserve"><value>Khi đang ghi, mỗi lần lấy mẫu sẽ lưu tất cả chỉ số (tối đa {0} mẫu). Xuất ra CSV: mỗi dòng là một mẫu, mỗi cột là một chỉ số.</value></data>
+  <data name="Rec_Omitted" xml:space="preserve"><value>Mỗi mẫu có tới {0} giá trị không được ghi. Một bản ghi chứa được {1} chỉ số, và phần bị lược trước tiên là các mục trong danh sách dài.</value></data>
   <data name="Rec_State" xml:space="preserve"><value>Trạng thái</value></data>
   <data name="Rec_Recording" xml:space="preserve"><value>Đang ghi</value></data>
   <data name="Rec_Idle" xml:space="preserve"><value>Không ghi</value></data>
@@ -193,6 +194,8 @@
   <data name="Met_None" xml:space="preserve"><value>Chưa chọn chỉ số</value></data>
   <data name="Met_NoneText" xml:space="preserve"><value>Bấm vào một con số trong báo cáo để vẽ biểu đồ ở đây.</value></data>
   <data name="Met_Kept" xml:space="preserve"><value>giữ {0} mẫu · mới nhất lúc {1}</value></data>
+  <data name="Met_OnRequest" xml:space="preserve"><value>Bắt đầu thu thập từ {0}. Với danh sách dài, mục nào bạn mở ra thì mới được lưu lại.</value></data>
+  <data name="Met_Missing" xml:space="preserve"><value>Báo cáo mới nhất không có chỉ số này. Danh sách dài phải cắt bớt cho vừa một phản hồi, nên có thể mục này đã bị lược đi.</value></data>
   <data name="Met_Latest" xml:space="preserve"><value>Mới nhất</value></data>
   <data name="Met_Min" xml:space="preserve"><value>Nhỏ nhất</value></data>
   <data name="Met_Max" xml:space="preserve"><value>Lớn nhất</value></data>

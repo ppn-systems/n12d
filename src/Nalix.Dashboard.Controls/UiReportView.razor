@@ -58,7 +58,7 @@ else
             {
                 <div class="ui-report__array">
                     <h4 class="ui-report__array-title">@Names.Of(child.Name)</h4>
-                    <UiTable Rows="child.Children" Named="true" PathPrefix="@JoinPath(PathPrefix, child.Name)" OnMetricClick="OnMetricClick" />
+                    <UiTable Rows="child.Children" Named="true" Label="@Names.Of(child.Name)" PathPrefix="@JoinPath(PathPrefix, child.Name)" OnMetricClick="OnMetricClick" />
                 </div>
             }
             else if (child.Kind == ReportNodeKind.Object)
@@ -81,7 +81,7 @@ else
                     }
                     else if (HasContainerItems(child))
                     {
-                        <UiTable Rows="child.Children" PathPrefix="@JoinPath(PathPrefix, child.Name)" OnMetricClick="OnMetricClick" />
+                        <UiTable Rows="child.Children" Label="@Names.Of(child.Name)" PathPrefix="@JoinPath(PathPrefix, child.Name)" OnMetricClick="OnMetricClick" />
                     }
                     else
                     {

@@ -4,6 +4,7 @@
 using System.Text;
 using Nalix.Dashboard.Domain.Metrics;
 using Nalix.Dashboard.Domain.Recording;
+using Nalix.Dashboard.Domain.Reports;
 using Nalix.Dashboard.Infrastructure.Export;
 using Nalix.Dashboard.TestKit;
 
@@ -21,10 +22,14 @@ public sealed class CsvRecordingExporterTests
         MetricRecorder recorder = new();
         recorder.Start();
 
-        history.Record(ReportFixtures.Snapshot(1000, """{"Connections":{"TotalConnections":1}}"""));
-        recorder.Capture(history, 1000);
-        history.Record(ReportFixtures.Snapshot(2000, """{"Connections":{"TotalConnections":2,"ShardCount":4}}"""));
-        recorder.Capture(history, 2000);
+        Sample(ReportFixtures.Snapshot(1000, """{"Connections":{"TotalConnections":1}}"""));
+        Sample(ReportFixtures.Snapshot(2000, """{"Connections":{"TotalConnections":2,"ShardCount":4}}"""));
+
+        void Sample(ObservationSnapshot snapshot)
+        {
+            history.Record(snapshot);
+            recorder.Capture(history, snapshot);
+        }
 
         string csv = Encoding.UTF8.GetString(new CsvRecordingExporter().Export(recorder.ToTable()));
         string[] lines = csv.TrimEnd('\n').Split('\n');

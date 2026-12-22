@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Domain.Metrics;
+using Nalix.Dashboard.Domain.Reports;
 
 namespace Nalix.Dashboard.Domain.Recording;
 
@@ -10,15 +11,23 @@ namespace Nalix.Dashboard.Domain.Recording;
 /// </summary>
 /// <remarks>
 /// Columns are discovered as metrics appear; rows recorded before a column existed export it as empty.
+/// The history leaves out the items of long lists, so the recorder reads those from the report itself. Only they can
+/// run into <see cref="MaxColumns"/>; <see cref="OmittedCount"/> says how many did.
 /// </remarks>
 public sealed class MetricRecorder
 {
     /// <summary>The maximum rows kept (10 hours at one sample per second).</summary>
     public const int MaxRows = 36_000;
 
+    /// <summary>The number of columns after which further items of long lists are left out.</summary>
+    public const int MaxColumns = 4096;
+
+    private readonly MetricPathCache _paths = new(MaxColumns * 4);
     private readonly Dictionary<string, int> _columns = new(StringComparer.Ordinal);
     private readonly List<string> _columnNames = [];
     private readonly List<RecordedSample> _rows = [];
+    private double[] _values = [];
+    private int _omitted;
 
     /// <summary>Gets a value indicating whether samples are being captured.</summary>
     public bool IsRecording { get; private set; }
@@ -32,6 +41,9 @@ public sealed class MetricRecorder
     /// <summary>Gets the number of captured columns.</summary>
     public int ColumnCount => _columnNames.Count;
 
+    /// <summary>Gets the most values one sample had to leave out.</summary>
+    public int OmittedCount { get; private set; }
+
     /// <summary>Starts a new recording, discarding the previous one.</summary>
     public void Start()
     {
@@ -41,7 +53,12 @@ public sealed class MetricRecorder
     }
 
     /// <summary>Stops capturing; captured rows stay available for export.</summary>
-    public void Stop() => IsRecording = false;
+    public void Stop()
+    {
+        IsRecording = false;
+        _paths.Clear();
+        _values = [];
+    }
 
     /// <summary>Discards all captured rows and columns.</summary>
     public void Clear()
@@ -49,17 +66,19 @@ public sealed class MetricRecorder
         _columns.Clear();
         _columnNames.Clear();
         _rows.Clear();
+        OmittedCount = 0;
         StartedAt = null;
     }
 
     /// <summary>
-    /// Captures the values sampled at <paramref name="time"/> from <paramref name="history"/>.
+    /// Captures every value of <paramref name="snapshot"/> and the metrics derived from it.
     /// </summary>
-    /// <param name="history">The metric history that has just recorded the sample.</param>
-    /// <param name="time">The sample time.</param>
-    public void Capture(MetricHistory history, long time)
+    /// <param name="history">The metric history that has just recorded the snapshot.</param>
+    /// <param name="snapshot">The snapshot.</param>
+    public void Capture(MetricHistory history, ObservationSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(history);
+        ArgumentNullException.ThrowIfNull(snapshot);
         if (!IsRecording)
         {
             return;
@@ -71,26 +90,23 @@ public sealed class MetricRecorder
             return;
         }
 
+        _omitted = 0;
+        Array.Fill(_values, double.NaN);
         foreach (MetricSeries series in history.Series.Values)
         {
-            if (series.LatestTime == time && !_columns.ContainsKey(series.Path))
+            if (series.LatestTime == snapshot.SampledAt)
             {
-                _columns.Add(series.Path, _columnNames.Count);
-                _columnNames.Add(series.Path);
+                SET(series.Path, series.Latest, isRequired: true);
             }
         }
 
-        double[] row = new double[_columnNames.Count];
-        Array.Fill(row, double.NaN);
-        foreach (MetricSeries series in history.Series.Values)
+        foreach (ReportNode section in snapshot.Root.Children)
         {
-            if (series.LatestTime == time && _columns.TryGetValue(series.Path, out int column))
-            {
-                row[column] = series.Latest;
-            }
+            WALK(section, section.Name);
         }
 
-        _rows.Add(new RecordedSample(time, row));
+        _rows.Add(new RecordedSample(snapshot.SampledAt, _values[.._columnNames.Count]));
+        OmittedCount = Math.Max(OmittedCount, _omitted);
     }
 
     /// <summary>
@@ -102,5 +118,48 @@ public sealed class MetricRecorder
         string[] sorted = [.. _columnNames];
         Array.Sort(sorted, StringComparer.Ordinal);
         return new RecordingTable(sorted, Array.ConvertAll(sorted, name => _columns[name]), _rows);
+    }
+
+    private void WALK(ReportNode node, string path)
+    {
+        if (node.Kind == ReportNodeKind.Number)
+        {
+            SET(path, node.Number, isRequired: false);
+        }
+        else if (node.IsContainer)
+        {
+            bool isArray = node.Kind == ReportNodeKind.Array;
+            foreach (ReportNode child in node.Children)
+            {
+                if (child.IsContainer || child.Kind == ReportNodeKind.Number)
+                {
+                    WALK(child, isArray ? _paths.Join(path, MetricPaths.ItemKey(child), '[') : _paths.Join(path, child.Name, '.'));
+                }
+            }
+        }
+    }
+
+    private void SET(string path, double value, bool isRequired)
+    {
+        if (!_columns.TryGetValue(path, out int column))
+        {
+            column = _columnNames.Count;
+            if (column >= MaxColumns && !isRequired)
+            {
+                _omitted++;
+                return;
+            }
+
+            _columns.Add(path, column);
+            _columnNames.Add(path);
+            if (column >= _values.Length)
+            {
+                int length = _values.Length;
+                Array.Resize(ref _values, Math.Max(256, length * 2));
+                Array.Fill(_values, double.NaN, length, _values.Length - length);
+            }
+        }
+
+        _values[column] = value;
     }
 }

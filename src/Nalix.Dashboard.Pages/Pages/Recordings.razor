@@ -26,6 +26,11 @@
         <p class="ui-muted">@L["Rec_From", source.Label]</p>
     }
 
+    @if (Recorder.OmittedCount > 0)
+    {
+        <p class="ui-muted">@L["Rec_Omitted", UiFormat.Number(Recorder.OmittedCount), UiFormat.Number(MetricRecorder.MaxColumns)]</p>
+    }
+
     <div class="ui-row">
         @if (Recorder.IsRecording)
         {

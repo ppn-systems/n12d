@@ -20,6 +20,9 @@
 
     private readonly List<UiLane> _lanes = [];
     private string _window = s_window;
+    private IReadOnlyList<LaneSpec>? _drawnSpecs;
+    private string? _drawnLabel;
+    private bool _isMeasured;
     private long _start;
     private long _end;
 
@@ -39,14 +42,24 @@
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        Measure();
+        if (!ReferenceEquals(_drawnSpecs, Specs) || _drawnLabel != Label)
+        {
+            _drawnSpecs = Specs;
+            _drawnLabel = Label;
+            Measure();
+        }
     }
 
     /// <inheritdoc/>
+    protected override void OnStoreChanged() => Measure();
+
+    // The page around the lanes draws every sample too. They wait for their own turn instead of drawing twice.
+    /// <inheritdoc/>
     protected override bool ShouldRender()
     {
-        Measure();
-        return true;
+        bool isMeasured = _isMeasured;
+        _isMeasured = false;
+        return isMeasured;
     }
 
     private IReadOnlyList<KeyValuePair<string, string>> WindowOptions =>
@@ -57,10 +70,15 @@
         new("0", L["Win_All"]),
     ];
 
-    private void SetWindow(string value) => s_window = _window = value;
+    private void SetWindow(string value)
+    {
+        s_window = _window = value;
+        Measure();
+    }
 
     private void Measure()
     {
+        _isMeasured = true;
         _lanes.Clear();
         int window = int.Parse(_window, CultureInfo.InvariantCulture);
         _start = long.MaxValue;

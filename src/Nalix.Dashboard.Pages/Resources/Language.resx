@@ -141,6 +141,7 @@
   <data name="Log_EmptyText" xml:space="preserve"><value>Nothing has happened yet.</value></data>
 
   <data name="Rec_Hint" xml:space="preserve"><value>While recording, every tick samples all sections and keeps every metric value (up to {0} samples). Export as a wide CSV: one row per sample, one column per metric.</value></data>
+  <data name="Rec_Omitted" xml:space="preserve"><value>Up to {0} values per sample were left out. A recording has room for {1} metrics, and items of long lists are the first to go.</value></data>
   <data name="Rec_State" xml:space="preserve"><value>State</value></data>
   <data name="Rec_Recording" xml:space="preserve"><value>Recording</value></data>
   <data name="Rec_Idle" xml:space="preserve"><value>Idle</value></data>
@@ -193,6 +194,8 @@
   <data name="Met_None" xml:space="preserve"><value>No metric selected</value></data>
   <data name="Met_NoneText" xml:space="preserve"><value>Click any number on a report to chart it here.</value></data>
   <data name="Met_Kept" xml:space="preserve"><value>{0} samples kept · last at {1}</value></data>
+  <data name="Met_OnRequest" xml:space="preserve"><value>Collected since {0}. Items of long lists are kept only once you open them.</value></data>
+  <data name="Met_Missing" xml:space="preserve"><value>The latest report does not contain this metric. Long lists are shortened to fit one response, so it may have been left out.</value></data>
   <data name="Met_Latest" xml:space="preserve"><value>Latest</value></data>
   <data name="Met_Min" xml:space="preserve"><value>Minimum</value></data>
   <data name="Met_Max" xml:space="preserve"><value>Maximum</value></data>

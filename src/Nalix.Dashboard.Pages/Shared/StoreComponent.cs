@@ -18,6 +18,7 @@ public abstract class StoreComponent : ComponentBase, IDisposable
 {
     private IDisposable? _watch;
     private RuntimeObservationTargets _watched;
+    private bool _isDue;
     private bool _disposed;
 
     /// <summary>Gets the dashboard store.</summary>
@@ -69,6 +70,11 @@ public abstract class StoreComponent : ComponentBase, IDisposable
         }
     }
 
+    /// <summary>Called right before the view draws a change of the store, and not when its parent draws it again.</summary>
+    protected virtual void OnStoreChanged()
+    {
+    }
+
     /// <summary>Gets a metric series by path.</summary>
     /// <param name="path">The metric path.</param>
     /// <returns>The series, or <see langword="null"/>.</returns>
@@ -118,9 +124,38 @@ public abstract class StoreComponent : ComponentBase, IDisposable
 
     private void ON_CHANGED(StoreChange change)
     {
-        if ((change & RenderOn) != 0)
+        change &= RenderOn;
+        if (change == StoreChange.Samples)
         {
-            _ = InvokeAsync(StateHasChanged);
+            _ = DRAW_SAMPLE();
         }
+        else if (change != StoreChange.None)
+        {
+            DRAW();
+        }
+    }
+
+    // Reading a report and drawing it both take long on the browser's only thread. The delay ends the browser task that
+    // read it, so scrolling and typing get their turn first; Task.Yield would go on in the same task.
+    private async Task DRAW_SAMPLE()
+    {
+        if (_isDue)
+        {
+            return;
+        }
+
+        _isDue = true;
+        await Task.Delay(1);
+        _isDue = false;
+        if (!_disposed)
+        {
+            DRAW();
+        }
+    }
+
+    private void DRAW()
+    {
+        OnStoreChanged();
+        _ = InvokeAsync(StateHasChanged);
     }
 }

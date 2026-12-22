@@ -1,123 +1,179 @@
-/* UiTable: a data table. Header on surface-2, hairline rows, numbers right-aligned in tabular figures. */
+/* UiTable: a data table. Header on surface-2, hairline rows, numbers right-aligned in tabular figures.
+   The header has its own file. Rows are styled from here (::deep), which keeps their cells free of scope attributes. */
+
+.ui-table-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+  margin-bottom: 0.625rem;
+}
+
+.ui-table-find {
+  flex: 0 1 20rem;
+  min-width: min(14rem, 100%);
+}
+
+.ui-table-count {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
 
 .ui-table-wrap {
-    max-width: 100%;
-    max-height: 560px;
-    overflow: auto;
-    overscroll-behavior-x: contain;
-    background: var(--surface-1);
-    border-radius: var(--radius-lg);
+  --ui-table-row: 2.25rem;
+  max-width: 100%;
+  max-height: 560px;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  background: var(--surface-1);
+  border-radius: var(--radius-lg);
+}
+
+.ui-table-wrap.has-types {
+  --ui-table-row: 3.25rem;
+}
+
+/* A layer of its own: with round corners the browser would otherwise paint the list again for every step of a scroll.
+   The script moves the view itself when rows above it come or go. */
+.ui-table-wrap.is-windowed {
+  overflow-anchor: none;
+  will-change: transform;
+}
+
+.ui-table-wrap:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 .ui-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    font-size: 0.8125rem;
-    color: var(--text-primary);
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8125rem;
+  color: var(--text-primary);
 }
 
-.ui-table th,
-.ui-table td {
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--border-subtle);
-    text-align: left;
-    vertical-align: top;
-    white-space: nowrap;
+/* Columns of a long list keep their width, whichever rows are drawn. */
+.is-windowed > .ui-table {
+  table-layout: fixed;
 }
 
-.ui-table tbody tr:last-child > * {
-    border-bottom: 0;
+.ui-table ::deep tbody > tr > * {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
 }
 
-.ui-table tbody tr:hover > * {
-    background: var(--state-hover);
+.ui-table ::deep tbody > tr:last-child > * {
+  border-bottom: 0;
 }
 
-.ui-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--surface-2);
-    color: var(--text-secondary);
-    font-size: 0.75rem;
-    font-weight: 600;
+.ui-table ::deep tbody > tr:hover > * {
+  background: var(--state-hover);
 }
 
-.ui-table-num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
+.is-windowed ::deep tbody > tr[data-row] {
+  height: var(--ui-table-row);
 }
 
-.ui-table-sort {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-weight: 600;
-    color: inherit;
-    cursor: pointer;
+.is-windowed ::deep tbody > tr > * {
+  padding-block: 0;
+  vertical-align: middle;
 }
 
-.ui-table-sort:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
-    border-radius: 2px;
+.ui-table ::deep .is-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-.ui-table-mark {
-    display: inline-flex;
-    color: var(--accent-text);
+.ui-table ::deep .is-muted {
+  color: var(--text-muted);
 }
 
-.ui-table-mark--asc {
-    transform: rotate(180deg);
+.ui-table ::deep .is-text {
+  font-family: var(--mono);
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
-.ui-table-text {
-    font-family: var(--mono);
-    white-space: normal;
-    overflow-wrap: break-word;
+/* The namespace under the name of a type. */
+.ui-table ::deep .is-text > small {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
 }
 
-.ui-table-muted {
-    color: var(--text-muted);
+.is-windowed ::deep tbody > tr > .is-text,
+.is-windowed ::deep tbody > tr > .is-text > *,
+.is-windowed ::deep tbody > tr > th > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-windowed ::deep .is-text > span,
+.is-windowed ::deep tbody > tr > th > span {
+  display: block;
+}
+
+/* A flag is a fact, not a status: a filled or hollow dot, as in UiReportView. */
+.ui-table ::deep .is-flag::before {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 50%;
+}
+
+.ui-table ::deep .is-flag.is-on::before {
+  background: var(--accent-text);
+  border-color: var(--accent-text);
+}
+
+/* A number opens its chart: a subtle link, underlined only on hover. */
+.ui-table ::deep td > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ui-table ::deep td > button:hover {
+  color: var(--accent-text);
+  text-decoration-color: currentColor;
+}
+
+.ui-table ::deep td > button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .ui-table-empty {
-    margin: 0;
-    padding: 1rem 0;
-    font-size: 0.875rem;
-    color: var(--text-muted);
+  margin: 0;
+  padding: 1rem 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
 }
 
-.ui-metric {
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-variant-numeric: tabular-nums;
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    cursor: pointer;
-}
-
-.ui-metric:hover {
-    color: var(--accent-text);
-    text-decoration-color: currentColor;
-}
-
-.ui-metric:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
-    border-radius: 2px;
-}
-
-.ui-table-more {
-    margin-top: 0.5rem;
+.ui-table-none {
+  position: sticky;
+  left: 0;
+  margin: 0;
+  padding: 1rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }

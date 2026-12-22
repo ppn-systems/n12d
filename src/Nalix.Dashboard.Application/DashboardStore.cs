@@ -297,7 +297,7 @@ public sealed class DashboardStore : IAsyncDisposable
 
         if (Settings.HistorySize != previous.HistorySize)
         {
-            History = new MetricHistory(Settings.HistorySize);
+            History = new MetricHistory(Settings.HistorySize, History);
         }
 
         if (Settings.IntervalMs != previous.IntervalMs && Status == ConnectionStatus.Connected)
@@ -328,7 +328,7 @@ public sealed class DashboardStore : IAsyncDisposable
     /// <summary>Clears the metric history.</summary>
     public void ClearHistory()
     {
-        History = new MetricHistory(Settings.HistorySize);
+        History = new MetricHistory(Settings.HistorySize, History);
         NOTIFY(StoreChange.Samples);
     }
 
@@ -457,7 +457,7 @@ public sealed class DashboardStore : IAsyncDisposable
         }
 
         History.Record(snapshot);
-        Recorder.Capture(History, snapshot.SampledAt);
+        Recorder.Capture(History, snapshot);
     }
 
     private void NOTIFY(StoreChange change) => Changed?.Invoke(change);

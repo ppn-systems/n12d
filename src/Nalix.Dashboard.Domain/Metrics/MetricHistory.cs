@@ -6,27 +6,49 @@ using Nalix.Dashboard.Domain.Reports;
 namespace Nalix.Dashboard.Domain.Metrics;
 
 /// <summary>
-/// Keeps a <see cref="MetricSeries"/> for every numeric leaf seen in observation snapshots.
+/// Keeps a <see cref="MetricSeries"/> for the numeric leaves of observation snapshots.
 /// </summary>
 /// <remarks>
 /// Paths join property names with dots. Array items are addressed by their <c>Name</c>, <c>Type</c>,
 /// <c>Id</c> or <c>Key</c> string when they have one (stable across samples), otherwise by index:
 /// <c>Dispatch.MiddlewareMetrics[AuthMiddleware].TotalExecutions</c>.
+/// <para>
+/// Every value outside a list is kept, and so are the items of lists up to <see cref="LongList"/> items. A longer list
+/// (a server can have over a thousand object pools) is kept only for the items named by <see cref="Follow"/>.
+/// </para>
 /// </remarks>
 public sealed class MetricHistory
 {
-    private const int MaxSeries = 4096;
-    private static readonly string[] s_itemKeys = ["Name", "Type", "Id", "Key"];
+    /// <summary>The most items a list can have and still be kept in full.</summary>
+    public const int LongList = 32;
+
+    private const int MaxScalars = 4096;
+    private const int MaxItemValues = 2048;
+    private const int MaxFollowed = 16;
 
     private readonly Dictionary<string, MetricSeries> _series = new(StringComparer.Ordinal);
-    private readonly Dictionary<(string Parent, string Child), string> _paths = [];
+    private readonly MetricPathCache _paths = new((MaxScalars + MaxItemValues) * 2);
+    private readonly HashSet<string> _longLists = new(StringComparer.Ordinal);
+    private readonly List<string> _followed = [];
     private readonly ProcessRates _rates = new();
+    private int _itemValues;
+    private long _previousAt;
+    private long _scalarsEvictedAt;
+    private long _itemsEvictedAt;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MetricHistory"/> class.
     /// </summary>
     /// <param name="capacity">Samples kept per series.</param>
-    public MetricHistory(int capacity) => Capacity = capacity;
+    /// <param name="previous">The history this one replaces; it goes on following the same metrics.</param>
+    public MetricHistory(int capacity, MetricHistory? previous = null)
+    {
+        Capacity = capacity;
+        if (previous is not null)
+        {
+            _followed.AddRange(previous._followed);
+        }
+    }
 
     /// <summary>Gets the samples kept per series.</summary>
     public int Capacity { get; }
@@ -41,11 +63,46 @@ public sealed class MetricHistory
     /// Gets a series by path.
     /// </summary>
     /// <param name="path">The metric path.</param>
-    /// <returns>The series, or <see langword="null"/> when never seen.</returns>
+    /// <returns>The series, or <see langword="null"/> when never recorded.</returns>
     public MetricSeries? Get(string path) => _series.GetValueOrDefault(path);
 
     /// <summary>
-    /// Records every numeric leaf of <paramref name="snapshot"/> plus the derived metrics.
+    /// Keeps the item a metric belongs to from now on, even if it is in a long list. The latest few are remembered.
+    /// </summary>
+    /// <param name="path">The metric path.</param>
+    public void Follow(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        _ = _followed.Remove(path);
+        if (_followed.Count >= MaxFollowed)
+        {
+            _followed.RemoveAt(0);
+        }
+
+        _followed.Add(path);
+    }
+
+    /// <summary>
+    /// Tells whether a metric is part of a long list, and therefore has no values from before it was followed.
+    /// </summary>
+    /// <param name="path">The metric path.</param>
+    /// <returns><see langword="true"/> when it is kept only on request.</returns>
+    public bool IsOnRequest(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        foreach (string list in _longLists)
+        {
+            if (IS_INSIDE(path, list))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Records <paramref name="snapshot"/> plus the derived metrics.
     /// </summary>
     /// <param name="snapshot">The snapshot.</param>
     public void Record(ObservationSnapshot snapshot)
@@ -55,37 +112,52 @@ public sealed class MetricHistory
 
         foreach (ReportNode section in snapshot.Root.Children)
         {
-            WALK(section, section.Name, t);
+            WALK(section, section.Name, t, isItem: false);
         }
 
-        ADD(MetricPaths.RoundTripMs, t, snapshot.RoundTripMs);
-        ADD(MetricPaths.PayloadBytes, t, snapshot.PayloadBytes);
+        ADD(MetricPaths.RoundTripMs, t, snapshot.RoundTripMs, isItem: false);
+        ADD(MetricPaths.PayloadBytes, t, snapshot.PayloadBytes, isItem: false);
         if (snapshot.Get(Sections.Process) is { } process)
         {
-            _rates.Update(process, t, (path, value) => ADD(path, t, value));
+            _rates.Update(process, t, (path, value) => ADD(path, t, value, isItem: false));
         }
+
+        _previousAt = t;
     }
 
-    private void WALK(ReportNode node, string path, long t)
+    private void WALK(ReportNode node, string path, long t, bool isItem)
     {
         switch (node.Kind)
         {
             case ReportNodeKind.Number:
-                ADD(path, t, node.Number);
+                ADD(path, t, node.Number, isItem);
                 break;
 
             case ReportNodeKind.Object:
-                foreach (ReportNode child in node.Children)
+                bool isLong = IS_LONG_GROUP(node);
+                if (isLong)
                 {
-                    WALK(child, JOIN(path, child.Name, '.'), t);
+                    WALK_FOLLOWED(node, path, '.', t);
                 }
 
+                foreach (ReportNode child in node.Children)
+                {
+                    if (!isLong || !child.IsContainer)
+                    {
+                        WALK(child, _paths.Join(path, child.Name, '.'), t, isItem);
+                    }
+                }
+
+                break;
+
+            case ReportNodeKind.Array when node.Children.Count > LongList:
+                WALK_FOLLOWED(node, path, '[', t);
                 break;
 
             case ReportNodeKind.Array:
                 foreach (ReportNode item in node.Children)
                 {
-                    WALK(item, JOIN(path, ITEM_KEY(item), '['), t);
+                    WALK(item, _paths.Join(path, MetricPaths.ItemKey(item), '['), t, isItem: true);
                 }
 
                 break;
@@ -95,52 +167,115 @@ public sealed class MetricHistory
         }
     }
 
-    private void ADD(string path, long t, double value)
+    // Finds the followed items by comparing keys, so no path is built for the hundreds nobody looks at.
+    private void WALK_FOLLOWED(ReportNode list, string path, char separator, long t)
     {
-        if (!_series.TryGetValue(path, out MetricSeries? series))
+        if (_longLists.Count >= MaxFollowed * MaxFollowed)
         {
-            if (_series.Count >= MaxSeries)
+            _longLists.Clear();
+        }
+
+        _ = _longLists.Add(path);
+        foreach (string followed in _followed)
+        {
+            if (!IS_INSIDE(followed, path) || followed[path.Length] != separator)
             {
-                return;
+                continue;
             }
 
-            series = new MetricSeries(path, Capacity);
-            _series.Add(path, series);
-        }
-
-        series.Add(t, value);
-    }
-
-    private string JOIN(string parent, string child, char separator)
-    {
-        if (_paths.TryGetValue((parent, child), out string? path))
-        {
-            return path;
-        }
-
-        path = separator == '[' ? $"{parent}[{child}]" : $"{parent}.{child}";
-        if (_paths.Count < MaxSeries * 4)
-        {
-            _paths[(parent, child)] = path;
-        }
-
-        return path;
-    }
-
-    private static string ITEM_KEY(ReportNode item)
-    {
-        if (item.Kind == ReportNodeKind.Object)
-        {
-            foreach (string key in s_itemKeys)
+            ReadOnlySpan<char> rest = followed.AsSpan(path.Length + 1);
+            foreach (ReportNode item in list.Children)
             {
-                ReportNode? candidate = item.Get(key);
-                if (candidate is { Kind: ReportNodeKind.String, Text.Length: > 0 })
+                string key = separator == '[' ? MetricPaths.ItemKey(item) : item.Name;
+                if (rest.StartsWith(key, StringComparison.Ordinal)
+                    && (rest.Length == key.Length || rest[key.Length] == (separator == '[' ? ']' : '.')))
                 {
-                    return candidate.Text;
+                    WALK(item, _paths.Join(path, key, separator), t, isItem: true);
+                    break;
                 }
             }
         }
+    }
 
-        return item.Name;
+    // "WorkersByGroup": { "cleanup": { … }, "net": { … }, … } is a list whose items are properties.
+    private static bool IS_LONG_GROUP(ReportNode node)
+    {
+        if (node.Children.Count <= LongList)
+        {
+            return false;
+        }
+
+        int containers = 0;
+        foreach (ReportNode child in node.Children)
+        {
+            containers += child.IsContainer ? 1 : 0;
+        }
+
+        return containers > LongList;
+    }
+
+    private static bool IS_INSIDE(string path, string list)
+        => path.Length > list.Length && path[list.Length] is '.' or '[' && path.StartsWith(list, StringComparison.Ordinal);
+
+    private void ADD(string path, long t, double value, bool isItem)
+    {
+        if (_series.TryGetValue(path, out MetricSeries? series))
+        {
+            // Two items with one key, or two followed metrics of one item: a sample has one value per path.
+            if (series.LatestTime != t)
+            {
+                series.Add(t, value);
+            }
+
+            return;
+        }
+
+        if (!HAS_ROOM(isItem, t) && !_followed.Contains(path))
+        {
+            return;
+        }
+
+        series = new MetricSeries(path, isItem, Capacity);
+        _series.Add(path, series);
+        _itemValues += isItem ? 1 : 0;
+        series.Add(t, value);
+    }
+
+    // Values and items of lists have separate limits, so a list can never crowd out a section opened later. When one
+    // is reached, what has not been reported for longest makes room; what the previous sample had may still follow in this one.
+    private bool HAS_ROOM(bool isItem, long t)
+    {
+        int limit = isItem ? MaxItemValues : MaxScalars;
+        int count = isItem ? _itemValues : _series.Count - _itemValues;
+        if (count < limit)
+        {
+            return true;
+        }
+
+        ref long evictedAt = ref isItem ? ref _itemsEvictedAt : ref _scalarsEvictedAt;
+        if (evictedAt == t)
+        {
+            return false;
+        }
+
+        evictedAt = t;
+        List<MetricSeries> stale = [];
+        foreach (MetricSeries series in _series.Values)
+        {
+            if (series.IsItem == isItem && series.LatestTime < _previousAt && !_followed.Contains(series.Path))
+            {
+                stale.Add(series);
+            }
+        }
+
+        stale.Sort(static (a, b) => a.LatestTime.CompareTo(b.LatestTime));
+        int removed = Math.Min(stale.Count, limit / 4);
+        for (int i = 0; i < removed; i++)
+        {
+            _ = _series.Remove(stale[i].Path);
+        }
+
+        _itemValues -= isItem ? removed : 0;
+        return removed > 0;
     }
 }

@@ -13,6 +13,7 @@ namespace Nalix.Dashboard.Transport;
 /// <remarks>
 /// The same property names arrive on every sample, so names are decoded onto the stack and
 /// resolved through a cache instead of allocating a new string per property per sample.
+/// Items of a list nearly always repeat the properties of the item before, so those names are only compared.
 /// One instance is meant to be reused by a single caller; it is not thread-safe.
 /// </remarks>
 public sealed class ReportJsonReader
@@ -25,6 +26,9 @@ public sealed class ReportJsonReader
 
     private readonly Dictionary<string, string> _names = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> _lookup;
+
+    // The children read so far of every object and array still open.
+    private readonly List<ReportNode> _open = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ReportJsonReader"/> class.
@@ -51,40 +55,40 @@ public sealed class ReportJsonReader
             return ReportNode.CreateObject(rootName, []);
         }
 
-        return READ_VALUE(ref reader, rootName);
+        _open.Clear();
+        return READ_VALUE(ref reader, rootName, null);
     }
 
-    private ReportNode READ_VALUE(ref Utf8JsonReader reader, string name)
+    private ReportNode READ_VALUE(ref Utf8JsonReader reader, string name, ReportNode? sibling)
     {
+        int start = _open.Count;
         switch (reader.TokenType)
         {
             case JsonTokenType.StartObject:
-            {
-                List<ReportNode> properties = [];
+                IReadOnlyList<ReportNode> expected = sibling is { Kind: ReportNodeKind.Object } ? sibling.Children : [];
                 while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
                 {
-                    string propertyName = READ_NAME(ref reader);
+                    int index = _open.Count - start;
+                    string propertyName = READ_NAME(ref reader, index < expected.Count ? expected[index].Name : null);
                     _ = reader.Read();
-                    properties.Add(READ_VALUE(ref reader, propertyName));
+                    _open.Add(READ_VALUE(ref reader, propertyName, null));
                 }
 
-                return ReportNode.CreateObject(name, [.. properties]);
-            }
+                return ReportNode.CreateObject(name, CLOSE(start));
 
             case JsonTokenType.StartArray:
-            {
-                List<ReportNode> items = [];
+                ReportNode? item = null;
                 while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
                 {
-                    int index = items.Count;
-                    items.Add(READ_VALUE(ref reader, index < s_indexNames.Length ? s_indexNames[index] : index.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                    int index = _open.Count - start;
+                    item = READ_VALUE(ref reader, index < s_indexNames.Length ? s_indexNames[index] : index.ToString(System.Globalization.CultureInfo.InvariantCulture), item);
+                    _open.Add(item);
                 }
 
-                return ReportNode.CreateArray(name, [.. items]);
-            }
+                return ReportNode.CreateArray(name, CLOSE(start));
 
             case JsonTokenType.Number:
-                return ReportNode.CreateNumber(name, reader.GetDouble());
+                return ReportNode.CreateNumber(name, READ_NUMBER(ref reader));
 
             case JsonTokenType.String:
                 return ReportNode.CreateString(name, reader.GetString() ?? string.Empty);
@@ -101,8 +105,45 @@ public sealed class ReportJsonReader
         }
     }
 
-    private string READ_NAME(ref Utf8JsonReader reader)
+    private ReportNode[] CLOSE(int start)
     {
+        int count = _open.Count - start;
+        ReportNode[] children = new ReportNode[count];
+        _open.CopyTo(start, children, 0, count);
+        _open.RemoveRange(start, count);
+        return children;
+    }
+
+    // Most values are small whole numbers; the general parser costs several times as much in the WASM interpreter.
+    private static double READ_NUMBER(ref Utf8JsonReader reader)
+    {
+        ReadOnlySpan<byte> digits = reader.ValueSpan;
+        if (reader.HasValueSequence || digits.Length > 15)
+        {
+            return reader.GetDouble();
+        }
+
+        long value = 0;
+        foreach (byte digit in digits)
+        {
+            if (digit is < (byte)'0' or > (byte)'9')
+            {
+                return reader.GetDouble();
+            }
+
+            value = (value * 10) + (digit - '0');
+        }
+
+        return value;
+    }
+
+    private string READ_NAME(ref Utf8JsonReader reader, string? expected)
+    {
+        if (expected is not null && !reader.HasValueSequence && !reader.ValueIsEscaped && Ascii.Equals(reader.ValueSpan, expected))
+        {
+            return expected;
+        }
+
         if (reader.HasValueSequence || reader.ValueIsEscaped || reader.ValueSpan.Length > MaxCachedNameLength)
         {
             return reader.GetString() ?? string.Empty;

@@ -13,7 +13,11 @@ else
         <div class="ad-page__head">
             <div>
                 <h1 class="ad-page__title ui-mono metric-title">@Path</h1>
-                <p class="ad-page__hint">@(Data is null ? L["Sec_Waiting"] : L["Met_Kept", Data.Count, UiFormat.Time(Data.LatestTime)])</p>
+                <p class="ad-page__hint">@(Data is null ? L[IsMissing ? "Met_Missing" : "Sec_Waiting"] : L["Met_Kept", Data.Count, UiFormat.Time(Data.LatestTime)])</p>
+                @if (Data is { } kept && kept.Count < kept.Capacity && Store.History.IsOnRequest(Path))
+                {
+                    <p class="ad-page__hint">@L["Met_OnRequest", UiFormat.Time(kept.Times[0])]</p>
+                }
             </div>
         </div>
 
@@ -52,11 +56,16 @@ else
     private double _mean = double.NaN;
     private double _delta = double.NaN;
     private long _analyzedAt;
+    private string? _followed;
+    private ObservationSnapshot? _openedOn;
 
     [SupplyParameterFromQuery(Name = "p")]
     public string? Path { get; set; }
 
     private MetricSeries? Data => Path is null ? null : Series(Path);
+
+    // A report has come since the page opened, and the metric was not in it.
+    private bool IsMissing => SectionOf(Path) is { } section && Store.Latest is { } latest && !ReferenceEquals(latest, _openedOn) && latest.Get(section) is not null;
 
     private string Name
     {
@@ -74,6 +83,17 @@ else
 
     protected override void OnParametersSet()
     {
+        if (_followed != Path)
+        {
+            // Before the base class asks for a sample, so that this one already has the metric.
+            _followed = Path;
+            _openedOn = Store.Latest;
+            if (!string.IsNullOrEmpty(Path))
+            {
+                Store.History.Follow(Path);
+            }
+        }
+
         base.OnParametersSet();
         _analyzedAt = 0;
     }

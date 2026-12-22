@@ -1,0 +1,127 @@
+@using Nalix.Dashboard.Controls.Tables
+@inject IStringLocalizer<Resources.Language> L
+@* Hundreds of these cells are created while scrolling, so they carry as few attributes as possible: UiTable.razor.css styles
+   them from outside, and table.js finds the column of a number by the position of its cell. *@
+<tr data-row="@Position" aria-rowindex="@(Position + 2)">
+    @if (Columns.IsNamed)
+    {
+        <th scope="row"><span title="@Row.Name">@Row.Name</span></th>
+    }
+    @for (int c = 0; c < _cells.Length; c++)
+    {
+        Drawn cell = _cells[c];
+        <td class="@cell.Class">
+            @if (cell.Kind == ReportNodeKind.Number && CanOpen)
+            {
+                <button>@cell.Text</button>
+            }
+            else if (cell.Kind == ReportNodeKind.String)
+            {
+                <span title="@cell.Title">@cell.Text</span>
+                @if (cell.Scope is not null)
+                {
+                    <small>@cell.Scope</small>
+                }
+            }
+            else
+            {
+                @cell.Text
+            }
+        </td>
+    }
+</tr>
+
+@code {
+    private Drawn[] _cells = [];
+    private UiTableColumns? _columns;
+    private ReportNode? _row;
+    private int _position = -1;
+    private bool _canOpen;
+    private bool _changed;
+
+    /// <summary>Gets or sets the row.</summary>
+    [EditorRequired]
+    [Parameter]
+    public ReportNode Row { get; set; } = default!;
+
+    /// <summary>Gets or sets the columns.</summary>
+    [EditorRequired]
+    [Parameter]
+    public UiTableColumns Columns { get; set; } = UiTableColumns.None;
+
+    /// <summary>Gets or sets the position in the whole list.</summary>
+    [Parameter] public int Position { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether numbers can be clicked.</summary>
+    [Parameter] public bool CanOpen { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        bool isNew = !ReferenceEquals(_columns, Columns);
+        _changed = isNew || _position != Position || _canOpen != CanOpen;
+        _position = Position;
+        _canOpen = CanOpen;
+        if (isNew)
+        {
+            _columns = Columns;
+            _cells = new Drawn[Columns.Names.Length];
+        }
+
+        // While scrolling, the rows that stay in view are the very same objects.
+        if (!isNew && ReferenceEquals(_row, Row))
+        {
+            return;
+        }
+
+        _row = Row;
+        for (int c = 0; c < _cells.Length; c++)
+        {
+            ReportNode? node = Columns.Cell(Row, c);
+            if (isNew || !IsSame(_cells[c].Node, node))
+            {
+                Drawn drawn = Draw(node, c);
+                _changed |= !string.Equals(drawn.Class, _cells[c].Class, StringComparison.Ordinal) || drawn.Kind != _cells[c].Kind || !string.Equals(drawn.Text, _cells[c].Text, StringComparison.Ordinal) || !string.Equals(drawn.Title, _cells[c].Title, StringComparison.Ordinal);
+                _cells[c] = drawn;
+            }
+        }
+    }
+
+    // Most rows of a long list are the same as one sample ago.
+    /// <inheritdoc />
+    protected override bool ShouldRender() => _changed;
+
+    private Drawn Draw(ReportNode? node, int column)
+    {
+        switch (node?.Kind)
+        {
+            case ReportNodeKind.Number:
+                return new Drawn(node, node.Kind, UiFormat.Auto(Columns.Names[column], node.Number), Columns.IsNumber[column] ? "is-number" : null);
+
+            case ReportNodeKind.Boolean:
+                return new Drawn(node, node.Kind, node.Number != 0 ? L["Yes"] : L["No"], node.Number != 0 ? "is-flag is-on" : "is-flag");
+
+            case ReportNodeKind.Object or ReportNodeKind.Array:
+                return new Drawn(node, node.Kind, L["Items", node.Children.Count], "is-muted");
+
+            case ReportNodeKind.String when UiTypeName.TrySplit(node.Text!, out string name, out string scope):
+                return new Drawn(node, node.Kind, name, "is-text", node.Text, scope);
+
+            case ReportNodeKind.String:
+                string text = UiFormat.Text(node.Text);
+                return new Drawn(node, node.Kind, text, "is-text", text.Length > UiTableModel.MaxTextWidth ? text : null);
+
+            default:
+                return new Drawn(node, ReportNodeKind.Null, UiFormat.Dash, Columns.IsNumber[column] ? "is-number is-muted" : "is-muted");
+        }
+    }
+
+    private static bool IsSame(ReportNode? before, ReportNode? now)
+    {
+        return ReferenceEquals(before, now)
+            || (before is not null && now is not null && before.Kind == now.Kind && before.Number.Equals(now.Number)
+                && string.Equals(before.Text, now.Text, StringComparison.Ordinal) && before.Children.Count == now.Children.Count);
+    }
+
+    private readonly record struct Drawn(ReportNode? Node, ReportNodeKind Kind, string Text, string? Class, string? Title = null, string? Scope = null);
+}

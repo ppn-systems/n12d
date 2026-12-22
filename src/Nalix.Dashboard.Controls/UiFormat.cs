@@ -41,6 +41,11 @@ public static class UiFormat
         double rounded = Math.Round(value);
         if (Math.Abs(value - rounded) < 1e-9)
         {
+            if (Math.Abs(rounded) < 1e15)
+            {
+                return Grouped((long)rounded);
+            }
+
             return NoNegativeZero(rounded).ToString("#,0", CultureInfo.InvariantCulture);
         }
 
@@ -234,7 +239,7 @@ public static class UiFormat
         }
 
         return text.Length >= 20 && text[4] == '-' && text[10] == 'T'
-            && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset at)
+            && (TryReadUtc(text, out DateTimeOffset at) || DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out at))
             && at.Year is > 1 and < 9999
                 ? Timestamp(at)
                 : text;
@@ -363,7 +368,95 @@ public static class UiFormat
         return true;
     }
 
-    private static string Timestamp(DateTimeOffset at) => at.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+    private static string Timestamp(DateTimeOffset at)
+    {
+        DateTime local = at.LocalDateTime;
+        Span<char> text = stackalloc char[19];
+        "0000-00-00 00:00:00".CopyTo(text);
+        Put(text, 0, local.Year / 100);
+        Put(text, 2, local.Year % 100);
+        Put(text, 5, local.Month);
+        Put(text, 8, local.Day);
+        Put(text, 11, local.Hour);
+        Put(text, 14, local.Minute);
+        Put(text, 17, local.Second);
+        return new string(text);
+    }
+
+    // Tables format hundreds of whole numbers and times per sample. Written by hand, that costs a fraction of ToString
+    // with a format in the WASM interpreter.
+    private static string Grouped(long value)
+    {
+        Span<char> text = stackalloc char[24];
+        int start = text.Length;
+        long rest = Math.Abs(value);
+        int digits = 0;
+        do
+        {
+            if (digits > 0 && digits % 3 == 0)
+            {
+                text[--start] = ',';
+            }
+
+            (rest, long digit) = Math.DivRem(rest, 10);
+            text[--start] = (char)('0' + digit);
+            digits++;
+        }
+        while (rest > 0);
+
+        if (value < 0)
+        {
+            text[--start] = '-';
+        }
+
+        return new string(text[start..]);
+    }
+
+    // Reads the UTC times servers write, "2026-01-31T08:05:09.1234567Z" or with "+00:00". Anything else is left to the parser.
+    private static bool TryReadUtc(string text, out DateTimeOffset at)
+    {
+        at = default;
+        int end = text.EndsWith('Z') ? text.Length - 1 : text.EndsWith("+00:00", StringComparison.Ordinal) ? text.Length - 6 : 0;
+        if (end < 19 || text[4] != '-' || text[7] != '-' || text[10] != 'T' || text[13] != ':' || text[16] != ':' || (end > 19 && text[19] != '.'))
+        {
+            return false;
+        }
+
+        for (int i = 20; i < end; i++)
+        {
+            if (!char.IsAsciiDigit(text[i]))
+            {
+                return false;
+            }
+        }
+
+        int year = (Digits(text, 0) * 100) + Digits(text, 2);
+        int month = Digits(text, 5);
+        int day = Digits(text, 8);
+        int hour = Digits(text, 11);
+        int minute = Digits(text, 14);
+        int second = Digits(text, 17);
+        if (year < 1 || month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(year, month) || hour is < 0 or > 23 || minute is < 0 or > 59 || second is < 0 or > 59)
+        {
+            return false;
+        }
+
+        at = new DateTimeOffset(year, month, day, hour, minute, second, TimeSpan.Zero);
+        return true;
+    }
+
+    private static int Digits(string text, int start)
+    {
+        int tens = text[start] - '0';
+        int ones = text[start + 1] - '0';
+        return tens is < 0 or > 9 || ones is < 0 or > 9 ? -10_000 : (tens * 10) + ones;
+    }
+
+    private static void Put(Span<char> text, int start, int value)
+    {
+        text[start] = (char)('0' + (value / 10));
+        text[start + 1] = (char)('0' + (value % 10));
+    }
 
     private static double NoNegativeZero(double value) => value == 0 ? 0 : value;
 
