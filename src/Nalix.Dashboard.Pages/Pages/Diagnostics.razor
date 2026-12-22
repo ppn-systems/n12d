@@ -13,20 +13,36 @@
     </div>
 
     <UiStatGroup>
-        <UiStat Label="@L["Severity_Critical"]" Value="@Count(FindingSeverity.Critical)" Tone="@(Count(FindingSeverity.Critical) == "0" ? UiTone.Neutral : UiTone.Danger)" />
-        <UiStat Label="@L["Severity_Warning"]" Value="@Count(FindingSeverity.Warning)" Tone="@(Count(FindingSeverity.Warning) == "0" ? UiTone.Neutral : UiTone.Warn)" />
-        <UiStat Label="@L["Severity_Info"]" Value="@Count(FindingSeverity.Info)" />
+        @foreach (FindingSeverity severity in s_severities)
+        {
+            int recent = Count(_recent, severity);
+            int earlier = Count(_earlier, severity);
+            <UiStat Label="@L["Severity_" + severity]" Value="@recent.ToString(CultureInfo.InvariantCulture)" Tone="@(recent == 0 ? UiTone.Neutral : ToneOf(severity))" Hint="@(earlier == 0 ? null : L["Diag_EarlierCount", earlier].Value)" />
+        }
         <UiStat Label="@L["Diag_Window"]" Value="@UiFormat.Duration(WindowMs)" Hint="@L["Diag_Tracked", Store.History.Count]" />
     </UiStatGroup>
 
     <UiCard Title="@L["Diag_Findings"]" Subtitle="@(_lastRun is null ? null : L["Diag_Analyzed", $"{_lastRun:HH:mm:ss}"].Value)">
-        @if (_findings.Count == 0)
+        @if (_recent.Count + _earlier.Count == 0)
         {
             <UiEmpty Title="@L["Diag_Clear"]" Message="@L["Diag_ClearText"]" />
         }
         else
         {
-            <FindingList Findings="@_findings" ShowMetric="true" />
+            @if (_recent.Count > 0)
+            {
+                <FindingList Findings="@_recent" ShowMetric="true" Now="@_now" />
+            }
+            else
+            {
+                <p class="ui-muted">@L["Diag_NothingNow"]</p>
+            }
+
+            @if (_earlier.Count > 0)
+            {
+                <h3 class="earlier">@L["Diag_Earlier"]</h3>
+                <FindingList Findings="@_earlier" ShowMetric="true" Now="@_now" Past="true" />
+            }
         }
     </UiCard>
 
@@ -35,7 +51,11 @@
 
 @code {
     private readonly DiagnosticsAnalyzer _analyzer = new();
-    private List<DiagnosticFinding> _findings = [];
+    private static readonly FindingSeverity[] s_severities = [FindingSeverity.Critical, FindingSeverity.Warning, FindingSeverity.Info];
+
+    private List<DiagnosticFinding> _recent = [];
+    private List<DiagnosticFinding> _earlier = [];
+    private long _now;
     private IReadOnlyList<MetricRule> _rules = [];
     private DateTimeOffset? _lastRun;
 
@@ -67,21 +87,20 @@
     private void Analyze()
     {
         _rules = Store.Settings.Rules;
-        _findings = _analyzer.Analyze(Store.History, _rules);
+        _now = Store.History.LatestTime;
+        List<DiagnosticFinding> findings = _analyzer.Analyze(Store.History, _rules);
+        _recent = findings.FindAll(finding => HealthVerdict.IsRecent(finding, _now));
+        _earlier = findings.FindAll(finding => !HealthVerdict.IsRecent(finding, _now));
+        _earlier.Sort(static (a, b) => b.At.CompareTo(a.At));
         _lastRun = DateTimeOffset.Now;
     }
 
-    private string Count(FindingSeverity severity)
-    {
-        int count = 0;
-        foreach (DiagnosticFinding finding in _findings)
-        {
-            if (finding.Severity == severity)
-            {
-                count++;
-            }
-        }
+    private static int Count(List<DiagnosticFinding> findings, FindingSeverity severity) => findings.Count(finding => finding.Severity == severity);
 
-        return count.ToString(CultureInfo.InvariantCulture);
-    }
+    private static UiTone ToneOf(FindingSeverity severity) => severity switch
+    {
+        FindingSeverity.Critical => UiTone.Danger,
+        FindingSeverity.Warning => UiTone.Warn,
+        _ => UiTone.Neutral,
+    };
 }

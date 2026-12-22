@@ -106,7 +106,7 @@
   <data name="Over_TrafficIn" xml:space="preserve"><value>in</value></data>
   <data name="Over_Dispatch" xml:space="preserve"><value>Dispatch queue</value></data>
   <data name="Over_Running" xml:space="preserve"><value>running</value></data>
-  <data name="Over_DispatchNote" xml:space="preserve"><value>avg {0}, {1} errors</value></data>
+  <data name="Over_Errors" xml:space="preserve"><value>{0} errors</value></data>
 
   <data name="Hea_Label" xml:space="preserve"><value>Server health</value></data>
   <data name="Hea_All" xml:space="preserve"><value>See all findings</value></data>
@@ -115,7 +115,7 @@
   <data name="Hea_Runtime" xml:space="preserve"><value>Runtime</value></data>
   <data name="Hea_System" xml:space="preserve"><value>System</value></data>
   <data name="Hea_Healthy" xml:space="preserve"><value>Healthy</value></data>
-  <data name="Hea_HealthyText" xml:space="preserve"><value>No spikes or leaks in the samples kept so far.</value></data>
+  <data name="Hea_HealthyText" xml:space="preserve"><value>No lasting overload, recurring errors or leaks.</value></data>
   <data name="Hea_Warning" xml:space="preserve"><value>1 warning</value></data>
   <data name="Hea_Warnings" xml:space="preserve"><value>{0} warnings</value></data>
   <data name="Hea_Critical" xml:space="preserve"><value>1 critical finding</value></data>
@@ -126,6 +126,17 @@
   <data name="Win_Every" xml:space="preserve"><value>Every {0}</value></data>
   <data name="Win_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Win_All" xml:space="preserve"><value>All</value></data>
+  <data name="Unit_PerMinute" xml:space="preserve"><value>{0}/min</value></data>
+  <data name="Unit_Total" xml:space="preserve"><value>{0} total</value></data>
+  <data name="Beside_Average" xml:space="preserve"><value>avg {0}</value></data>
+  <data name="ShareOf_TotalConsumesAttempted" xml:space="preserve"><value>{0} of attempts</value></data>
+  <data name="ShareOf_TotalStoresAttempted" xml:space="preserve"><value>{0} of attempts</value></data>
+  <data name="ShareOf_TotalAttempts" xml:space="preserve"><value>{0} of attempts</value></data>
+  <data name="ShareOf_TotalExecutions" xml:space="preserve"><value>{0} of packets</value></data>
+  <data name="ShareOf_TotalMessages" xml:space="preserve"><value>{0} of messages</value></data>
+  <data name="ShareOf_DatagramsReceived" xml:space="preserve"><value>{0} of datagrams</value></data>
+  <data name="ShareOf_TotalInvoked" xml:space="preserve"><value>{0} of callbacks</value></data>
+  <data name="ShareOf_TotalGetOperations" xml:space="preserve"><value>{0} of gets</value></data>
 
   <data name="Severity_Info" xml:space="preserve"><value>Info</value></data>
   <data name="Severity_Warning" xml:space="preserve"><value>Warning</value></data>
@@ -180,15 +191,20 @@
   <data name="Sec_Unregistered" xml:space="preserve"><value>The server does not register this component, or it has not reported yet.</value></data>
   <data name="Sec_Measurements" xml:space="preserve"><value>{0} measurements</value></data>
   <data name="Sec_Truncated" xml:space="preserve"><value>Long lists were shortened to fit one response. Totals above are exact; open Raw JSON for what was sent.</value></data>
+  <data name="Sec_UnhealthyPools" xml:space="preserve"><value>These pools keep running empty, so objects are created instead of reused: {0}</value></data>
 
-  <data name="Diag_Hint" xml:space="preserve"><value>Spikes and leaks in key runtime metrics, found in your browser from the kept samples.</value></data>
+  <data name="Diag_Hint" xml:space="preserve"><value>Lasting overload, recurring errors and leaks, found in your browser from the kept samples. Short bursts are only mentioned.</value></data>
   <data name="Diag_Analyze" xml:space="preserve"><value>Analyze now</value></data>
   <data name="Diag_Window" xml:space="preserve"><value>Window</value></data>
   <data name="Diag_Tracked" xml:space="preserve"><value>{0} metrics tracked</value></data>
   <data name="Diag_Findings" xml:space="preserve"><value>Findings</value></data>
+  <data name="Diag_Earlier" xml:space="preserve"><value>Earlier</value></data>
+  <data name="Diag_EarlierCount" xml:space="preserve"><value>{0} earlier</value></data>
+  <data name="Diag_NothingNow" xml:space="preserve"><value>Nothing in the last 2 minutes.</value></data>
+  <data name="Find_Since" xml:space="preserve"><value>since {0}</value></data>
   <data name="Diag_Analyzed" xml:space="preserve"><value>Analyzed at {0}; refreshes every 10 s while this page is open.</value></data>
   <data name="Diag_Clear" xml:space="preserve"><value>All clear</value></data>
-  <data name="Diag_ClearText" xml:space="preserve"><value>No anomalies in the kept history. Spikes need about 30 samples, leaks two minutes.</value></data>
+  <data name="Diag_ClearText" xml:space="preserve"><value>Nothing unusual in the kept samples. Overload shows after about 30 seconds, a leak after 3 minutes.</value></data>
 
   <data name="Met_None" xml:space="preserve"><value>No metric selected</value></data>
   <data name="Met_NoneText" xml:space="preserve"><value>Click any number on a report to chart it here.</value></data>
@@ -198,9 +214,11 @@
   <data name="Met_Max" xml:space="preserve"><value>Maximum</value></data>
   <data name="Met_Average" xml:space="preserve"><value>Average</value></data>
   <data name="Met_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Met_Rate" xml:space="preserve"><value>Rate</value></data>
+  <data name="Met_Total" xml:space="preserve"><value>Total</value></data>
   <data name="Met_ChangeHint" xml:space="preserve"><value>over the kept window</value></data>
   <data name="Met_Anomalies" xml:space="preserve"><value>Anomalies</value></data>
-  <data name="Met_AnomaliesHint" xml:space="preserve"><value>Rolling z-score spikes and least-squares trend on this series.</value></data>
+  <data name="Met_AnomaliesHint" xml:space="preserve"><value>Bursts and steady climbs in this metric.</value></data>
   <data name="Met_Clear" xml:space="preserve"><value>Nothing unusual in the kept window.</value></data>
 
   <data name="His_Hint" xml:space="preserve"><value>Metrics recorded on the server, kept for the last days. Read straight from disk on demand.</value></data>
@@ -259,8 +277,13 @@
   <data name="Notice_HistoryRefused" xml:space="preserve"><value>History query failed ({0}).</value></data>
   <data name="Notice_RangeIncomplete" xml:space="preserve"><value>Enter both a start and an end time.</value></data>
   <data name="Notice_RangeReversed" xml:space="preserve"><value>The end must be after the start.</value></data>
-  <data name="Notice_Spike" xml:space="preserve"><value>Spike: {0} vs baseline {1} ± {2} (z = {3})</value></data>
-  <data name="Notice_Rising" xml:space="preserve"><value>Rising by {0}/min over {1} min (R² {2}, p {3})</value></data>
+  <data name="Notice_Spike" xml:space="preserve"><value>Peak of {0}, usually {1}</value></data>
+  <data name="Notice_Rising" xml:space="preserve"><value>Rising by {0}/min over {1} min</value></data>
+  <data name="Notice_StaysHigh" xml:space="preserve"><value>{0} on average for {1}, usually {2}</value></data>
+  <data name="Notice_AlwaysHigh" xml:space="preserve"><value>{0} on average for {1}</value></data>
+  <data name="Notice_Fell" xml:space="preserve"><value>Down to {0}, usually {1}</value></data>
+  <data name="Notice_Recurring" xml:space="preserve"><value>{0} within {1}</value></data>
+  <data name="Notice_Occurred" xml:space="preserve"><value>{0} in a short time</value></data>
   <data name="Notice_AboveLimit" xml:space="preserve"><value>{0}, above the limit of {1} for the last {2}</value></data>
   <data name="Notice_BelowLimit" xml:space="preserve"><value>{0}, below the limit of {1} for the last {2}</value></data>
   <data name="Notice_WasAboveLimit" xml:space="preserve"><value>Was above the limit of {1} for {2}, up to {0}</value></data>
@@ -320,13 +343,13 @@
   <data name="Lane_Process.CpuPercent" xml:space="preserve"><value>CPU</value></data>
   <data name="Lane_Process.WorkingSetBytes" xml:space="preserve"><value>Working set</value></data>
   <data name="Lane_Process.ManagedHeapBytes" xml:space="preserve"><value>Managed heap</value></data>
-  <data name="Lane_Process.AllocationBytesPerSecond" xml:space="preserve"><value>Allocation rate</value></data>
+  <data name="Lane_Process.AllocationBytesPerSecond" xml:space="preserve"><value>Allocation</value></data>
   <data name="Lane_Process.ThreadPoolThreads" xml:space="preserve"><value>Thread pool threads</value></data>
   <data name="Lane_Process.LockContentions" xml:space="preserve"><value>Lock contentions</value></data>
-  <data name="Lane_Dispatch.TotalPackets" xml:space="preserve"><value>Packets</value></data>
+  <data name="Lane_Dispatch.TotalPackets" xml:space="preserve"><value>Queued packets</value></data>
   <data name="Lane_Dispatch.ReadyConnections" xml:space="preserve"><value>Ready connections</value></data>
   <data name="Lane_Dispatch.PipelineMetrics.ActiveExecutions" xml:space="preserve"><value>Running</value></data>
-  <data name="Lane_Dispatch.PipelineMetrics.AverageTimeMs" xml:space="preserve"><value>Avg time</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.TotalExecutions" xml:space="preserve"><value>Packets handled</value></data>
   <data name="Lane_Dispatch.PipelineMetrics.TotalErrors" xml:space="preserve"><value>Errors</value></data>
   <data name="Lane_Dispatch.PipelineMetrics.TotalDropped" xml:space="preserve"><value>Dropped</value></data>
   <data name="Lane_Connections.TotalConnections" xml:space="preserve"><value>Connections</value></data>
@@ -341,20 +364,19 @@
   <data name="Lane_Tasks.Memory.WorkingSetMB" xml:space="preserve"><value>Working set</value></data>
   <data name="Lane_Tasks.Process.Threads" xml:space="preserve"><value>Threads</value></data>
   <data name="Lane_Tasks.Process.Handles" xml:space="preserve"><value>Handles</value></data>
-  <data name="Lane_Sessions.TotalStoresAttempted" xml:space="preserve"><value>Stores attempted</value></data>
-  <data name="Lane_Sessions.TotalStoresSucceeded" xml:space="preserve"><value>Stores succeeded</value></data>
-  <data name="Lane_Sessions.TotalStoresFailed" xml:space="preserve"><value>Stores failed</value></data>
-  <data name="Lane_Sessions.TotalStoresRejectedByPolicy" xml:space="preserve"><value>Stores rejected</value></data>
-  <data name="Lane_Sessions.TotalConsumesAttempted" xml:space="preserve"><value>Consumes attempted</value></data>
-  <data name="Lane_Sessions.TotalConsumesFailed" xml:space="preserve"><value>Consumes failed</value></data>
+  <data name="Lane_Sessions.TotalStoresAttempted" xml:space="preserve"><value>Store attempts</value></data>
+  <data name="Lane_Sessions.TotalStoresFailed" xml:space="preserve"><value>Failed stores</value></data>
+  <data name="Lane_Sessions.TotalStoresRejectedByPolicy" xml:space="preserve"><value>Stores rejected by policy</value></data>
+  <data name="Lane_Sessions.TotalConsumesAttempted" xml:space="preserve"><value>Resume attempts</value></data>
+  <data name="Lane_Sessions.TotalConsumesFailed" xml:space="preserve"><value>Failed resumes</value></data>
+  <data name="Lane_Sessions.Store.ActiveSessions" xml:space="preserve"><value>Stored sessions</value></data>
   <data name="Lane_Buffers.RentCount" xml:space="preserve"><value>Rented</value></data>
   <data name="Lane_Buffers.ReturnCount" xml:space="preserve"><value>Returned</value></data>
   <data name="Lane_Buffers.OutstandingCount" xml:space="preserve"><value>Outstanding</value></data>
   <data name="Lane_Buffers.TotalBytesRented" xml:space="preserve"><value>Bytes rented</value></data>
-  <data name="Lane_Buffers.ThroughputMBps" xml:space="preserve"><value>Throughput</value></data>
-  <data name="Lane_ObjectPools.PoolCount" xml:space="preserve"><value>Pools</value></data>
   <data name="Lane_ObjectPools.TotalGetOperations" xml:space="preserve"><value>Gets</value></data>
-  <data name="Lane_ObjectPools.CacheHitRate" xml:space="preserve"><value>Cache hit rate</value></data>
+  <data name="Lane_ObjectPools.UnhealthyPoolCount" xml:space="preserve"><value>Unhealthy pools</value></data>
+  <data name="Lane_ObjectPools.TotalCacheMisses" xml:space="preserve"><value>Pool was empty</value></data>
   <data name="Lane_ObjectPools.NetObjects" xml:space="preserve"><value>Net objects</value></data>
   <data name="Lane_ObjectPools.TotalLeaked" xml:space="preserve"><value>Leaked</value></data>
   <data name="Lane_Listeners.WEBSOCKET.Metrics.TotalAccepted" xml:space="preserve"><value>WebSocket accepted</value></data>
@@ -376,14 +398,12 @@
   <data name="Lane_ConnectionGuard.TrackedEndpoints" xml:space="preserve"><value>Tracked endpoints</value></data>
   <data name="Lane_ConnectionGuard.TotalAttempts" xml:space="preserve"><value>Attempts</value></data>
   <data name="Lane_ConnectionGuard.TotalRejections" xml:space="preserve"><value>Rejections</value></data>
-  <data name="Lane_ConnectionGuard.RejectionRate" xml:space="preserve"><value>Rejection rate</value></data>
   <data name="Lane_ConnectionGuard.GlobalConnections" xml:space="preserve"><value>Global connections</value></data>
   <data name="Lane_PolicyRateLimiter.CheckCounter" xml:space="preserve"><value>Checks</value></data>
   <data name="Lane_PolicyRateLimiter.SharedEngine.HardBlockedCount" xml:space="preserve"><value>Hard blocked</value></data>
   <data name="Lane_PolicyRateLimiter.SharedEngine.SoftWarningCount" xml:space="preserve"><value>Soft warnings</value></data>
   <data name="Lane_PolicyRateLimiter.SharedEngine.TrackedEndpoints" xml:space="preserve"><value>Tracked endpoints</value></data>
   <data name="Lane_TokenBucketLimiter.TrackedEndpoints" xml:space="preserve"><value>Tracked endpoints</value></data>
-  <data name="Lane_TokenBucketLimiter.PeakTrackedEndpoints" xml:space="preserve"><value>Peak endpoints</value></data>
   <data name="Lane_TokenBucketLimiter.HardBlockedCount" xml:space="preserve"><value>Hard blocked</value></data>
   <data name="Lane_TokenBucketLimiter.SoftWarningCount" xml:space="preserve"><value>Soft warnings</value></data>
   <data name="Lane_TokenBucketLimiter.TotalCleaned" xml:space="preserve"><value>Cleaned</value></data>
@@ -391,4 +411,14 @@
   <data name="Lane_Instances.InstanceCreationCount" xml:space="preserve"><value>Created</value></data>
   <data name="Lane_Instances.InstanceCacheHitCount" xml:space="preserve"><value>Cache hits</value></data>
   <data name="Lane_Instances.DisposableCount" xml:space="preserve"><value>Disposables</value></data>
+  <data name="Metric_Dashboard.RoundTripMs" xml:space="preserve"><value>Round-trip</value></data>
+  <data name="Metric_Process.GcPerSecond" xml:space="preserve"><value>GC</value></data>
+  <data name="Metric_Process.GcPauseTimePercent" xml:space="preserve"><value>GC pauses</value></data>
+  <data name="Metric_Process.ThreadPoolPendingItems" xml:space="preserve"><value>Thread pool queue</value></data>
+  <data name="Metric_Process.ActiveTimers" xml:space="preserve"><value>Timers</value></data>
+  <data name="Metric_Connections.EgressBytesPerSecond" xml:space="preserve"><value>Traffic out</value></data>
+  <data name="Metric_Connections.IngressBytesPerSecond" xml:space="preserve"><value>Traffic in</value></data>
+  <data name="Metric_Dispatch.TotalPackets" xml:space="preserve"><value>Dispatch queue</value></data>
+  <data name="Metric_Dispatch.PipelineMetrics.TotalErrors" xml:space="preserve"><value>Dispatch errors</value></data>
+  <data name="Metric_Dispatch.PipelineMetrics.TotalDropped" xml:space="preserve"><value>Dispatch drops</value></data>
 </root>

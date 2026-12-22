@@ -75,6 +75,21 @@ public sealed class UiUnitTests
     [InlineData("TotalPackets", double.NaN, "—")]
     public void Write_IsShortAndExact(string name, double value, string expected) => Assert.Equal(expected, UiUnit.Write(name, value));
 
+    [Theory]
+    [InlineData("TotalBytesSent", 1536)]
+    [InlineData("SmoothedRttUs", 2000)]
+    [InlineData("CleanupIntervalSecs", 5)]
+    [InlineData("HitRatePermille", 855)]
+    [InlineData("HighCpuThreshold", 80)]
+    [InlineData("Throughput", 18)]
+    public void For_KnowsTheUnitTheValueIsShownIn(string name, double value)
+    {
+        string shown = UiFormat.Auto(name, value);
+        string symbol = UiUnit.For(name)[UiUnit.Best(UiUnit.For(name), value)].Symbol;
+        Assert.NotEmpty(symbol);
+        Assert.EndsWith(symbol, shown, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ChartLimit_MakesRoomOnlyWithinReach()
     {

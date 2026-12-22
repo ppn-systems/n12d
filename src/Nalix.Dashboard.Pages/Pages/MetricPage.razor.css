@@ -3,3 +3,9 @@
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
+
+.metric-view {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}

@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using Nalix.Dashboard.Application.Logging;
 using Nalix.Dashboard.Controls.Localization;
 using Nalix.Dashboard.Domain.Diagnostics;
+using Nalix.Dashboard.Domain.Metrics;
 using Nalix.Dashboard.Domain.Notices;
 using Nalix.Dashboard.Domain.Reports;
 using Nalix.Dashboard.Pages.Layout;
@@ -50,9 +51,22 @@ public sealed partial class LocalizationTests
             .. Enum.GetNames<LogLevel>().Select(static n => "Level_" + n),
             .. Sections.All.SelectMany(static s => new[] { "Section_" + s.Key, $"Section_{s.Key}_Hint" }),
             .. Sections.All.SelectMany(static s => SectionHighlights.For(s.Key)).Select(static p => "Lane_" + p),
+            .. Sections.All.SelectMany(static s => SectionHighlights.For(s.Key)).Where(Counters.Contains).SelectMany(Whole),
             .. NavModel.Areas.SelectMany(static a => a.Pages.Select(static p => p.LabelKey).Append(a.LabelKey)),
         ];
         Assert.Equal(string.Empty, string.Join(", ", keys.Where(k => !texts.ContainsKey(k))));
+    }
+
+    [Fact]
+    public void EveryWatchedMetric_HasANameOfItsOwn()
+    {
+        foreach (string? code in new[] { null, "vi" })
+        {
+            IReadOnlyDictionary<string, string> texts = Read(typeof(PageTexts), code);
+            string[] names = [.. DiagnosticsAnalyzer.Metrics.Select(m => texts.GetValueOrDefault("Metric_" + m) ?? texts.GetValueOrDefault("Lane_" + m) ?? "missing " + m)];
+            Assert.DoesNotContain(names, static n => n.StartsWith("missing", StringComparison.Ordinal));
+            Assert.Equal(names.Length, names.Distinct().Count());
+        }
     }
 
     [Fact]
@@ -78,7 +92,7 @@ public sealed partial class LocalizationTests
 
         Assert.Equal("Connecting to wss://a failed: The access key was rejected.", texts.Text(failure));
         Assert.Equal("Total bytes sent", fields.Of("TotalBytesSent"));
-        Assert.True(texts.Text(new Notice(NoticeCode.Rising, new Quantity("Process.FragmentedBytes", 1048576), "2", "0.90", "< 0.001")).StartsWith("Rising by 1.0 MiB/min", StringComparison.Ordinal), "a quantity carries its unit");
+        Assert.True(texts.Text(new Notice(NoticeCode.Rising, new Quantity("Process.FragmentedBytes", 1048576), "2")).StartsWith("Rising by 1.0 MiB/min", StringComparison.Ordinal), "a quantity carries its unit");
         Assert.True(language.Set("vi"), "changed");
         Assert.Equal("Kết nối tới wss://a thất bại: Khoá truy cập bị từ chối.", texts.Text(failure));
         Assert.Equal("Đã gửi", fields.Of("TotalBytesSent"));
@@ -112,6 +126,23 @@ public sealed partial class LocalizationTests
         foreach (JsonElement shortcut in manifest.RootElement.GetProperty("shortcuts").EnumerateArray())
         {
             Assert.NotNull(NavModel.Resolve(shortcut.GetProperty("url").GetString()!.TrimStart('/')));
+        }
+    }
+
+    // The share beside a lane is named by what it is a share of.
+    private static IEnumerable<string> Whole(string path)
+    {
+        int field = path.Length - MetricPaths.FieldOf(path).Length;
+        string[] wholes = ["TotalConsumesAttempted", "TotalStoresAttempted", "TotalAttempts", "TotalExecutions", "TotalMessages", "DatagramsReceived", "TotalInvoked", "TotalGetOperations"];
+        foreach (string whole in wholes)
+        {
+            ReportNode section = ReportNode.CreateObject(path[..(field - 1)], [ReportNode.CreateNumber(path[field..], 50), ReportNode.CreateNumber(whole, 100)]);
+            MetricHistory history = new(2);
+            history.Record(new ObservationSnapshot(1, default, ReportNode.CreateObject(string.Empty, [section]), 0, 0));
+            if (whole != path[field..] && Remarkable.Share(history, path, out string named) > 0)
+            {
+                yield return "ShareOf_" + named;
+            }
         }
     }
 

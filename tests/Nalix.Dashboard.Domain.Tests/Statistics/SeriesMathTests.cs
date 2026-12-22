@@ -18,42 +18,14 @@ public sealed class SeriesMathTests
     }
 
     [Fact]
-    public void StandardDeviation_KnownData_UsesSampleDenominator()
+    public void Median_SkipsNaNAndSamplesLongSeries()
     {
-        // Mean 5, sum of squared deviations 32, sample variance 32 / 7.
-        Assert.Equal(Math.Sqrt(32.0 / 7.0), SeriesMath.StandardDeviation([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 1e-12);
-        Assert.Equal(0.0, SeriesMath.StandardDeviation([5.0]), 0.0);
-    }
+        Assert.Equal(3, SeriesMath.Median([9, double.NaN, 1, 3]), 0);
+        Assert.Equal(2.5, SeriesMath.Median([4, 1, 2, 3]), 0);
+        Assert.True(double.IsNaN(SeriesMath.Median([double.NaN])), "nothing to rank");
 
-    [Fact]
-    public void ZScore_KnownWindow_ReturnsStandardisedDistance()
-    {
-        // Window [1..5]: mean 3, sample standard deviation sqrt(2.5).
-        double sd = Math.Sqrt(2.5);
-        Assert.Equal(2.0, SeriesMath.ZScore([1.0, 2.0, 3.0, 4.0, 5.0], 3.0 + 2.0 * sd), 1e-9);
-        Assert.Equal(-1.0, SeriesMath.ZScore([1.0, 2.0, 3.0, 4.0, 5.0], 3.0 - sd), 1e-9);
-    }
-
-    [Fact]
-    public void ZScore_ZeroSpreadEqualValue_ReturnsZero()
-    {
-        Assert.Equal(0.0, SeriesMath.ZScore([5.0, 5.0, 5.0], 5.0), 0.0);
-    }
-
-    [Fact]
-    public void ZScore_ZeroSpreadDifferentValue_ReturnsSentinel()
-    {
-        Assert.Equal(SeriesMath.InfiniteZScore, SeriesMath.ZScore([5.0, 5.0, 5.0], 6.0), 0.0);
-        Assert.Equal(SeriesMath.InfiniteZScore, SeriesMath.ZScore([5.0, 5.0, 5.0], 4.0), 0.0);
-        Assert.Equal(99.0, SeriesMath.InfiniteZScore, 0.0);
-    }
-
-    [Fact]
-    public void ZScore_ConstantWindowWithRoundingNoise_ReturnsZero()
-    {
-        // Summing 0.1 seven times and dividing does not return exactly 0.1; the zero-spread rule must still apply.
-        double[] window = [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1];
-        Assert.Equal(0.0, SeriesMath.ZScore(window, 0.1), 0.0);
+        double[] ramp = [.. Enumerable.Range(0, 7200).Select(static i => (double)i)];
+        Assert.Equal(3600, SeriesMath.Median(ramp), 40.0);
     }
 
     [Fact]

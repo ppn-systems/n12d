@@ -28,6 +28,14 @@ else
         }
         else
         {
+            @if (PoolReport.UnhealthyTypes(node) is { Count: > 0 } pools)
+            {
+                <div class="sp-banner is-warn" role="note">
+                    <span class="sp-banner__icon" aria-hidden="true"><UiIcon Name="alert" Size="16" /></span>
+                    <span>@L["Sec_UnhealthyPools", string.Join(", ", pools)]</span>
+                </div>
+            }
+
             <MetricLanes Label="@L["Sec_Measurements", Name]" Specs="@_lanes" />
 
             @if (IsTruncated(node))
@@ -38,7 +46,7 @@ else
                 </div>
             }
 
-            <UiReportView Node="@node" PathPrefix="@Section.Key" OnMetricClick="Open" />
+            <UiReportView Node="@PoolReport.UnhealthyFirst(node)" PathPrefix="@Section.Key" OnMetricClick="Open" />
         }
     </div>
 }
@@ -66,8 +74,20 @@ else
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        _lanes = Section is null ? [] : [.. SectionHighlights.For(Section.Key).Select(path => new LaneSpec(L["Lane_" + path], path))];
+        _lanes = Section is null ? [] : [.. SectionHighlights.For(Section.Key).Select(Lane)];
     }
+
+    private LaneSpec Lane(string path)
+    {
+        Func<UiTone>? tone = Remarkable.Of(MetricPaths.FieldOf(path), 1) == Remark.Problem ? () => Latest(path) > 0 ? UiTone.Warn : UiTone.Neutral : null;
+        return SectionHighlights.Beside(path) is { } average
+            ? new LaneSpec(L["Lane_" + path], path, Facts: () => Average(average), Tone: tone)
+            : new LaneSpec(L["Lane_" + path], path, Tone: tone);
+    }
+
+    private IReadOnlyList<UiFact> Average(string path) => double.IsFinite(Latest(path))
+        ? [new UiFact(L["Beside_Average", Show(path)], Remarkable.Of(MetricPaths.FieldOf(path), Latest(path)) != Remark.None)]
+        : [];
 
     private void ToggleRaw() => _raw = !_raw;
 

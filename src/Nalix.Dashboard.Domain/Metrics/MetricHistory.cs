@@ -16,11 +16,18 @@ namespace Nalix.Dashboard.Domain.Metrics;
 public sealed class MetricHistory
 {
     private const int MaxSeries = 4096;
+
+    // A section counts as not measured once this many samples in a row lack it, plus the lateness of a busy browser.
+    private const double MissedSamples = 3;
+    private const double TimerSlackMs = 1000;
+
     private static readonly string[] s_itemKeys = ["Name", "Type", "Id", "Key"];
 
     private readonly Dictionary<string, MetricSeries> _series = new(StringComparer.Ordinal);
     private readonly Dictionary<(string Parent, string Child), string> _paths = [];
+    private readonly Dictionary<string, CounterRate> _counters = new(StringComparer.Ordinal);
     private readonly ProcessRates _rates = new();
+    private double _gapMs;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MetricHistory"/> class.
@@ -48,14 +55,41 @@ public sealed class MetricHistory
     public MetricSeries? Get(string path) => _series.GetValueOrDefault(path);
 
     /// <summary>
+    /// Gets how fast a counter grows. It is worked out from the kept totals when asked for, so a counter nobody looks at
+    /// costs nothing.
+    /// </summary>
+    /// <param name="path">The metric path of the counter.</param>
+    /// <returns>The rate, or <see langword="null"/> when the path is not a known counter or was never seen.</returns>
+    public CounterRate? Rate(string path)
+    {
+        if (!_counters.TryGetValue(path, out CounterRate? rate))
+        {
+            if (!Counters.Contains(path) || Get(path) is not { } total)
+            {
+                return null;
+            }
+
+            rate = new CounterRate(total);
+            _counters.Add(path, rate);
+        }
+
+        rate.Update(Get("Process.UptimeMs")?.Latest ?? double.NaN);
+        return rate;
+    }
+
+    /// <summary>
     /// Records every numeric leaf of <paramref name="snapshot"/> plus the derived metrics.
     /// </summary>
     /// <param name="snapshot">The snapshot.</param>
-    public void Record(ObservationSnapshot snapshot)
+    /// <param name="intervalMs">The time between samples, which tells a gap from a late sample; 0 when unknown.</param>
+    public void Record(ObservationSnapshot snapshot, double intervalMs = 0)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         long t = snapshot.SampledAt;
         LatestTime = t;
+
+        // Samples never overlap, so a slow answer stretches the interval without anything having been left out.
+        _gapMs = intervalMs > 0 ? (MissedSamples * Math.Max(intervalMs, snapshot.RoundTripMs)) + TimerSlackMs : double.PositiveInfinity;
 
         foreach (ReportNode section in snapshot.Root.Children)
         {
@@ -112,7 +146,7 @@ public sealed class MetricHistory
             _series.Add(path, series);
         }
 
-        series.Add(t, value);
+        series.Add(t, value, t - series.LatestTime > _gapMs);
     }
 
     private string JOIN(string parent, string child, char separator)

@@ -28,6 +28,37 @@ public static class ChartWindow
 
         long cutoff = windowSeconds <= 0 ? long.MinValue : series.LatestTime - (windowSeconds * 1000L);
         (long[] times, double[] values) = series.Since(cutoff);
-        return new UiChartSeries(name, times, values, UiTone.Accent, slot);
+        return new UiChartSeries(name, times, values, UiTone.Accent, slot) { Breaks = series.BreaksSince(cutoff) };
+    }
+
+    /// <summary>
+    /// Builds a chart series of how fast a counter grows, in the unit <see cref="MetricText.RateText"/> writes.
+    /// </summary>
+    /// <param name="rate">The rate.</param>
+    /// <param name="name">The legend name.</param>
+    /// <param name="slot">The chart palette slot (1–7).</param>
+    /// <param name="windowSeconds">The window; 0 keeps every sample.</param>
+    /// <returns>The chart series; empty while the counter was not watched for long enough.</returns>
+    public static UiChartSeries Slice(CounterRate rate, string name, int slot, int windowSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(rate);
+        if (Slice(rate.PerSecond, name, slot, windowSeconds) is not { } series)
+        {
+            return new UiChartSeries(name, default, default, UiTone.Accent, slot);
+        }
+
+        if (!rate.IsSlow)
+        {
+            return series;
+        }
+
+        // Scaled here and not by the formatter, so that the axis ends on a round number of events a minute.
+        double[] perMinute = series.Values.ToArray();
+        for (int i = 0; i < perMinute.Length; i++)
+        {
+            perMinute[i] *= 60;
+        }
+
+        return series with { Values = perMinute };
     }
 }
