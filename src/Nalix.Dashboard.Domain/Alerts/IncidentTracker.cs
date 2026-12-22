@@ -2,7 +2,6 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Domain.Diagnostics;
-using Nalix.Dashboard.Domain.Notices;
 
 namespace Nalix.Dashboard.Domain.Alerts;
 
@@ -41,7 +40,7 @@ public sealed class IncidentTracker(TimeSpan coolDown)
         List<DiagnosticFinding> incidents = [];
         foreach (DiagnosticFinding finding in findings)
         {
-            if (finding.Severity != FindingSeverity.Critical || IS_OVER(finding) || finding.At <= _judgedUpTo)
+            if (finding.Severity != FindingSeverity.Critical || finding.HasEnded || finding.At <= _judgedUpTo)
             {
                 continue;
             }
@@ -64,7 +63,4 @@ public sealed class IncidentTracker(TimeSpan coolDown)
         _known.Clear();
         _judgedUpTo = null;
     }
-
-    // A breached limit is still reported for a while after it ended.
-    private static bool IS_OVER(DiagnosticFinding finding) => finding.Message.Code is NoticeCode.WasAboveLimit or NoticeCode.WasBelowLimit;
 }
