@@ -89,7 +89,8 @@ severity.
   drops must recur (`RecurrenceDetector`), and memory, threads or a queue must climb for minutes (`TrendDetector`). How
   unusual a value is never decides by itself; bursts of allocation, traffic, GC or connections are `Info`, and so is memory
   climbing in the first five minutes of a server.
-- A metric has one finding per incident; repeats within two minutes are folded. `At` moves while the incident goes on and
+- A metric has one finding per incident; repeats within two minutes are folded, and all bursts of a metric are one row with
+  their number and peak. `At` moves while the incident goes on and
   `Since` does not, so the metric, the kind and `Since` identify it.
 - `HealthVerdict` counts what was seen in the last two minutes. Diagnostics lists the rest as earlier.
 - `DiagnosticsAnalyzerTests` runs a simulated server: calm must be healthy for 100 seeds, and each kind of trouble must be
@@ -98,7 +99,7 @@ severity.
 
 **The user's limits.** A limit is a `MetricRule` in `DashboardSettings`: metric, above or below, value, hold, severity, on or
 off. There are none by default. When it is breached together with an automatic finding of the same metric that is no graver,
-only the limit is reported.
+only the limit is reported. A breach that ended is past for the verdict and hides nothing.
 
 - `LimitDetector` keeps no state; it reads the breach off the history, so a new rule applies to samples already kept, and
   switching servers, which drops the samples, starts every hold again. The rules are the same for every server.

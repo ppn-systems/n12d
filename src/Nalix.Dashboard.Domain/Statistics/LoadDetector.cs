@@ -16,7 +16,8 @@ namespace Nalix.Dashboard.Domain.Statistics;
 /// How many times the usual value the load must be as well, for metrics whose normal level depends on the place it is
 /// measured from; 0 when the limits alone decide.
 /// </param>
-public sealed class LoadDetector(double warning, double critical, double timesUsual = 0)
+/// <param name="mentionsPeaks">Whether a peak that did not last is worth an <see cref="FindingSeverity.Info"/> finding.</param>
+public sealed class LoadDetector(double warning, double critical, double timesUsual = 0, bool mentionsPeaks = true)
 {
     /// <summary>How long a value must stay above the warning limit, in milliseconds.</summary>
     public const long WarningMs = 20_000;
@@ -105,13 +106,18 @@ public sealed class LoadDetector(double warning, double critical, double timesUs
             return;
         }
 
+        if (!mentionsPeaks || !known)
+        {
+            return;
+        }
+
         int peak = start;
         for (int i = start; i <= last; i++)
         {
             peak = values[i] > values[peak] ? i : peak;
         }
 
-        if (known && values[peak] >= warnAt)
+        if (values[peak] >= warnAt)
         {
             Notice message = new(NoticeCode.Spike, new Quantity(metric, values[peak]), new Quantity(metric, usual));
             output.Add(new DiagnosticFinding(FindingKind.Spike, FindingSeverity.Info, metric, message, values[peak], times[peak]) { Since = times[start] });

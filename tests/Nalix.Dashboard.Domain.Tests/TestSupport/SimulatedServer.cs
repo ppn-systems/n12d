@@ -41,6 +41,21 @@ internal sealed class SimulatedServer(int seed)
 
     public Func<int, double>? Errors { get; init; }
 
+    public Func<int, double>? Ingress { get; init; }
+
+    public Func<int, double>? Egress { get; init; }
+
+    /// <summary>MiB allocated within the second.</summary>
+    public Func<int, double>? Allocation { get; init; }
+
+    public Func<int, double>? Connections { get; init; }
+
+    public Func<int, int>? Threads { get; init; }
+
+    public Func<int, int>? Timers { get; init; }
+
+    public Func<int, int>? Collections { get; init; }
+
     public double UptimeMs { get; init; } = Uptime;
 
     /// <summary>Records a number of samples, one a second.</summary>
@@ -61,7 +76,7 @@ internal sealed class SimulatedServer(int seed)
         _cpuMs += (Cpu?.Invoke(Second) ?? cpu) / 100 * 2 * 1000;
 
         double allocation = CHANCE(0.1) ? BETWEEN(1, 15) : BETWEEN(0, 0.2);
-        _allocated += (Second is 97 or 260 ? 170 : allocation) * MiB;
+        _allocated += (Allocation?.Invoke(Second) ?? (Second is 97 or 260 ? 170 : allocation)) * MiB;
 
         _heap = _heap > 255 || CHANCE(0.004) ? BETWEEN(210, 216) : _heap + BETWEEN(0, 0.6);
         _workingSet = Second == 200 ? 880 : Math.Min(1000, _workingSet + BETWEEN(-0.6, 1.1));
@@ -73,11 +88,11 @@ internal sealed class SimulatedServer(int seed)
 
         string json = string.Create(CultureInfo.InvariantCulture, $$$"""
             {"Process":{"UptimeMs":{{{UptimeMs + (Second * 1000)}}},"ProcessorCount":2,"CpuTimeMs":{{{(long)_cpuMs}}},"TotalAllocatedBytes":{{{(long)_allocated}}},
-            "Gen0Collections":{{{4000 + (Second / 120)}}},"Gen1Collections":900,"Gen2Collections":60,"GcPauseTimePercent":0.1,
+            "Gen0Collections":{{{Collections?.Invoke(Second) ?? 4000 + (Second / 120)}}},"Gen1Collections":900,"Gen2Collections":60,"GcPauseTimePercent":0.1,
             "ManagedHeapBytes":{{{(long)((Heap?.Invoke(Second) ?? _heap) * MiB)}}},"WorkingSetBytes":{{{(long)(_workingSet * MiB)}}},
-            "ThreadPoolThreads":{{{_threads}}},"ThreadPoolPendingItems":{{{queued}}},"ActiveTimers":{{{20 + _random.Next(0, 5)}}}},
+            "ThreadPoolThreads":{{{Threads?.Invoke(Second) ?? _threads}}},"ThreadPoolPendingItems":{{{queued}}},"ActiveTimers":{{{Timers?.Invoke(Second) ?? 20 + _random.Next(0, 5)}}}},
             "Dispatch":{"TotalPackets":{{{Queue?.Invoke(Second) ?? 0}}},"PipelineMetrics":{"ActiveExecutions":{{{_random.Next(0, 3)}}},"TotalErrors":{{{Errors?.Invoke(Second) ?? 0}}},"TotalDropped":0}},
-            "Connections":{"TotalConnections":{{{Math.Round(_connections)}}},"EgressBytesPerSecond":{{{egress}}},"IngressBytesPerSecond":{{{egress / 6}}},"TotalPacketsDropped":0}}
+            "Connections":{"TotalConnections":{{{Math.Round(Connections?.Invoke(Second) ?? _connections)}}},"EgressBytesPerSecond":{{{Egress?.Invoke(Second) ?? egress}}},"IngressBytesPerSecond":{{{Ingress?.Invoke(Second) ?? egress / 6}}},"TotalPacketsDropped":0}}
             """);
         ObservationSnapshot snapshot = ReportFixtures.Snapshot(SeriesFixtures.At(Second), json);
         History.Record(snapshot with { RoundTripMs = Latency?.Invoke(Second) ?? latency }, 1000);

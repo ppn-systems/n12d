@@ -51,4 +51,7 @@ public sealed record DiagnosticFinding(FindingKind Kind, FindingSeverity Severit
     /// metric and this time together identify it.
     /// </summary>
     public long Since { get; init; } = At;
+
+    /// <summary>Gets a value indicating whether it says itself that it has ended, as a breach of a user's limit does.</summary>
+    public bool HasEnded => Message.Code is NoticeCode.WasAboveLimit or NoticeCode.WasBelowLimit;
 }

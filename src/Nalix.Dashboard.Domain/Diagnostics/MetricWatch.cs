@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Domain.Metrics;
+using Nalix.Dashboard.Domain.Notices;
 using Nalix.Dashboard.Domain.Statistics;
 
 namespace Nalix.Dashboard.Domain.Diagnostics;
@@ -35,14 +36,16 @@ internal sealed record MetricWatch(string Metric, Detect Detect, bool IsWarmUp =
     /// the server still runs.</para>
     /// <para>Occurrences. Five errors that keep coming are a pattern, one a second is a failure. Dropping packets is also how a
     /// limiter works, so drops need ten times as many.</para>
-    /// <para>Climbs. Memory: 64 MiB and a quarter more than before, which a heap between two collections does not reach, or
-    /// 512 MiB on a large one; critical once it has doubled by 256 MiB.</para>
-    /// <para>Bursts of allocation, traffic, collections and connections are what a server is for. They are only mentioned.</para>
+    /// <para>Climbs. Memory: 128 MiB and a quarter more than before, or 512 MiB on a large one; critical once it has doubled by
+    /// 256 MiB. A heap that waits for its next full collection climbs as steadily as a leak, by tens of MiB in ten minutes, so
+    /// nothing smaller can be told from its rhythm.</para>
+    /// <para>Bursts of allocation, traffic, collections and connections are what a server is for. They are only mentioned, and
+    /// so are answers that are slow now and then: that is measured from the browser, and the way there is rarely the server's doing.</para>
     /// </remarks>
     public static IReadOnlyList<MetricWatch> All { get; } =
     [
         new(MetricPaths.CpuPercent, new LoadDetector(warning: 80, critical: 90).Detect),
-        new(MetricPaths.RoundTripMs, new LoadDetector(warning: 1000, critical: 2000, timesUsual: 3).Detect),
+        new(MetricPaths.RoundTripMs, new LoadDetector(warning: 1000, critical: 2000, timesUsual: 3, mentionsPeaks: false).Detect),
         new("Process.GcPauseTimePercent", new LoadDetector(warning: 20, critical: double.PositiveInfinity).Detect),
         new("Process.ThreadPoolPendingItems", new LoadDetector(warning: 100, critical: 1000).Detect),
         new("Dispatch.TotalPackets", new LoadDetector(warning: 100, critical: 1000).Detect),
@@ -53,12 +56,13 @@ internal sealed record MetricWatch(string Metric, Detect Detect, bool IsWarmUp =
 
         new("Process.ThreadPoolPendingItems", new TrendDetector(minGrowth: 20, minRelativeGrowth: 1).Detect),
         new("Dispatch.TotalPackets", new TrendDetector(minGrowth: 20, minRelativeGrowth: 1).Detect),
-        new("Process.ManagedHeapBytes", new TrendDetector(64 * MiB, 0.25, 512 * MiB, 256 * MiB).Detect, IsWarmUp: true),
-        new("Process.WorkingSetBytes", new TrendDetector(64 * MiB, 0.25, 512 * MiB, 256 * MiB).Detect, IsWarmUp: true),
+        new("Process.ManagedHeapBytes", new TrendDetector(128 * MiB, 0.25, 512 * MiB, 256 * MiB).Detect, IsWarmUp: true),
+        new("Process.WorkingSetBytes", new TrendDetector(128 * MiB, 0.25, 512 * MiB, 256 * MiB).Detect, IsWarmUp: true),
         new("Process.ThreadPoolThreads", new TrendDetector(minGrowth: 16, minRelativeGrowth: 0.5).Detect, IsWarmUp: true),
         new("Process.ActiveTimers", new TrendDetector(minGrowth: 500, minRelativeGrowth: 0.5).Detect, IsWarmUp: true),
         new("Tasks.Process.Handles", new TrendDetector(minGrowth: 200, minRelativeGrowth: 0.25).Detect, IsWarmUp: true),
 
+        new(MetricPaths.RoundTripMs, new SpikeDetector(minRise: 400, factor: 3, reach: 0.6, repeated: NoticeCode.SlowAnswers).Detect),
         new(MetricPaths.AllocationBytesPerSecond, new SpikeDetector(minRise: 32 * MiB).Detect),
         new(MetricPaths.GcPerSecond, new SpikeDetector(minRise: 5).Detect),
         new("Connections.EgressBytesPerSecond", new SpikeDetector(minRise: MiB).Detect),
