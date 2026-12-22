@@ -11,6 +11,7 @@ and speaks the encrypted WebSocket your server already has.
 
 **English** · [Tiếng Việt](README.vi.md)
 
+[![CI](https://github.com/ppn-systems/n12d/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/ppn-systems/n12d/actions/workflows/ci.yml)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
 [![Nalix 14.4.5](https://img.shields.io/badge/Nalix-14.4.5-101415?style=flat-square)](https://github.com/ppn-systems/nalix)
 [![License](https://img.shields.io/github/license/ppn-systems/n12d?style=flat-square)](LICENSE)
@@ -66,6 +67,13 @@ the host, port and path. The key only opens reports, but treat it like a passwor
 
 ![Connect screen](docs/images/connect.png)
 
+## Read every detail
+
+All 14 reports show what the server sends, in tables you can sort. Long ones can be searched and scroll smoothly with
+hundreds of rows. Point at a type to see its full name, and click a number to chart it.
+
+![Object pools: a table of every pool, with the full name of one type](docs/images/pools.png)
+
 ## Look back
 
 ![History: metrics the server recorded, with average and maximum](docs/images/history.png)
@@ -74,3 +82,6 @@ the host, port and path. The key only opens reports, but treat it like a passwor
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains how the dashboard is built, tested, translated and deployed. The
 [control library](src/Nalix.Dashboard.Controls/README.md) and the [vendored contracts](library/README.md) have their own notes.
+
+Every pull request is tested, also in a real browser, and gets a preview when it changes the site. What reaches `master` goes
+to [n12d.pages.dev](https://n12d.pages.dev) once the tests pass; changes to documents or tests alone deploy nothing.

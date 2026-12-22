@@ -11,6 +11,7 @@ và dùng luôn kết nối WebSocket mã hoá mà server đã có sẵn.
 
 [English](README.md) · **Tiếng Việt**
 
+[![CI](https://github.com/ppn-systems/n12d/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/ppn-systems/n12d/actions/workflows/ci.yml)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
 [![Nalix 14.4.5](https://img.shields.io/badge/Nalix-14.4.5-101415?style=flat-square)](https://github.com/ppn-systems/nalix)
 [![License](https://img.shields.io/github/license/ppn-systems/n12d?style=flat-square)](LICENSE)
@@ -66,6 +67,13 @@ cổng và đường dẫn. Khoá chỉ mở được báo cáo, nhưng hãy gi�
 
 ![Màn hình kết nối](docs/images/connect.png)
 
+## Xem kỹ từng chi tiết
+
+Cả 14 báo cáo đều hiện đúng những gì server gửi về, trong các bảng bấm vào tên cột là sắp xếp. Bảng dài có ô tìm kiếm và vẫn
+cuộn mượt với hàng trăm dòng. Rê chuột vào một kiểu để xem tên đầy đủ, bấm vào con số để mở biểu đồ.
+
+![Object pool: bảng tất cả các pool, đang hiện tên đầy đủ của một kiểu](docs/images/pools.png)
+
 ## Xem lại lịch sử
 
 ![Lịch sử: chỉ số server đã ghi, có trung bình và lớn nhất](docs/images/history.png)
@@ -74,3 +82,6 @@ cổng và đường dẫn. Khoá chỉ mở được báo cáo, nhưng hãy gi�
 
 [ARCHITECTURE.md](ARCHITECTURE.md) giải thích cách dashboard được xây dựng, kiểm thử, dịch và triển khai. [Thư viện
 giao diện](src/Nalix.Dashboard.Controls/README.md) và [phần contracts đi kèm](library/README.md) có tài liệu riêng (tiếng Anh).
+
+Pull request nào cũng được kiểm thử, kể cả trên trình duyệt thật, và có bản xem trước nếu có thay đổi trên web. Khi vào `master`,
+web chỉ lên [n12d.pages.dev](https://n12d.pages.dev) sau khi test qua hết; chỉ sửa tài liệu hoặc test thì không deploy.
