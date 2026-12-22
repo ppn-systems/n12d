@@ -59,6 +59,8 @@ internal static class UiIconAliases
         ["chevron-right"] = """<path d='M9 6l6 6-6 6'/>""",
         ["chevron-left"] = """<path d='M15 6l-6 6 6 6'/>""",
         ["check"] = """<path d='M5 12.5l4.5 4.5L19 7.5'/>""",
+        // Drawn: rename (lucide "pencil").
+        ["pencil"] = """<path d='M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z'/>""",
         // Drawn: refresh (circular arrow).
         ["refresh"] = """<path d='M20 11a8 8 0 1 0-2.3 5.7'/><path d='M20 4v7h-7'/>""",
     };
@@ -71,6 +73,7 @@ internal static class UiIconAliases
         ["menu"] = "shared/menu",
         ["chevron-down"] = "shared/chevron-down",
         ["alert"] = "shared/alert-triangle",
+        ["plus"] = "shared/plus",
         ["close"] = "shared/x",
     };
 

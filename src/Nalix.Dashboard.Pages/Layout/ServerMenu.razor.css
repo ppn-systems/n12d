@@ -1,0 +1,86 @@
+/* The servers in the header's menu. The items themselves are styled by the menu (Topbar.razor.css). */
+
+.server-menu__head {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 12px;
+}
+
+.server-menu__label {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.server-menu__endpoint {
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.server-menu__item {
+  padding-block: 8px !important;
+}
+
+.server-menu__check {
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.server-menu__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.server-menu__name,
+.server-menu__text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-menu__item[aria-checked="true"] .server-menu__name {
+  font-weight: 600;
+}
+
+.server-menu__text small {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.server-menu__sep {
+  height: 1px;
+  margin: 6px 12px;
+  background: var(--border-subtle);
+}
+
+.server-ask {
+  max-width: 34ch;
+  padding: 8px 12px 12px;
+  font-size: 14px;
+}
+
+.server-ask:focus {
+  outline: none;
+}
+
+.server-ask p + p {
+  margin-top: 4px;
+  color: var(--text-secondary);
+}
+
+.server-ask__acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 860px) {
+  .server-ask {
+    max-width: none;
+    font-size: 16px;
+  }
+}

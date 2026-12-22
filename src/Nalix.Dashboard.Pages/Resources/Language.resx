@@ -61,6 +61,26 @@
   <data name="Connect_KeyError" xml:space="preserve"><value>Expected 64 hexadecimal characters.</value></data>
   <data name="Connect_Remember" xml:space="preserve"><value>Remember the key on this device</value></data>
 
+  <data name="Srv_Saved" xml:space="preserve"><value>Saved servers</value></data>
+  <data name="Srv_Add" xml:space="preserve"><value>Add server</value></data>
+  <data name="Srv_Manage" xml:space="preserve"><value>Manage servers</value></data>
+  <data name="Srv_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Srv_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Srv_NameHint" xml:space="preserve"><value>Optional. Shown instead of the address.</value></data>
+  <data name="Srv_Current" xml:space="preserve"><value>In use</value></data>
+  <data name="Srv_NeedsKey" xml:space="preserve"><value>Needs its key</value></data>
+  <data name="Srv_KeyStored" xml:space="preserve"><value>Saved. Type here only to change it.</value></data>
+  <data name="Srv_Rename" xml:space="preserve"><value>Rename {0}</value></data>
+  <data name="Srv_Remove" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Srv_RemoveAsk" xml:space="preserve"><value>Remove {0}? This browser forgets its access key too.</value></data>
+  <data name="Srv_RemoveYes" xml:space="preserve"><value>Remove</value></data>
+  <data name="Srv_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Srv_SwitchTo" xml:space="preserve"><value>Switch to {0}?</value></data>
+  <data name="Srv_Recording" xml:space="preserve"><value>A recording is running. Switching servers stops it; what was recorded can still be exported.</value></data>
+  <data name="Srv_Switch" xml:space="preserve"><value>Switch</value></data>
+  <data name="Srv_Opening" xml:space="preserve"><value>Connecting to {0}…</value></data>
+  <data name="Rec_From" xml:space="preserve"><value>Recorded on {0}.</value></data>
+
   <data name="Setup_Title" xml:space="preserve"><value>Set up the server</value></data>
   <data name="Setup_Add" xml:space="preserve"><value>Add the Nalix.Observability extension and expose a WebSocket listener.</value></data>
   <data name="Setup_Key" xml:space="preserve"><value>On first start the server writes its access key to observability.private in the configuration directory. The key opens reports only, nothing else.</value></data>
@@ -149,7 +169,7 @@
   <data name="Set_Clear" xml:space="preserve"><value>Clear history</value></data>
   <data name="Set_App" xml:space="preserve"><value>App</value></data>
   <data name="Set_Connection" xml:space="preserve"><value>Connection</value></data>
-  <data name="Set_DisconnectHint" xml:space="preserve"><value>Disconnecting forgets the stored access key.</value></data>
+  <data name="Set_DisconnectHint" xml:space="preserve"><value>Disconnecting forgets the access key of this server.</value></data>
 
   <data name="Sec_Unknown" xml:space="preserve"><value>Unknown section</value></data>
   <data name="Sec_UnknownText" xml:space="preserve"><value>There is no report called '{0}'.</value></data>
