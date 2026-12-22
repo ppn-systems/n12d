@@ -18,8 +18,6 @@ public sealed class CsvBuilder
     private const string TimestampHeader = "timestamp_utc";
     private const string TimestampFormat = "yyyy-MM-dd'T'HH:mm:ss.fff'Z'";
 
-    private static readonly char[] s_headerSpecialCharacters = [',', '"', '\n', '\r'];
-
     private readonly string[] _columns;
     private readonly StringBuilder _rows = new();
 
@@ -88,24 +86,11 @@ public sealed class CsvBuilder
         for (int i = 0; i < _columns.Length; i++)
         {
             document.Append(',');
-            AppendHeaderCell(document, _columns[i]);
+            document.Append(CsvCell.Of(_columns[i]));
         }
 
         document.Append('\n');
         document.Append(_rows);
         return Encoding.UTF8.GetBytes(document.ToString());
-    }
-
-    private static void AppendHeaderCell(StringBuilder document, string cell)
-    {
-        if (cell.IndexOfAny(s_headerSpecialCharacters) < 0)
-        {
-            document.Append(cell);
-            return;
-        }
-
-        document.Append('"');
-        document.Append(cell.Replace("\"", "\"\"", StringComparison.Ordinal));
-        document.Append('"');
     }
 }

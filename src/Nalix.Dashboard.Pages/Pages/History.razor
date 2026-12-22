@@ -1,6 +1,7 @@
 @page "/history"
 @implements IDisposable
 @inject IHistoryReader Reader
+@inject DashboardStore Store
 @using Nalix.Dashboard.Application.History
 @using Nalix.Dashboard.Domain.History
 
@@ -29,8 +30,16 @@
     <UiButton Variant="UiButtonVariant.Secondary" Size="icon" Title="@L["His_Refresh"]" Busy="@(_explorer.IsLoadingCatalog || _explorer.IsLoadingSeries)" OnClick="_explorer.RefreshAsync">
         <UiIcon Name="refresh" />
     </UiButton>
+    <UiButton Variant="UiButtonVariant.Secondary" Disabled="@(_explorer.Catalog is not { Days.Count: > 0 })" OnClick="() => _exporting = true">
+        <UiIcon Name="download" /> @L["Exp_Open"]
+    </UiButton>
     <span class="nx-toolbar__meta">@MetaText</span>
 </div>
+
+@if (_explorer.Catalog is { } recorded)
+{
+    <HistoryExportDialog Open="_exporting" OnClose="() => _exporting = false" Catalog="recorded" Selected="_explorer.Selected" Range="_explorer.Range" Server="@(Store.Server?.Label ?? string.Empty)" />
+}
 
 @if (_explorer.RangeError is not null)
 {
@@ -66,7 +75,7 @@ else
             {
                 string path = _explorer.Selected[i];
                 <div class="nx-cell @(_explorer.Selected.Count == 1 ? "nx-span-12" : "nx-span-6")" @key="path">
-                    <HistoryChart Path="@path" Slot="i + 1" Times="@(_explorer.Series?.Times ?? [])" StepMs="@(_explorer.Series?.StepMs ?? 0)"
+                    <HistoryChart Path="@path" Slot="i + 1" Times="@(_explorer.Series?.Times ?? [])" StepMs="@(_explorer.Series?.StepMs ?? 0)" IntervalMs="@(_explorer.Catalog?.IntervalMs ?? 0)"
                                   Metric="_explorer.Find(path)" Loading="_explorer.IsLoadingSeries || _explorer.Series is null" />
                 </div>
             }
@@ -92,12 +101,13 @@ else
     ];
 
     private HistoryExplorer _explorer = default!;
+    private bool _exporting;
     private string _range = "24";
     private string _from = string.Empty;
     private string _to = string.Empty;
 
     private string MetaText => _explorer.Catalog is { } catalog
-        ? L[catalog.Days.Count == 1 ? "His_MetaOne" : "His_Meta", UiFormat.Duration(catalog.IntervalMs), catalog.Days.Count]
+        ? L[catalog.Days.Count == 1 ? "His_MetaOne" : "His_Meta", L.Interval(catalog.IntervalMs), catalog.Days.Count]
         : _explorer.IsLoadingCatalog ? L["Loading"] : string.Empty;
 
     /// <inheritdoc/>

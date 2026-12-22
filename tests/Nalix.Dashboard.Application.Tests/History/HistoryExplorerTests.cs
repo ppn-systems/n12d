@@ -3,6 +3,7 @@
 
 using Nalix.Dashboard.Application.History;
 using Nalix.Dashboard.Application.Ports;
+using Nalix.Dashboard.Application.Tests.TestSupport;
 using Nalix.Dashboard.Domain.History;
 
 namespace Nalix.Dashboard.Application.Tests.History;
@@ -45,6 +46,24 @@ public sealed class HistoryExplorerTests
         explorer.SetRange(HistoryRange.Between(null, null));
         Assert.True(SpinWait.SpinUntil(() => explorer.RangeError is not null, 5000), "says why");
         Assert.Single(reader.Queries);
+    }
+
+    [Theory]
+    [InlineData(1, 10_000)]
+    [InlineData(24, 300_000)]
+    [InlineData(168, 1_200_000)]
+    public async Task Range_IsReadInRoundSteps_OnTheClock(int hours, long expected)
+    {
+        FakeHistoryServer server = new();
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        server.Record(now - 600_000, now, "Process.CpuPercent");
+        server.Record(now - (8 * 86_400_000L), now - (8 * 86_400_000L), "Process.CpuPercent");
+        using HistoryExplorer explorer = new(server);
+        await explorer.RefreshAsync();
+        explorer.SetRange(HistoryRange.Ending(TimeSpan.FromHours(hours)));
+
+        Assert.True(SpinWait.SpinUntil(() => explorer.Series?.StepMs == expected && !explorer.IsLoadingSeries, 5000), $"step {explorer.Series?.StepMs}");
+        Assert.Equal(0, server.Queries[^1].From % expected);
     }
 
     private static async Task<HistoryExplorer> LoadedAsync(FakeReader reader)

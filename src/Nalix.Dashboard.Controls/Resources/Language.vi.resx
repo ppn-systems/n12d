@@ -14,4 +14,5 @@
   <data name="OverTime" xml:space="preserve"><value>{0} theo thời gian</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Xem cả {0}</value></data>
   <data name="Items" xml:space="preserve"><value>{0} mục</value></data>
+  <data name="Close" xml:space="preserve"><value>Đóng</value></data>
 </root>

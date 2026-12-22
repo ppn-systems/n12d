@@ -26,7 +26,7 @@
                     {
                         <tr>
                             <td><button type="button" class="history-day ui-mono" @onclick="() => OnPick.InvokeAsync(day)">@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</button></td>
-                            <td class="ui-mono">@UiFormat.Time(day.From) – @UiFormat.Time(day.To)</td>
+                            <td class="ui-mono">@Span(day)</td>
                             <td class="history-num">@UiFormat.Number(day.Samples)</td>
                             <td class="history-num">@UiFormat.Bytes(day.Bytes)</td>
                         </tr>
@@ -45,4 +45,10 @@
     /// <summary>Raised with the day the user picked.</summary>
     [Parameter]
     public EventCallback<HistoryDay> OnPick { get; set; }
+
+    // A UTC day may reach into the next local one; only then do times alone say too little.
+    private static string Span(HistoryDay day)
+        => DateTimeOffset.FromUnixTimeMilliseconds(day.From).LocalDateTime.Date == DateTimeOffset.FromUnixTimeMilliseconds(day.To).LocalDateTime.Date
+            ? $"{UiFormat.Time(day.From)} – {UiFormat.Time(day.To)}"
+            : $"{UiFormat.Moment(day.From, day.From, day.To)} – {UiFormat.Moment(day.To, day.From, day.To)}";
 }
