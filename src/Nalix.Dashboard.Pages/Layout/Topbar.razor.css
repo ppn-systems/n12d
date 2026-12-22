@@ -123,7 +123,7 @@
   overflow-wrap: anywhere;
 }
 
-.nx-menu__item {
+.nx-menu ::deep .nx-menu__item {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -141,14 +141,14 @@
   cursor: pointer;
 }
 
-.nx-menu__item:hover {
+.nx-menu ::deep .nx-menu__item:hover {
   background: var(--state-hover);
   color: var(--text-primary);
   text-decoration: none;
 }
 
-.nx-menu__item--danger,
-.nx-menu__item--danger:hover {
+.nx-menu ::deep .nx-menu__item--danger,
+.nx-menu ::deep .nx-menu__item--danger:hover {
   color: var(--danger);
 }
 
@@ -178,7 +178,7 @@
     padding-right: 20px;
   }
 
-  .nx-narrow {
+  .nx-menu ::deep .nx-narrow {
     display: none;
   }
 }
@@ -208,7 +208,7 @@
     animation: nx-sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .nx-menu__item {
+  .nx-menu ::deep .nx-menu__item {
     min-height: 52px;
     font-size: 16px;
   }
@@ -227,4 +227,12 @@
   .nx-menu__backdrop {
     animation: none;
   }
+}
+
+.nx-menu ::deep .install-steps {
+  max-width: 34ch;
+  margin: 0;
+  padding: 4px 16px 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
 }

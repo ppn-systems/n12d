@@ -12,6 +12,12 @@ window.n12d = {
 
     this.paintBars();
   },
+  // The page's language picks the font (tokens.css) and what a screen reader sounds like.
+  setLanguage(code) { document.documentElement.lang = code; },
+  // Calls back when the tab is shown again or the network returns. One listener at a time; null removes it.
+  onReturn(ref) { this.returned = ref; },
+  // While on, the browser asks before it closes or reloads the page.
+  guard(on) { window.onbeforeunload = on ? event => event.preventDefault() : null; },
   paintBars() {
     // The browser's own bars take the page colour, also when the theme was chosen here and not by the OS.
     const color = getComputedStyle(document.documentElement).getPropertyValue("--surface-page").trim();
@@ -40,3 +46,6 @@ window.n12d = {
 
 // index.html applied the stored theme before first paint; the stylesheets are in by now.
 if (document.documentElement.dataset.theme) window.n12d.paintBars();
+
+document.addEventListener("visibilitychange", () => { if (!document.hidden) window.n12d.returned?.invokeMethodAsync("Returned"); });
+window.addEventListener("online", () => window.n12d.returned?.invokeMethodAsync("Returned"));

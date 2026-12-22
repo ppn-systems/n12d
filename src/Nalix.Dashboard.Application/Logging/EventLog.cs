@@ -1,6 +1,8 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using Nalix.Dashboard.Domain.Notices;
+
 namespace Nalix.Dashboard.Application.Logging;
 
 /// <summary>
@@ -19,7 +21,7 @@ public sealed class EventLog
     /// </summary>
     /// <param name="level">The severity.</param>
     /// <param name="message">The message.</param>
-    public void Add(LogLevel level, string message)
+    public void Add(LogLevel level, Notice message)
     {
         _ = _entries.AddFirst(new LogEntry(DateTimeOffset.Now, level, message));
         if (_entries.Count > Capacity)

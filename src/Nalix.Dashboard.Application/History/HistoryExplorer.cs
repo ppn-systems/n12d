@@ -3,6 +3,7 @@
 
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Domain.History;
+using Nalix.Dashboard.Domain.Notices;
 
 namespace Nalix.Dashboard.Application.History;
 
@@ -36,7 +37,7 @@ public sealed class HistoryExplorer(IHistoryReader reader) : IDisposable
     public HistoryCatalog? Catalog { get; private set; }
 
     /// <summary>Gets why the catalog could not be read.</summary>
-    public string? CatalogError { get; private set; }
+    public Notice? CatalogError { get; private set; }
 
     /// <summary>Gets the picked metric paths, in chart order.</summary>
     public IReadOnlyList<string> Selected => _selected;
@@ -45,13 +46,13 @@ public sealed class HistoryExplorer(IHistoryReader reader) : IDisposable
     public HistoryRange Range { get; private set; } = HistoryRange.Ending(TimeSpan.FromDays(1));
 
     /// <summary>Gets why the range cannot be used.</summary>
-    public string? RangeError { get; private set; }
+    public Notice? RangeError { get; private set; }
 
     /// <summary>Gets the last series read.</summary>
     public HistorySeries? Series { get; private set; }
 
     /// <summary>Gets why the series could not be read.</summary>
-    public string? SeriesError { get; private set; }
+    public Notice? SeriesError { get; private set; }
 
     /// <summary>Gets a value indicating whether the catalog is being read.</summary>
     public bool IsLoadingCatalog { get; private set; }
@@ -90,7 +91,7 @@ public sealed class HistoryExplorer(IHistoryReader reader) : IDisposable
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            CatalogError = ex.Message;
+            CatalogError = Notice.From(ex);
         }
         finally
         {
@@ -196,7 +197,7 @@ public sealed class HistoryExplorer(IHistoryReader reader) : IDisposable
             if (!ct.IsCancellationRequested)
             {
                 Series = null;
-                SeriesError = ex.Message;
+                SeriesError = Notice.From(ex);
             }
         }
 

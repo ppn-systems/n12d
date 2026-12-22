@@ -1,6 +1,8 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using Nalix.Dashboard.Domain.Notices;
+
 namespace Nalix.Dashboard.Application.Logging;
 
 /// <summary>
@@ -23,5 +25,5 @@ public enum LogLevel : byte
 /// </summary>
 /// <param name="At">When it happened.</param>
 /// <param name="Level">The severity.</param>
-/// <param name="Message">The message.</param>
-public sealed record LogEntry(DateTimeOffset At, LogLevel Level, string Message);
+/// <param name="Message">What happened.</param>
+public sealed record LogEntry(DateTimeOffset At, LogLevel Level, Notice Message);

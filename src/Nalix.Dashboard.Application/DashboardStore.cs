@@ -8,6 +8,7 @@ using Nalix.Dashboard.Application.Sampling;
 using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Domain.Connection;
 using Nalix.Dashboard.Domain.Metrics;
+using Nalix.Dashboard.Domain.Notices;
 using Nalix.Dashboard.Domain.Recording;
 using Nalix.Dashboard.Domain.Reports;
 using Nalix.Observability.Contracts;
@@ -66,7 +67,7 @@ public sealed class DashboardStore : IAsyncDisposable
     public ConnectionStatus Status => _supervisor.Status;
 
     /// <summary>Gets the last connection or sampling error.</summary>
-    public string? Error => _supervisor.Error;
+    public Notice? Error => _supervisor.Error;
 
     /// <summary>Gets a value indicating whether an automatic reconnect is in progress.</summary>
     public bool IsReconnecting => _supervisor.IsReconnecting;
@@ -138,7 +139,7 @@ public sealed class DashboardStore : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(endpoint);
         if (!AccessKey.TryParse(key, out AccessKey? accessKey))
         {
-            _supervisor.Reject($"The access key must be {AccessKey.HexLength} hexadecimal characters.");
+            _supervisor.Reject(new Notice(NoticeCode.KeyMalformed, AccessKey.HexLength));
             return false;
         }
 
@@ -164,6 +165,9 @@ public sealed class DashboardStore : IAsyncDisposable
         await _settingsStore.SaveKeyAsync(null, remember: false);
     }
 
+    /// <summary>Tries to reconnect now instead of waiting for the next attempt.</summary>
+    public void RetryNow() => _supervisor.RetryNow();
+
     /// <summary>
     /// Adds <paramref name="targets"/> to the sampled set until the returned handle is disposed.
     /// </summary>
@@ -187,7 +191,7 @@ public sealed class DashboardStore : IAsyncDisposable
     public void SetPaused(bool paused)
     {
         _loop.IsPaused = paused;
-        Log.Add(LogLevel.Info, paused ? "Sampling paused." : "Sampling resumed.");
+        Log.Add(LogLevel.Info, new Notice(paused ? NoticeCode.SamplingPaused : NoticeCode.SamplingResumed));
         NOTIFY(StoreChange.Settings);
     }
 
@@ -220,7 +224,7 @@ public sealed class DashboardStore : IAsyncDisposable
     public void StartRecording()
     {
         Recorder.Start();
-        Log.Add(LogLevel.Info, "Recording started.");
+        Log.Add(LogLevel.Info, new Notice(NoticeCode.RecordingStarted));
         NOTIFY(StoreChange.Recording);
     }
 
@@ -228,7 +232,7 @@ public sealed class DashboardStore : IAsyncDisposable
     public void StopRecording()
     {
         Recorder.Stop();
-        Log.Add(LogLevel.Info, $"Recording stopped: {Recorder.RowCount} samples, {Recorder.ColumnCount} metrics.");
+        Log.Add(LogLevel.Info, new Notice(NoticeCode.RecordingStopped, Recorder.RowCount, Recorder.ColumnCount));
         NOTIFY(StoreChange.Recording);
     }
 
@@ -263,7 +267,7 @@ public sealed class DashboardStore : IAsyncDisposable
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            _supervisor.ReportFailure(ex.Message);
+            _supervisor.ReportFailure(Notice.From(ex));
             return;
         }
 

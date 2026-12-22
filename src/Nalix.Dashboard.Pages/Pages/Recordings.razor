@@ -4,33 +4,33 @@
 @inject IRecordingExporter Exporter
 @using Nalix.Dashboard.Domain.Recording
 
-<PageTitle>Recordings · Nalix</PageTitle>
+<PageTitle>@L["Nav_Recordings"] · Nalix</PageTitle>
 
 <div class="ui-stack">
     <div class="ad-page__head">
         <div>
-            <h1 class="ad-page__title">Recordings</h1>
-            <p class="ad-page__hint">While recording, every tick samples all sections and keeps every metric value (up to @UiFormat.Number(MetricRecorder.MaxRows) samples). Export as a wide CSV: one row per sample, one column per metric.</p>
+            <h1 class="ad-page__title">@L["Nav_Recordings"]</h1>
+            <p class="ad-page__hint">@L["Rec_Hint", UiFormat.Number(MetricRecorder.MaxRows)]</p>
         </div>
     </div>
 
     <UiStatGroup>
-        <UiStat Label="State" Value="@(Recorder.IsRecording ? "Recording" : "Idle")" Tone="@(Recorder.IsRecording ? UiTone.Danger : UiTone.Neutral)" />
-        <UiStat Label="Samples" Value="@UiFormat.Number(Recorder.RowCount)" />
-        <UiStat Label="Metrics" Value="@UiFormat.Number(Recorder.ColumnCount)" />
-        <UiStat Label="Duration" Value="@Duration" />
+        <UiStat Label="@L["Rec_State"]" Value="@(Recorder.IsRecording ? L["Rec_Recording"] : L["Rec_Idle"])" Tone="@(Recorder.IsRecording ? UiTone.Danger : UiTone.Neutral)" />
+        <UiStat Label="@L["Rec_Samples"]" Value="@UiFormat.Number(Recorder.RowCount)" />
+        <UiStat Label="@L["Rec_Metrics"]" Value="@UiFormat.Number(Recorder.ColumnCount)" />
+        <UiStat Label="@L["Rec_Duration"]" Value="@Duration" />
     </UiStatGroup>
 
     <div class="ui-row">
         @if (Recorder.IsRecording)
         {
-            <UiButton Variant="UiButtonVariant.Danger" OnClick="Store.StopRecording"><UiIcon Name="stop" /> Stop</UiButton>
+            <UiButton Variant="UiButtonVariant.Danger" OnClick="Store.StopRecording"><UiIcon Name="stop" /> @L["Rec_Stop"]</UiButton>
         }
         else
         {
-            <UiButton Variant="UiButtonVariant.Primary" OnClick="Store.StartRecording"><UiIcon Name="record" /> Start new recording</UiButton>
+            <UiButton Variant="UiButtonVariant.Primary" OnClick="Store.StartRecording"><UiIcon Name="record" /> @L["Rec_Start"]</UiButton>
         }
-        <UiButton Variant="UiButtonVariant.Secondary" Disabled="@(Recorder.RowCount == 0)" Busy="@_exporting" OnClick="ExportAsync"><UiIcon Name="download" /> Export CSV</UiButton>
+        <UiButton Variant="UiButtonVariant.Secondary" Disabled="@(Recorder.RowCount == 0)" Busy="@_exporting" OnClick="ExportAsync"><UiIcon Name="download" /> @L["Rec_Export"]</UiButton>
     </div>
 </div>
 

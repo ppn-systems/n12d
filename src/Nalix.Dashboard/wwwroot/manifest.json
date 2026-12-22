@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Nalix observability",
+  "short_name": "Nalix",
+  "description": "Live measurements of a Nalix server, straight from the process.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "launch_handler": { "client_mode": "focus-existing" },
+  "background_color": "#eef0f1",
+  "theme_color": "#0b0d0e",
+  "categories": ["developer", "utilities"],
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "brand/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Diagnostics", "url": "/diagnostics", "icons": [{ "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "History", "url": "/history", "icons": [{ "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Recordings", "url": "/recordings", "icons": [{ "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
+  "screenshots": [
+    { "src": "brand/screen-wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Every measurement of the server over one time axis" },
+    { "src": "brand/screen-overview.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "The server at a glance" },
+    { "src": "brand/screen-process.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "CPU, memory and garbage collector" }
+  ]
+}

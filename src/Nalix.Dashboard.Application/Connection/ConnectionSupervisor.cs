@@ -4,6 +4,7 @@
 using Nalix.Dashboard.Application.Logging;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Domain.Connection;
+using Nalix.Dashboard.Domain.Notices;
 
 namespace Nalix.Dashboard.Application.Connection;
 
@@ -22,6 +23,7 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
     private CancellationTokenSource? _attempt;
     private ServerEndpoint _endpoint = new();
     private AccessKey? _key;
+    private TaskCompletionSource? _wake;
     private int _failures;
 
     /// <summary>
@@ -51,7 +53,7 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
     public ConnectionStatus Status { get; private set; }
 
     /// <summary>Gets the last connection or sampling error.</summary>
-    public string? Error { get; private set; }
+    public Notice? Error { get; private set; }
 
     /// <summary>Gets a value indicating whether an automatic reconnect is in progress.</summary>
     public bool IsReconnecting { get; private set; }
@@ -74,7 +76,7 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
 
     /// <summary>Marks the connection as failed without an attempt, for input that cannot be used.</summary>
     /// <param name="error">The reason shown to the user.</param>
-    public void Reject(string error)
+    public void Reject(Notice error)
     {
         _ = RESTART();
         FAIL(error);
@@ -90,7 +92,7 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
         await _connection.DisconnectAsync();
         Status = ConnectionStatus.Disconnected;
         Error = null;
-        _log.Add(LogLevel.Info, "Disconnected.");
+        _log.Add(LogLevel.Info, new Notice(NoticeCode.Disconnected));
         Changed?.Invoke();
     }
 
@@ -107,11 +109,11 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
 
     /// <summary>Records that a sample failed; enough failures in a row reopen the connection.</summary>
     /// <param name="error">The reason.</param>
-    public void ReportFailure(string error)
+    public void ReportFailure(Notice error)
     {
         _failures++;
         Error = error;
-        _log.Add(LogLevel.Warning, $"Sample failed: {error}");
+        _log.Add(LogLevel.Warning, new Notice(NoticeCode.SampleFailed, error));
         if (Status == ConnectionStatus.Connected && (!_connection.IsConnected || _policy.IsLost(_failures)))
         {
             RECONNECT(error);
@@ -119,6 +121,11 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
 
         Changed?.Invoke();
     }
+
+    /// <summary>
+    /// Ends the wait before the next reconnect attempt, for when the network or the user is back.
+    /// </summary>
+    public void RetryNow() => _wake?.TrySetResult();
 
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
@@ -161,8 +168,9 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
         {
             if (!ct.IsCancellationRequested)
             {
-                FAIL(ex.Message);
-                _log.Add(LogLevel.Error, $"Connect to {_endpoint} failed: {ex.Message}");
+                Notice reason = Notice.From(ex);
+                FAIL(reason);
+                _log.Add(LogLevel.Error, new Notice(NoticeCode.ConnectFailed, _endpoint, reason));
                 Changed?.Invoke();
             }
 
@@ -178,13 +186,13 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
         _failures = 0;
         Status = ConnectionStatus.Connected;
         IsReconnecting = false;
-        _log.Add(LogLevel.Info, $"Connected to {_endpoint}.");
+        _log.Add(LogLevel.Info, new Notice(NoticeCode.Connected, _endpoint));
         Opened?.Invoke();
         Changed?.Invoke();
         return true;
     }
 
-    private void ON_DISCONNECTED(string reason)
+    private void ON_DISCONNECTED(Notice reason)
     {
         if (Status == ConnectionStatus.Connected)
         {
@@ -193,7 +201,7 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
         }
     }
 
-    private void RECONNECT(string reason)
+    private void RECONNECT(Notice reason)
     {
         CancellationToken ct = RESTART();
         FAIL(reason);
@@ -203,7 +211,7 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
         }
 
         IsReconnecting = true;
-        _log.Add(LogLevel.Warning, $"Connection lost: {reason}. Reconnecting…");
+        _log.Add(LogLevel.Warning, new Notice(NoticeCode.ConnectionLost, reason));
         _ = RECONNECT_LOOP(_key, ct);
     }
 
@@ -213,7 +221,9 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
         {
             for (int attempt = 0; !ct.IsCancellationRequested; attempt++)
             {
-                await Task.Delay(_policy.DelayBefore(attempt), ct);
+                _wake = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                _ = await Task.WhenAny(Task.Delay(_policy.DelayBefore(attempt), ct), _wake.Task);
+                ct.ThrowIfCancellationRequested();
                 if (await TRY_OPEN(key, ct))
                 {
                     return;
@@ -226,7 +236,7 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
         }
     }
 
-    private void FAIL(string error)
+    private void FAIL(Notice error)
     {
         Status = ConnectionStatus.Faulted;
         Error = error;

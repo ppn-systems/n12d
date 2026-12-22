@@ -24,21 +24,6 @@
   min-width: 0;
 }
 
-.nx-banner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  background: var(--warning-soft);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.nx-banner ::deep .ui-icon {
-  flex: none;
-  color: var(--warning);
-}
-
 .nx-main {
   grid-area: main;
   min-width: 0;

@@ -11,46 +11,46 @@ namespace Nalix.Dashboard.Domain.Reports;
 public static class Sections
 {
     /// <summary>Process counters.</summary>
-    public static readonly SectionInfo Process = new(RuntimeObservationTargets.PROCESS, RuntimeObservationSections.Process, "process", "Process", "CPU, memory, garbage collector and thread pool.");
+    public static readonly SectionInfo Process = new(RuntimeObservationTargets.PROCESS, RuntimeObservationSections.Process, "process");
 
     /// <summary>Packet dispatch.</summary>
-    public static readonly SectionInfo Dispatch = new(RuntimeObservationTargets.DISPATCH, RuntimeObservationSections.Dispatch, "dispatch", "Dispatch", "Packet queues, pipeline timings and middleware.");
+    public static readonly SectionInfo Dispatch = new(RuntimeObservationTargets.DISPATCH, RuntimeObservationSections.Dispatch, "dispatch");
 
     /// <summary>Task manager.</summary>
-    public static readonly SectionInfo Tasks = new(RuntimeObservationTargets.TASKS, RuntimeObservationSections.Tasks, "tasks", "Tasks", "Workers, recurring jobs and concurrency limits.");
+    public static readonly SectionInfo Tasks = new(RuntimeObservationTargets.TASKS, RuntimeObservationSections.Tasks, "tasks");
 
     /// <summary>Buffer pools.</summary>
-    public static readonly SectionInfo Buffers = new(RuntimeObservationTargets.BUFFERS, RuntimeObservationSections.Buffers, "buffers", "Buffers", "Buffer pool usage and allocation.");
+    public static readonly SectionInfo Buffers = new(RuntimeObservationTargets.BUFFERS, RuntimeObservationSections.Buffers, "buffers");
 
     /// <summary>Connections.</summary>
-    public static readonly SectionInfo Connections = new(RuntimeObservationTargets.CONNECTIONS, RuntimeObservationSections.Connections, "connections", "Connections", "Connection hub traffic, callbacks and timing wheel.");
+    public static readonly SectionInfo Connections = new(RuntimeObservationTargets.CONNECTIONS, RuntimeObservationSections.Connections, "connections");
 
     /// <summary>Sessions.</summary>
-    public static readonly SectionInfo Sessions = new(RuntimeObservationTargets.SESSIONS, RuntimeObservationSections.Sessions, "sessions", "Sessions", "Session store and resume statistics.");
+    public static readonly SectionInfo Sessions = new(RuntimeObservationTargets.SESSIONS, RuntimeObservationSections.Sessions, "sessions");
 
     /// <summary>Instances.</summary>
-    public static readonly SectionInfo Instances = new(RuntimeObservationTargets.INSTANCES, RuntimeObservationSections.Instances, "instances", "Instances", "Registered singletons and services.");
+    public static readonly SectionInfo Instances = new(RuntimeObservationTargets.INSTANCES, RuntimeObservationSections.Instances, "instances");
 
     /// <summary>Object pools.</summary>
-    public static readonly SectionInfo ObjectPools = new(RuntimeObservationTargets.OBJECT_POOLS, RuntimeObservationSections.ObjectPools, "object-pools", "Object pools", "Pooled object usage and lifecycle.");
+    public static readonly SectionInfo ObjectPools = new(RuntimeObservationTargets.OBJECT_POOLS, RuntimeObservationSections.ObjectPools, "object-pools");
 
     /// <summary>Connection guard.</summary>
-    public static readonly SectionInfo ConnectionGuard = new(RuntimeObservationTargets.CONNECTION_GUARD, RuntimeObservationSections.ConnectionGuard, "connection-guard", "Connection guard", "Per-address throttling and bans.");
+    public static readonly SectionInfo ConnectionGuard = new(RuntimeObservationTargets.CONNECTION_GUARD, RuntimeObservationSections.ConnectionGuard, "connection-guard");
 
     /// <summary>Concurrency gate.</summary>
-    public static readonly SectionInfo ConcurrencyGate = new(RuntimeObservationTargets.CONCURRENCY_GATE, RuntimeObservationSections.ConcurrencyGate, "concurrency-gate", "Concurrency gate", "Concurrency limits and queueing.");
+    public static readonly SectionInfo ConcurrencyGate = new(RuntimeObservationTargets.CONCURRENCY_GATE, RuntimeObservationSections.ConcurrencyGate, "concurrency-gate");
 
     /// <summary>Policy rate limiter.</summary>
-    public static readonly SectionInfo PolicyRateLimiter = new(RuntimeObservationTargets.POLICY_RATE_LIMITER, RuntimeObservationSections.PolicyRateLimiter, "policy-rate-limiter", "Policy limiter", "Policy-based rate limiting.");
+    public static readonly SectionInfo PolicyRateLimiter = new(RuntimeObservationTargets.POLICY_RATE_LIMITER, RuntimeObservationSections.PolicyRateLimiter, "policy-rate-limiter");
 
     /// <summary>Token bucket limiter.</summary>
-    public static readonly SectionInfo TokenBucketLimiter = new(RuntimeObservationTargets.TOKEN_BUCKET_LIMITER, RuntimeObservationSections.TokenBucketLimiter, "token-bucket-limiter", "Token bucket", "Token bucket rate limiting.");
+    public static readonly SectionInfo TokenBucketLimiter = new(RuntimeObservationTargets.TOKEN_BUCKET_LIMITER, RuntimeObservationSections.TokenBucketLimiter, "token-bucket-limiter");
 
     /// <summary>Listeners.</summary>
-    public static readonly SectionInfo Listeners = new(RuntimeObservationTargets.LISTENERS, RuntimeObservationSections.Listeners, "listeners", "Listeners", "TCP, datagram and WebSocket listeners.");
+    public static readonly SectionInfo Listeners = new(RuntimeObservationTargets.LISTENERS, RuntimeObservationSections.Listeners, "listeners");
 
     /// <summary>Protocols.</summary>
-    public static readonly SectionInfo Protocols = new(RuntimeObservationTargets.PROTOCOLS, RuntimeObservationSections.Protocols, "protocols", "Protocols", "Per-transport protocol metrics.");
+    public static readonly SectionInfo Protocols = new(RuntimeObservationTargets.PROTOCOLS, RuntimeObservationSections.Protocols, "protocols");
 
     /// <summary>Gets every section in navigation order.</summary>
     public static IReadOnlyList<SectionInfo> All { get; } =

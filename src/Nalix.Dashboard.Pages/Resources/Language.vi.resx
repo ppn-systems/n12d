@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Loading" xml:space="preserve"><value>Đang tải…</value></data>
+  <data name="Reload" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="Retry" xml:space="preserve"><value>Thử lại</value></data>
+  <data name="Connect" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>Ngắt kết nối</value></data>
+
+  <data name="Nav_Areas" xml:space="preserve"><value>Khu vực</value></data>
+  <data name="Nav_PagesOf" xml:space="preserve"><value>Các trang {0}</value></data>
+  <data name="Nav_Overview" xml:space="preserve"><value>Tổng quan</value></data>
+  <data name="Nav_Runtime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="Nav_Network" xml:space="preserve"><value>Mạng</value></data>
+  <data name="Nav_Protection" xml:space="preserve"><value>Bảo vệ</value></data>
+  <data name="Nav_Analysis" xml:space="preserve"><value>Phân tích</value></data>
+  <data name="Nav_History" xml:space="preserve"><value>Lịch sử</value></data>
+  <data name="Nav_Diagnostics" xml:space="preserve"><value>Chẩn đoán</value></data>
+  <data name="Nav_Recordings" xml:space="preserve"><value>Bản ghi</value></data>
+  <data name="Nav_Log" xml:space="preserve"><value>Nhật ký</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Cài đặt</value></data>
+
+  <data name="Status_Paused" xml:space="preserve"><value>Tạm dừng</value></data>
+  <data name="Status_Live" xml:space="preserve"><value>Trực tiếp</value></data>
+  <data name="Status_Connecting" xml:space="preserve"><value>Đang kết nối</value></data>
+  <data name="Status_Authorizing" xml:space="preserve"><value>Đang xác thực</value></data>
+  <data name="Status_Reconnecting" xml:space="preserve"><value>Đang kết nối lại</value></data>
+  <data name="Status_Offline" xml:space="preserve"><value>Mất kết nối</value></data>
+  <data name="Status_Disconnected" xml:space="preserve"><value>Đã ngắt</value></data>
+
+  <data name="Top_Port" xml:space="preserve"><value>cổng {0}</value></data>
+  <data name="Top_More" xml:space="preserve"><value>Thêm</value></data>
+  <data name="Top_ConnectedTo" xml:space="preserve"><value>Đã kết nối tới</value></data>
+  <data name="Top_LightTheme" xml:space="preserve"><value>Giao diện sáng</value></data>
+  <data name="Top_DarkTheme" xml:space="preserve"><value>Giao diện tối</value></data>
+  <data name="Top_Pause" xml:space="preserve"><value>Tạm dừng lấy mẫu</value></data>
+  <data name="Top_Resume" xml:space="preserve"><value>Tiếp tục lấy mẫu</value></data>
+  <data name="Top_StartRecording" xml:space="preserve"><value>Bắt đầu ghi</value></data>
+  <data name="Top_StopRecording" xml:space="preserve"><value>Dừng ghi</value></data>
+
+  <data name="Update_Ready" xml:space="preserve"><value>Đã có bản mới. Tải lại sẽ xoá các mẫu đang giữ.</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Để sau</value></data>
+
+  <data name="Install_Button" xml:space="preserve"><value>Cài ứng dụng</value></data>
+  <data name="Install_Ios" xml:space="preserve"><value>Trong Safari, chạm Chia sẻ rồi chọn Thêm vào MH chính.</value></data>
+  <data name="Install_Menu" xml:space="preserve"><value>Để cài dashboard thành ứng dụng, mở menu trình duyệt rồi chọn Cài đặt hoặc Thêm vào màn hình chính. Một số trình duyệt không hỗ trợ.</value></data>
+  <data name="Install_Done" xml:space="preserve"><value>Dashboard đã được cài trên máy này.</value></data>
+
+  <data name="Connect_Title1" xml:space="preserve"><value>Theo dõi</value></data>
+  <data name="Connect_Title2" xml:space="preserve"><value>server Nalix</value></data>
+  <data name="Connect_Lead" xml:space="preserve"><value>Số liệu trực tiếp từ server đang chạy.</value></data>
+  <data name="Connect_Host" xml:space="preserve"><value>Địa chỉ server</value></data>
+  <data name="Connect_Port" xml:space="preserve"><value>Cổng</value></data>
+  <data name="Connect_Path" xml:space="preserve"><value>Đường dẫn WebSocket</value></data>
+  <data name="Connect_Secure" xml:space="preserve"><value>Bảo mật</value></data>
+  <data name="Connect_Key" xml:space="preserve"><value>Khoá truy cập</value></data>
+  <data name="Connect_KeyHint" xml:space="preserve"><value>Khoá hex 64 ký tự trong file observability.private của server.</value></data>
+  <data name="Connect_KeyError" xml:space="preserve"><value>Cần đúng 64 ký tự hex (0–9, a–f).</value></data>
+  <data name="Connect_Remember" xml:space="preserve"><value>Nhớ khoá trên máy này</value></data>
+
+  <data name="Setup_Title" xml:space="preserve"><value>Thiết lập server</value></data>
+  <data name="Setup_Add" xml:space="preserve"><value>Thêm extension Nalix.Observability và mở một listener WebSocket.</value></data>
+  <data name="Setup_Key" xml:space="preserve"><value>Lần chạy đầu, server ghi khoá truy cập vào file observability.private trong thư mục cấu hình. Khoá này chỉ mở được báo cáo, không mở gì khác.</value></data>
+
+  <data name="PageError_Title" xml:space="preserve"><value>Không hiển thị được trang này</value></data>
+  <data name="PageError_Text" xml:space="preserve"><value>Kết nối và dữ liệu đã lấy không bị ảnh hưởng.</value></data>
+
+  <data name="NotFound_Title" xml:space="preserve"><value>Không tìm thấy trang</value></data>
+  <data name="NotFound_Text" xml:space="preserve"><value>Địa chỉ này không có trong dashboard.</value></data>
+  <data name="NotFound_Home" xml:space="preserve"><value>Về trang tổng quan</value></data>
+
+  <data name="Over_Measurements" xml:space="preserve"><value>Số liệu của server</value></data>
+  <data name="Over_Cpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="Over_Cores" xml:space="preserve"><value>{0} nhân</value></data>
+  <data name="Over_Memory" xml:space="preserve"><value>Bộ nhớ</value></data>
+  <data name="Over_Heap" xml:space="preserve"><value>managed heap</value></data>
+  <data name="Over_Allocation" xml:space="preserve"><value>Cấp phát</value></data>
+  <data name="Over_Gc" xml:space="preserve"><value>{0} GC/s, dừng {1}</value></data>
+  <data name="Over_ThreadPool" xml:space="preserve"><value>Thread pool</value></data>
+  <data name="Over_Queued" xml:space="preserve"><value>đang chờ</value></data>
+  <data name="Over_Connections" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="Over_TrafficOut" xml:space="preserve"><value>Gửi đi</value></data>
+  <data name="Over_TrafficIn" xml:space="preserve"><value>nhận</value></data>
+  <data name="Over_Dispatch" xml:space="preserve"><value>Hàng đợi</value></data>
+  <data name="Over_Running" xml:space="preserve"><value>đang chạy</value></data>
+  <data name="Over_DispatchNote" xml:space="preserve"><value>TB {0}, {1} lỗi</value></data>
+
+  <data name="Hea_Label" xml:space="preserve"><value>Tình trạng server</value></data>
+  <data name="Hea_All" xml:space="preserve"><value>Xem tất cả</value></data>
+  <data name="Hea_Uptime" xml:space="preserve"><value>Thời gian chạy</value></data>
+  <data name="Hea_RoundTrip" xml:space="preserve"><value>Độ trễ</value></data>
+  <data name="Hea_Runtime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="Hea_System" xml:space="preserve"><value>Hệ điều hành</value></data>
+  <data name="Hea_Healthy" xml:space="preserve"><value>Ổn định</value></data>
+  <data name="Hea_HealthyText" xml:space="preserve"><value>Không thấy đột biến hay rò rỉ trong các mẫu gần đây.</value></data>
+  <data name="Hea_Warning" xml:space="preserve"><value>1 cảnh báo</value></data>
+  <data name="Hea_Warnings" xml:space="preserve"><value>{0} cảnh báo</value></data>
+  <data name="Hea_Critical" xml:space="preserve"><value>1 vấn đề nghiêm trọng</value></data>
+  <data name="Hea_Criticals" xml:space="preserve"><value>{0} vấn đề nghiêm trọng</value></data>
+  <data name="Hea_Collecting" xml:space="preserve"><value>Đang thu thập mẫu</value></data>
+  <data name="Hea_CollectingText" xml:space="preserve"><value>Chờ thêm vài mẫu để đánh giá.</value></data>
+
+  <data name="Win_Every" xml:space="preserve"><value>Mỗi {0}</value></data>
+  <data name="Win_Minutes" xml:space="preserve"><value>{0} ph</value></data>
+  <data name="Win_All" xml:space="preserve"><value>Tất cả</value></data>
+
+  <data name="Severity_Info" xml:space="preserve"><value>Thông tin</value></data>
+  <data name="Severity_Warning" xml:space="preserve"><value>Cảnh báo</value></data>
+  <data name="Severity_Critical" xml:space="preserve"><value>Nghiêm trọng</value></data>
+
+  <data name="Level_Info" xml:space="preserve"><value>Thông tin</value></data>
+  <data name="Level_Warning" xml:space="preserve"><value>Cảnh báo</value></data>
+  <data name="Level_Error" xml:space="preserve"><value>Lỗi</value></data>
+
+  <data name="Log_Hint" xml:space="preserve"><value>Sự kiện kết nối và lấy mẫu của phiên dashboard này.</value></data>
+  <data name="Log_Clear" xml:space="preserve"><value>Xoá</value></data>
+  <data name="Log_Empty" xml:space="preserve"><value>Trống</value></data>
+  <data name="Log_EmptyText" xml:space="preserve"><value>Chưa có gì xảy ra.</value></data>
+
+  <data name="Rec_Hint" xml:space="preserve"><value>Khi đang ghi, mỗi lần lấy mẫu sẽ lưu tất cả chỉ số (tối đa {0} mẫu). Xuất ra CSV: mỗi dòng là một mẫu, mỗi cột là một chỉ số.</value></data>
+  <data name="Rec_State" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="Rec_Recording" xml:space="preserve"><value>Đang ghi</value></data>
+  <data name="Rec_Idle" xml:space="preserve"><value>Không ghi</value></data>
+  <data name="Rec_Samples" xml:space="preserve"><value>Số mẫu</value></data>
+  <data name="Rec_Metrics" xml:space="preserve"><value>Chỉ số</value></data>
+  <data name="Rec_Duration" xml:space="preserve"><value>Thời lượng</value></data>
+  <data name="Rec_Stop" xml:space="preserve"><value>Dừng</value></data>
+  <data name="Rec_Start" xml:space="preserve"><value>Bắt đầu ghi mới</value></data>
+  <data name="Rec_Export" xml:space="preserve"><value>Xuất CSV</value></data>
+
+  <data name="Set_Hint" xml:space="preserve"><value>Chỉ lưu trong trình duyệt này.</value></data>
+  <data name="Set_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Set_Interval" xml:space="preserve"><value>Chu kỳ lấy mẫu (ms)</value></data>
+  <data name="Set_IntervalHint" xml:space="preserve"><value>Từ 250 ms đến 60 giây; mỗi lần gửi một yêu cầu.</value></data>
+  <data name="Set_History" xml:space="preserve"><value>Lịch sử (số mẫu)</value></data>
+  <data name="Set_HistoryHint" xml:space="preserve"><value>Số điểm giữ cho mỗi chỉ số; đổi số này sẽ xoá lịch sử.</value></data>
+  <data name="Set_Language" xml:space="preserve"><value>Ngôn ngữ</value></data>
+  <data name="Set_Theme" xml:space="preserve"><value>Giao diện</value></data>
+
+  <data name="Theme_System" xml:space="preserve"><value>Theo hệ thống</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Sáng</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Tối</value></data>
+
+  <data name="Set_Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Set_Saved" xml:space="preserve"><value>Đã lưu.</value></data>
+  <data name="Set_Clear" xml:space="preserve"><value>Xoá lịch sử</value></data>
+  <data name="Set_App" xml:space="preserve"><value>Ứng dụng</value></data>
+  <data name="Set_Connection" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="Set_DisconnectHint" xml:space="preserve"><value>Khi ngắt kết nối, khoá truy cập đã lưu sẽ bị xoá.</value></data>
+
+  <data name="Sec_Unknown" xml:space="preserve"><value>Không có phần này</value></data>
+  <data name="Sec_UnknownText" xml:space="preserve"><value>Không có báo cáo nào tên '{0}'.</value></data>
+  <data name="Sec_Formatted" xml:space="preserve"><value>Dạng bảng</value></data>
+  <data name="Sec_Raw" xml:space="preserve"><value>JSON gốc</value></data>
+  <data name="Sec_NoData" xml:space="preserve"><value>Chưa có dữ liệu</value></data>
+  <data name="Sec_Waiting" xml:space="preserve"><value>Đang chờ mẫu đầu tiên…</value></data>
+  <data name="Sec_Unregistered" xml:space="preserve"><value>Server chưa bật thành phần này, hoặc nó chưa có báo cáo.</value></data>
+  <data name="Sec_Measurements" xml:space="preserve"><value>Số liệu {0}</value></data>
+  <data name="Sec_Truncated" xml:space="preserve"><value>Danh sách dài đã được cắt bớt cho vừa một phản hồi. Các tổng ở trên vẫn đúng; mở JSON gốc để xem dữ liệu đã gửi.</value></data>
+
+  <data name="Diag_Hint" xml:space="preserve"><value>Phát hiện đột biến và rò rỉ từ các mẫu gần đây, phân tích ngay trong trình duyệt.</value></data>
+  <data name="Diag_Analyze" xml:space="preserve"><value>Phân tích ngay</value></data>
+  <data name="Diag_Window" xml:space="preserve"><value>Khoảng dữ liệu</value></data>
+  <data name="Diag_Tracked" xml:space="preserve"><value>theo dõi {0} chỉ số</value></data>
+  <data name="Diag_Findings" xml:space="preserve"><value>Phát hiện</value></data>
+  <data name="Diag_Analyzed" xml:space="preserve"><value>Phân tích lúc {0}; tự làm mới mỗi 10 s khi trang đang mở.</value></data>
+  <data name="Diag_Clear" xml:space="preserve"><value>Không có vấn đề</value></data>
+  <data name="Diag_ClearText" xml:space="preserve"><value>Không thấy gì bất thường. Cần khoảng 30 mẫu để thấy đột biến và 2 phút để thấy rò rỉ.</value></data>
+
+  <data name="Met_None" xml:space="preserve"><value>Chưa chọn chỉ số</value></data>
+  <data name="Met_NoneText" xml:space="preserve"><value>Bấm vào một con số trong báo cáo để vẽ biểu đồ ở đây.</value></data>
+  <data name="Met_Kept" xml:space="preserve"><value>giữ {0} mẫu · mới nhất lúc {1}</value></data>
+  <data name="Met_Latest" xml:space="preserve"><value>Mới nhất</value></data>
+  <data name="Met_Min" xml:space="preserve"><value>Nhỏ nhất</value></data>
+  <data name="Met_Max" xml:space="preserve"><value>Lớn nhất</value></data>
+  <data name="Met_Average" xml:space="preserve"><value>Trung bình</value></data>
+  <data name="Met_Change" xml:space="preserve"><value>Thay đổi</value></data>
+  <data name="Met_ChangeHint" xml:space="preserve"><value>trong khoảng đang giữ</value></data>
+  <data name="Met_Anomalies" xml:space="preserve"><value>Bất thường</value></data>
+  <data name="Met_AnomaliesHint" xml:space="preserve"><value>Đột biến theo z-score trượt và xu hướng theo bình phương tối thiểu.</value></data>
+  <data name="Met_Clear" xml:space="preserve"><value>Không có gì bất thường trong khoảng đang giữ.</value></data>
+
+  <data name="His_Hint" xml:space="preserve"><value>Chỉ số server đã ghi lại trong những ngày gần đây.</value></data>
+  <data name="His_Range" xml:space="preserve"><value>Khoảng lịch sử</value></data>
+  <data name="His_Hours" xml:space="preserve"><value>{0} giờ</value></data>
+  <data name="His_Days" xml:space="preserve"><value>{0} ngày</value></data>
+  <data name="His_Custom" xml:space="preserve"><value>Tuỳ chọn</value></data>
+  <data name="His_From" xml:space="preserve"><value>Từ</value></data>
+  <data name="His_To" xml:space="preserve"><value>Đến</value></data>
+  <data name="His_Refresh" xml:space="preserve"><value>Làm mới</value></data>
+  <data name="His_Unavailable" xml:space="preserve"><value>Không có lịch sử</value></data>
+  <data name="His_Unreadable" xml:space="preserve"><value>Không đọc được lịch sử</value></data>
+  <data name="His_NonePicked" xml:space="preserve"><value>Chưa chọn chỉ số nào</value></data>
+  <data name="His_NonePickedText" xml:space="preserve"><value>Chọn tối đa {0} chỉ số ở trên để vẽ biểu đồ.</value></data>
+  <data name="His_Meta" xml:space="preserve"><value>ghi mỗi {0} · {1} ngày trên đĩa</value></data>
+  <data name="His_MetaOne" xml:space="preserve"><value>ghi mỗi {0} · {1} ngày trên đĩa</value></data>
+  <data name="His_PerStep" xml:space="preserve"><value>TB / lớn nhất mỗi {0}</value></data>
+  <data name="His_Avg" xml:space="preserve"><value>TB</value></data>
+  <data name="His_Max" xml:space="preserve"><value>lớn nhất</value></data>
+  <data name="His_MaxAt" xml:space="preserve"><value>Đạt đỉnh lúc</value></data>
+  <data name="His_NoneInRange" xml:space="preserve"><value>Không có dữ liệu của chỉ số này trong khoảng đã chọn.</value></data>
+
+  <data name="Day_Title" xml:space="preserve"><value>Theo ngày</value></data>
+  <data name="Day_Hint" xml:space="preserve"><value>Mới nhất trước. Bấm vào một ngày để xem cả ngày.</value></data>
+  <data name="Day_None" xml:space="preserve"><value>Chưa có ngày nào</value></data>
+  <data name="Day_NoneText" xml:space="preserve"><value>Server không ghi mẫu nào trong 30 ngày qua.</value></data>
+  <data name="Day_Date" xml:space="preserve"><value>Ngày</value></data>
+  <data name="Day_Recorded" xml:space="preserve"><value>Thời gian ghi</value></data>
+  <data name="Day_Size" xml:space="preserve"><value>Dung lượng</value></data>
+
+  <data name="Pick_Hint" xml:space="preserve"><value>Chọn tối đa {0}</value></data>
+  <data name="Pick_Remove" xml:space="preserve"><value>Bỏ {0}</value></data>
+  <data name="Pick_Choose" xml:space="preserve"><value>Chọn chỉ số</value></data>
+  <data name="Pick_Filter" xml:space="preserve"><value>Lọc chỉ số</value></data>
+  <data name="Pick_None" xml:space="preserve"><value>Chưa ghi chỉ số nào</value></data>
+  <data name="Pick_NoMatch" xml:space="preserve"><value>Không có chỉ số nào khớp.</value></data>
+
+  <data name="Notice_Raw" xml:space="preserve"><value>{0}</value></data>
+  <data name="Notice_TimedOut" xml:space="preserve"><value>Server không phản hồi kịp.</value></data>
+  <data name="Notice_Unreachable" xml:space="preserve"><value>Không kết nối được tới server.</value></data>
+  <data name="Notice_KeyMalformed" xml:space="preserve"><value>Khoá truy cập phải có {0} ký tự hex.</value></data>
+  <data name="Notice_KeyRejected" xml:space="preserve"><value>Khoá truy cập bị từ chối.</value></data>
+  <data name="Notice_AccessDenied" xml:space="preserve"><value>Bị từ chối truy cập ({0}).</value></data>
+  <data name="Notice_NotConnected" xml:space="preserve"><value>Chưa kết nối.</value></data>
+  <data name="Notice_Connected" xml:space="preserve"><value>Đã kết nối tới {0}.</value></data>
+  <data name="Notice_Disconnected" xml:space="preserve"><value>Đã ngắt kết nối.</value></data>
+  <data name="Notice_ConnectFailed" xml:space="preserve"><value>Kết nối tới {0} thất bại: {1}</value></data>
+  <data name="Notice_ConnectionLost" xml:space="preserve"><value>Mất kết nối, đang kết nối lại: {0}</value></data>
+  <data name="Notice_SampleFailed" xml:space="preserve"><value>Lấy mẫu thất bại: {0}</value></data>
+  <data name="Notice_SamplingRefused" xml:space="preserve"><value>Server không lấy được mẫu ({0}).</value></data>
+  <data name="Notice_SamplingPaused" xml:space="preserve"><value>Đã tạm dừng lấy mẫu.</value></data>
+  <data name="Notice_SamplingResumed" xml:space="preserve"><value>Đã tiếp tục lấy mẫu.</value></data>
+  <data name="Notice_RecordingStarted" xml:space="preserve"><value>Đã bắt đầu ghi.</value></data>
+  <data name="Notice_RecordingStopped" xml:space="preserve"><value>Đã dừng ghi: {0} mẫu, {1} chỉ số.</value></data>
+  <data name="Notice_HistoryDisabled" xml:space="preserve"><value>Server này đã tắt ghi lịch sử.</value></data>
+  <data name="Notice_HistoryRefused" xml:space="preserve"><value>Không đọc được lịch sử ({0}).</value></data>
+  <data name="Notice_RangeIncomplete" xml:space="preserve"><value>Nhập cả thời điểm bắt đầu và kết thúc.</value></data>
+  <data name="Notice_RangeReversed" xml:space="preserve"><value>Thời điểm kết thúc phải sau thời điểm bắt đầu.</value></data>
+  <data name="Notice_Spike" xml:space="preserve"><value>Đột biến: {0} so với mức nền {1} ± {2} (z = {3})</value></data>
+  <data name="Notice_Rising" xml:space="preserve"><value>Tăng {0}/phút trong {1} phút (R² {2}, p {3})</value></data>
+
+  <data name="Section_Process" xml:space="preserve"><value>Tiến trình</value></data>
+  <data name="Section_Process_Hint" xml:space="preserve"><value>CPU, bộ nhớ, garbage collector và thread pool.</value></data>
+  <data name="Section_Dispatch" xml:space="preserve"><value>Dispatch</value></data>
+  <data name="Section_Dispatch_Hint" xml:space="preserve"><value>Hàng đợi gói tin, thời gian pipeline và middleware.</value></data>
+  <data name="Section_Tasks" xml:space="preserve"><value>Tác vụ</value></data>
+  <data name="Section_Tasks_Hint" xml:space="preserve"><value>Worker, công việc định kỳ và giới hạn song song.</value></data>
+  <data name="Section_Buffers" xml:space="preserve"><value>Buffer</value></data>
+  <data name="Section_Buffers_Hint" xml:space="preserve"><value>Mức dùng và cấp phát của buffer pool.</value></data>
+  <data name="Section_Connections" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="Section_Connections_Hint" xml:space="preserve"><value>Lưu lượng, callback và timing wheel của connection hub.</value></data>
+  <data name="Section_Sessions" xml:space="preserve"><value>Phiên</value></data>
+  <data name="Section_Sessions_Hint" xml:space="preserve"><value>Kho phiên và thống kê khôi phục phiên.</value></data>
+  <data name="Section_Instances" xml:space="preserve"><value>Instance</value></data>
+  <data name="Section_Instances_Hint" xml:space="preserve"><value>Các singleton và dịch vụ đã đăng ký.</value></data>
+  <data name="Section_ObjectPools" xml:space="preserve"><value>Object pool</value></data>
+  <data name="Section_ObjectPools_Hint" xml:space="preserve"><value>Mức dùng và vòng đời của object trong pool.</value></data>
+  <data name="Section_ConnectionGuard" xml:space="preserve"><value>Giới hạn kết nối</value></data>
+  <data name="Section_ConnectionGuard_Hint" xml:space="preserve"><value>Giới hạn kết nối và cấm theo từng địa chỉ.</value></data>
+  <data name="Section_ConcurrencyGate" xml:space="preserve"><value>Giới hạn song song</value></data>
+  <data name="Section_ConcurrencyGate_Hint" xml:space="preserve"><value>Số yêu cầu xử lý cùng lúc và hàng chờ.</value></data>
+  <data name="Section_PolicyRateLimiter" xml:space="preserve"><value>Giới hạn tần suất</value></data>
+  <data name="Section_PolicyRateLimiter_Hint" xml:space="preserve"><value>Giới hạn tần suất theo từng chính sách.</value></data>
+  <data name="Section_TokenBucketLimiter" xml:space="preserve"><value>Token bucket</value></data>
+  <data name="Section_TokenBucketLimiter_Hint" xml:space="preserve"><value>Giới hạn tần suất bằng token bucket.</value></data>
+  <data name="Section_Listeners" xml:space="preserve"><value>Listener</value></data>
+  <data name="Section_Listeners_Hint" xml:space="preserve"><value>Các listener TCP, datagram và WebSocket.</value></data>
+  <data name="Section_Protocols" xml:space="preserve"><value>Giao thức</value></data>
+  <data name="Section_Protocols_Hint" xml:space="preserve"><value>Chỉ số giao thức theo từng kiểu truyền.</value></data>
+
+  <data name="Lane_Process.CpuPercent" xml:space="preserve"><value>CPU</value></data>
+  <data name="Lane_Process.WorkingSetBytes" xml:space="preserve"><value>Working set</value></data>
+  <data name="Lane_Process.ManagedHeapBytes" xml:space="preserve"><value>Managed heap</value></data>
+  <data name="Lane_Process.AllocationBytesPerSecond" xml:space="preserve"><value>Tốc độ cấp phát</value></data>
+  <data name="Lane_Process.ThreadPoolThreads" xml:space="preserve"><value>Luồng thread pool</value></data>
+  <data name="Lane_Process.LockContentions" xml:space="preserve"><value>Tranh chấp khoá</value></data>
+  <data name="Lane_Dispatch.TotalPackets" xml:space="preserve"><value>Gói tin</value></data>
+  <data name="Lane_Dispatch.ReadyConnections" xml:space="preserve"><value>Kết nối sẵn sàng</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.ActiveExecutions" xml:space="preserve"><value>Đang chạy</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.AverageTimeMs" xml:space="preserve"><value>Thời gian TB</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.TotalErrors" xml:space="preserve"><value>Lỗi</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.TotalDropped" xml:space="preserve"><value>Bị bỏ</value></data>
+  <data name="Lane_Connections.TotalConnections" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="Lane_Connections.IngressBytesPerSecond" xml:space="preserve"><value>Nhận vào</value></data>
+  <data name="Lane_Connections.EgressBytesPerSecond" xml:space="preserve"><value>Gửi ra</value></data>
+  <data name="Lane_Connections.TotalPacketsDropped" xml:space="preserve"><value>Gói tin bị bỏ</value></data>
+  <data name="Lane_Connections.AsyncCallback.PendingProcess" xml:space="preserve"><value>Callback đang chờ</value></data>
+  <data name="Lane_Connections.TimingWheel.RegisteredCount" xml:space="preserve"><value>Timer đã đăng ký</value></data>
+  <data name="Lane_Tasks.WorkersRunning" xml:space="preserve"><value>Worker đang chạy</value></data>
+  <data name="Lane_Tasks.WorkersTotal" xml:space="preserve"><value>Worker</value></data>
+  <data name="Lane_Tasks.RecurringCount" xml:space="preserve"><value>Công việc định kỳ</value></data>
+  <data name="Lane_Tasks.Memory.WorkingSetMB" xml:space="preserve"><value>Working set</value></data>
+  <data name="Lane_Tasks.Process.Threads" xml:space="preserve"><value>Luồng</value></data>
+  <data name="Lane_Tasks.Process.Handles" xml:space="preserve"><value>Handle</value></data>
+  <data name="Lane_Sessions.TotalStoresAttempted" xml:space="preserve"><value>Lần lưu</value></data>
+  <data name="Lane_Sessions.TotalStoresSucceeded" xml:space="preserve"><value>Lưu thành công</value></data>
+  <data name="Lane_Sessions.TotalStoresFailed" xml:space="preserve"><value>Lưu thất bại</value></data>
+  <data name="Lane_Sessions.TotalStoresRejectedByPolicy" xml:space="preserve"><value>Lưu bị từ chối</value></data>
+  <data name="Lane_Sessions.TotalConsumesAttempted" xml:space="preserve"><value>Lần khôi phục</value></data>
+  <data name="Lane_Sessions.TotalConsumesFailed" xml:space="preserve"><value>Khôi phục thất bại</value></data>
+  <data name="Lane_Buffers.RentCount" xml:space="preserve"><value>Đã mượn</value></data>
+  <data name="Lane_Buffers.ReturnCount" xml:space="preserve"><value>Đã trả</value></data>
+  <data name="Lane_Buffers.OutstandingCount" xml:space="preserve"><value>Chưa trả</value></data>
+  <data name="Lane_Buffers.TotalBytesRented" xml:space="preserve"><value>Dung lượng đã mượn</value></data>
+  <data name="Lane_Buffers.ThroughputMBps" xml:space="preserve"><value>Thông lượng</value></data>
+  <data name="Lane_ObjectPools.PoolCount" xml:space="preserve"><value>Số pool</value></data>
+  <data name="Lane_ObjectPools.TotalGetOperations" xml:space="preserve"><value>Lượt lấy</value></data>
+  <data name="Lane_ObjectPools.CacheHitRate" xml:space="preserve"><value>Tỉ lệ trúng cache</value></data>
+  <data name="Lane_ObjectPools.NetObjects" xml:space="preserve"><value>Object đang tồn tại</value></data>
+  <data name="Lane_ObjectPools.TotalLeaked" xml:space="preserve"><value>Rò rỉ</value></data>
+  <data name="Lane_Listeners.WEBSOCKET.Metrics.TotalAccepted" xml:space="preserve"><value>WebSocket đã nhận</value></data>
+  <data name="Lane_Listeners.WEBSOCKET.WebSocket.LiveConnections" xml:space="preserve"><value>WebSocket đang mở</value></data>
+  <data name="Lane_Listeners.WEBSOCKET.Metrics.TotalErrors" xml:space="preserve"><value>Lỗi WebSocket</value></data>
+  <data name="Lane_Listeners.TCP.Metrics.TotalAccepted" xml:space="preserve"><value>TCP đã nhận</value></data>
+  <data name="Lane_Listeners.TCP.Metrics.TotalRejected" xml:space="preserve"><value>TCP bị từ chối</value></data>
+  <data name="Lane_Listeners.TCP.Metrics.TotalErrors" xml:space="preserve"><value>Lỗi TCP</value></data>
+  <data name="Lane_Listeners.DATAGRAM.Sessions" xml:space="preserve"><value>Phiên datagram</value></data>
+  <data name="Lane_Listeners.DATAGRAM.Metrics.DatagramsReceived" xml:space="preserve"><value>Datagram đã nhận</value></data>
+  <data name="Lane_Listeners.DATAGRAM.Metrics.TotalDropped" xml:space="preserve"><value>Datagram bị bỏ</value></data>
+  <data name="Lane_Listeners.DATAGRAM.Metrics.TotalErrors" xml:space="preserve"><value>Lỗi datagram</value></data>
+  <data name="Lane_Protocols.WEBSOCKET.TotalMessages" xml:space="preserve"><value>Tin WebSocket</value></data>
+  <data name="Lane_Protocols.WEBSOCKET.TotalErrors" xml:space="preserve"><value>Lỗi WebSocket</value></data>
+  <data name="Lane_Protocols.TCP.TotalMessages" xml:space="preserve"><value>Tin TCP</value></data>
+  <data name="Lane_Protocols.TCP.TotalErrors" xml:space="preserve"><value>Lỗi TCP</value></data>
+  <data name="Lane_Protocols.DATAGRAM.TotalMessages" xml:space="preserve"><value>Tin datagram</value></data>
+  <data name="Lane_Protocols.DATAGRAM.TotalErrors" xml:space="preserve"><value>Lỗi datagram</value></data>
+  <data name="Lane_ConnectionGuard.TrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi</value></data>
+  <data name="Lane_ConnectionGuard.TotalAttempts" xml:space="preserve"><value>Lần thử</value></data>
+  <data name="Lane_ConnectionGuard.TotalRejections" xml:space="preserve"><value>Bị từ chối</value></data>
+  <data name="Lane_ConnectionGuard.RejectionRate" xml:space="preserve"><value>Tỉ lệ từ chối</value></data>
+  <data name="Lane_ConnectionGuard.GlobalConnections" xml:space="preserve"><value>Kết nối toàn cục</value></data>
+  <data name="Lane_PolicyRateLimiter.CheckCounter" xml:space="preserve"><value>Lượt kiểm tra</value></data>
+  <data name="Lane_PolicyRateLimiter.SharedEngine.HardBlockedCount" xml:space="preserve"><value>Bị chặn hẳn</value></data>
+  <data name="Lane_PolicyRateLimiter.SharedEngine.SoftWarningCount" xml:space="preserve"><value>Cảnh báo mềm</value></data>
+  <data name="Lane_PolicyRateLimiter.SharedEngine.TrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi</value></data>
+  <data name="Lane_TokenBucketLimiter.TrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi</value></data>
+  <data name="Lane_TokenBucketLimiter.PeakTrackedEndpoints" xml:space="preserve"><value>Địa chỉ cao nhất</value></data>
+  <data name="Lane_TokenBucketLimiter.HardBlockedCount" xml:space="preserve"><value>Bị chặn hẳn</value></data>
+  <data name="Lane_TokenBucketLimiter.SoftWarningCount" xml:space="preserve"><value>Cảnh báo mềm</value></data>
+  <data name="Lane_TokenBucketLimiter.TotalCleaned" xml:space="preserve"><value>Đã dọn</value></data>
+  <data name="Lane_Instances.CachedInstanceCount" xml:space="preserve"><value>Instance trong cache</value></data>
+  <data name="Lane_Instances.InstanceCreationCount" xml:space="preserve"><value>Đã tạo</value></data>
+  <data name="Lane_Instances.InstanceCacheHitCount" xml:space="preserve"><value>Lượt trúng cache</value></data>
+  <data name="Lane_Instances.DisposableCount" xml:space="preserve"><value>Cần giải phóng</value></data>
+</root>

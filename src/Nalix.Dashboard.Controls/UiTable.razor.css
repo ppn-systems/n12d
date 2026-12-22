@@ -26,11 +26,11 @@
     white-space: nowrap;
 }
 
-.ui-table tbody tr:last-child td {
+.ui-table tbody tr:last-child > * {
     border-bottom: 0;
 }
 
-.ui-table tbody tr:hover td {
+.ui-table tbody tr:hover > * {
     background: var(--state-hover);
 }
 

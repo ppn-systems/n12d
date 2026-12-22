@@ -1,6 +1,8 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using Nalix.Dashboard.Domain.Notices;
+
 namespace Nalix.Dashboard.Domain.History;
 
 /// <summary>
@@ -39,8 +41,8 @@ public sealed record HistoryRange
     /// <param name="firstRecorded">The first recorded sample, if known.</param>
     /// <param name="from">The start.</param>
     /// <param name="to">The end.</param>
-    /// <returns><see langword="null"/> on success, otherwise the message for the user.</returns>
-    public string? Resolve(long now, long? firstRecorded, out long from, out long to)
+    /// <returns><see langword="null"/> on success, otherwise what to tell the user.</returns>
+    public Notice? Resolve(long now, long? firstRecorded, out long from, out long to)
     {
         if (Last is { } length)
         {
@@ -58,8 +60,8 @@ public sealed record HistoryRange
 
         from = From ?? 0;
         to = To ?? 0;
-        return From is null || To is null ? "Enter both a start and an end time."
-            : from >= to ? "The end must be after the start."
+        return From is null || To is null ? new Notice(NoticeCode.RangeIncomplete)
+            : from >= to ? new Notice(NoticeCode.RangeReversed)
             : null;
     }
 }

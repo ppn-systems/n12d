@@ -1,26 +1,26 @@
 @page "/section/{Slug}"
 @inherits StoreComponent
 
-<PageTitle>@(Section?.Title ?? "Not found") · Nalix</PageTitle>
+<PageTitle>@(Section is null ? L["Sec_Unknown"] : Name) · Nalix</PageTitle>
 
 @if (Section is null)
 {
-    <UiEmpty Title="Unknown section" Message="@($"There is no report called '{Slug}'.")" />
+    <UiEmpty Title="@L["Sec_Unknown"]" Message="@L["Sec_UnknownText", Slug ?? string.Empty]" />
 }
 else
 {
     <div class="ui-stack">
         <div class="ad-page__head">
             <div>
-                <h1 class="ad-page__title">@Section.Title</h1>
-                <p class="ad-page__hint">@Section.Description</p>
+                <h1 class="ad-page__title">@Name</h1>
+                <p class="ad-page__hint">@L["Section_" + Section.Key + "_Hint"]</p>
             </div>
-            <UiButton Variant="UiButtonVariant.Secondary" OnClick="ToggleRaw"><UiIcon Name="@(_raw ? "overview" : "log")" /> @(_raw ? "Formatted" : "Raw JSON")</UiButton>
+            <UiButton Variant="UiButtonVariant.Secondary" OnClick="ToggleRaw"><UiIcon Name="@(_raw ? "overview" : "log")" /> @(_raw ? L["Sec_Formatted"] : L["Sec_Raw"])</UiButton>
         </div>
 
         @if (Store.GetSection(Section) is not { } node)
         {
-            <UiEmpty Title="No data" Message="@(Store.Latest is null ? "Waiting for the first sample…" : "The server does not register this component, or it has not reported yet.")" />
+            <UiEmpty Title="@L["Sec_NoData"]" Message="@(Store.Latest is null ? L["Sec_Waiting"] : L["Sec_Unregistered"])" />
         }
         else if (_raw)
         {
@@ -28,13 +28,13 @@ else
         }
         else
         {
-            <MetricLanes Label="@(Section.Title + " measurements")" Specs="@_lanes" />
+            <MetricLanes Label="@L["Sec_Measurements", Name]" Specs="@_lanes" />
 
             @if (IsTruncated(node))
             {
                 <div class="sp-banner" role="note">
                     <span class="sp-banner__icon" aria-hidden="true"><UiIcon Name="alert" Size="16" /></span>
-                    <span>Long lists were shortened to fit one response. Totals above are exact; open Raw JSON for what was sent.</span>
+                    <span>@L["Sec_Truncated"]</span>
                 </div>
             }
 
@@ -46,6 +46,8 @@ else
 @code {
     private LaneSpec[] _lanes = [];
     private bool _raw;
+
+    private string Name => L["Section_" + Section?.Key];
 
     /// <inheritdoc/>
     protected override StoreChange RenderOn => StoreChange.Samples;
@@ -64,7 +66,7 @@ else
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        _lanes = Section is null ? [] : [.. SectionHighlights.For(Section.Key).Select(static highlight => new LaneSpec(highlight.Label, highlight.Path))];
+        _lanes = Section is null ? [] : [.. SectionHighlights.For(Section.Key).Select(path => new LaneSpec(L["Lane_" + path], path))];
     }
 
     private void ToggleRaw() => _raw = !_raw;

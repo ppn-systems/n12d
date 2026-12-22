@@ -3,9 +3,12 @@
 
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.Extensions.Localization;
 using Nalix.Dashboard;
 using Nalix.Dashboard.Application;
 using Nalix.Dashboard.Application.Ports;
+using Nalix.Dashboard.Application.Settings;
+using Nalix.Dashboard.Controls.Localization;
 using Nalix.Dashboard.Infrastructure.Browser;
 using Nalix.Dashboard.Infrastructure.Export;
 using Nalix.Dashboard.Transport;
@@ -24,4 +27,15 @@ _ = builder.Services.AddSingleton<ISettingsStore, BrowserSettingsStore>();
 _ = builder.Services.AddSingleton<IFileSaver, BrowserFileSaver>();
 _ = builder.Services.AddSingleton<DashboardStore>();
 
-await builder.Build().RunAsync();
+// One language for the whole app; every text comes from the resx files beside the components.
+_ = builder.Services.AddSingleton<UiLanguage>();
+_ = builder.Services.AddSingleton<FieldNames>();
+_ = builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxStringLocalizer<>));
+
+WebAssemblyHost host = builder.Build();
+
+// Before the first render, so that the connect screen does not flash in English.
+DashboardSettings settings = await host.Services.GetRequiredService<ISettingsStore>().LoadAsync();
+_ = host.Services.GetRequiredService<UiLanguage>().Set(settings.Language);
+
+await host.RunAsync();

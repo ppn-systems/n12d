@@ -1,6 +1,8 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using Nalix.Dashboard.Domain.Notices;
+
 namespace Nalix.Dashboard.Domain.Diagnostics;
 
 /// <summary>
@@ -36,7 +38,7 @@ public enum FindingSeverity : byte
 /// <param name="Kind">The anomaly kind.</param>
 /// <param name="Severity">The urgency.</param>
 /// <param name="Metric">The metric path, e.g. <c>Process.WorkingSetBytes</c>.</param>
-/// <param name="Message">A human-readable explanation.</param>
+/// <param name="Message">What was seen.</param>
 /// <param name="Score">The detector score: |z| for spikes, growth per minute for trends.</param>
 /// <param name="At">The Unix-millisecond time of the anomalous sample (latest sample for trends).</param>
-public sealed record DiagnosticFinding(FindingKind Kind, FindingSeverity Severity, string Metric, string Message, double Score, long At);
+public sealed record DiagnosticFinding(FindingKind Kind, FindingSeverity Severity, string Metric, Notice Message, double Score, long At);

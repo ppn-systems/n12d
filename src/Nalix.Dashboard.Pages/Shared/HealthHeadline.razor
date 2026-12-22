@@ -1,24 +1,25 @@
 @inherits StoreComponent
+@inject FieldNames Fields
 
-<section class="health @ToneClass" aria-label="Server health">
+<section class="health @ToneClass" aria-label="@L["Hea_Label"]">
     <div class="health__verdict">
         <span class="health__mark" aria-hidden="true"><UiIcon Name="@Icon" Size="26" /></span>
         <div class="health__words">
-            <h1 class="health__title" tabindex="-1"><span class="sr-only">Overview: </span>@Title</h1>
+            <h1 class="health__title" tabindex="-1"><span class="sr-only">@L["Nav_Overview"]: </span>@Title</h1>
             <p class="health__detail">
                 @(Detail + " ")
                 @if (_verdict.Level is HealthLevel.Attention or HealthLevel.Critical)
                 {
-                    <a href="diagnostics">See all findings</a>
+                    <a href="diagnostics">@L["Hea_All"]</a>
                 }
             </p>
         </div>
     </div>
     <dl class="health__facts">
-        <div><dt>Uptime</dt><dd>@Show("Process.UptimeMs")</dd></div>
-        <div><dt>Round-trip</dt><dd>@Show(MetricPaths.RoundTripMs)</dd></div>
-        <div><dt>Runtime</dt><dd>@(Process?.Get("Runtime")?.Text ?? UiFormat.Dash)</dd></div>
-        <div><dt>System</dt><dd>@(Process?.Get("Os")?.Text ?? UiFormat.Dash)</dd></div>
+        <div><dt>@L["Hea_Uptime"]</dt><dd>@Show("Process.UptimeMs")</dd></div>
+        <div><dt>@L["Hea_RoundTrip"]</dt><dd>@Show(MetricPaths.RoundTripMs)</dd></div>
+        <div><dt>@L["Hea_Runtime"]</dt><dd>@(Process?.Get("Runtime")?.Text ?? UiFormat.Dash)</dd></div>
+        <div><dt>@L["Hea_System"]</dt><dd>@(Process?.Get("Os")?.Text ?? UiFormat.Dash)</dd></div>
     </dl>
 </section>
 
@@ -53,17 +54,17 @@
 
     private string Title => _verdict.Level switch
     {
-        HealthLevel.Healthy => "Healthy",
-        HealthLevel.Attention => _verdict.Findings == 1 ? "1 warning" : $"{_verdict.Findings} warnings",
-        HealthLevel.Critical => _verdict.Findings == 1 ? "1 critical finding" : $"{_verdict.Findings} critical findings",
-        _ => "Collecting samples",
+        HealthLevel.Healthy => L["Hea_Healthy"],
+        HealthLevel.Attention => _verdict.Findings == 1 ? L["Hea_Warning"] : L["Hea_Warnings", _verdict.Findings],
+        HealthLevel.Critical => _verdict.Findings == 1 ? L["Hea_Critical"] : L["Hea_Criticals", _verdict.Findings],
+        _ => L["Hea_Collecting"],
     };
 
     private string Detail => _verdict.Level switch
     {
-        HealthLevel.Healthy => "No spikes or leaks in the samples kept so far.",
-        HealthLevel.Unknown => "A verdict appears after a few samples.",
-        _ => $"{_findings[0].Metric}: {_findings[0].Message}",
+        HealthLevel.Healthy => L["Hea_HealthyText"],
+        HealthLevel.Unknown => L["Hea_CollectingText"],
+        _ => $"{Fields.Of(_findings[0].Metric[(_findings[0].Metric.LastIndexOf('.') + 1)..])}: {L.Text(_findings[0].Message)}",
     };
 
     /// <inheritdoc/>

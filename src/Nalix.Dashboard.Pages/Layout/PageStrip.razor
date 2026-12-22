@@ -3,11 +3,11 @@
 @* The pages of the current area, side by side; on a phone the strip scrolls under the thumb. *@
 @if (Area is { Pages.Count: > 1 } area)
 {
-    <nav class="nx-strip" @ref="_strip" aria-label="@(area.Label + " pages")">
+    <nav class="nx-strip" @ref="_strip" aria-label="@L["Nav_PagesOf", L[area.LabelKey]]">
         @foreach (NavPage entry in area.Pages)
         {
             <a class="nx-strip__page @(entry == Page ? "is-active" : null)" href="@entry.Href" aria-current="@(entry == Page ? "page" : null)">
-                <UiIcon Name="@entry.Icon" Size="16" />@entry.Label
+                <UiIcon Name="@entry.Icon" Size="16" />@L[entry.LabelKey]
             </a>
         }
     </nav>

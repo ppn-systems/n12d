@@ -1,6 +1,7 @@
 @using Nalix.Dashboard.Controls.Charting
 @implements IAsyncDisposable
 @inject IJSRuntime JS
+@inject IStringLocalizer<Resources.Language> L
 
 @* A recorder strip: every measurement in its own lane over one time axis, with one guide line through all of
    them, so what moved together is seen together. Pointing reads every lane at that moment. *@
@@ -27,7 +28,7 @@
                         </span>
                     }@lane.Note</span>
             </a>
-            <div class="uilanes__plot" data-plot tabindex="0" role="img" aria-label="@(lane.Label + " over time")">
+            <div class="uilanes__plot" data-plot tabindex="0" role="img" aria-label="@L["OverTime", lane.Label]">
                 <svg viewBox="0 0 @UiTracer.Size @UiTracer.Size" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                     <polygon points="@drawn.Area" style="fill: @lane.Series[0].Color" />
                     @for (int s = lane.Series.Count - 1; s >= 0; s--)
@@ -71,7 +72,7 @@
     [Parameter] public long End { get; set; }
 
     /// <summary>Gets or sets the accessible name.</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Measurements";
+    [Parameter] public string? AriaLabel { get; set; }
 
     /// <summary>Gets or sets extra CSS classes for the root element.</summary>
     [Parameter] public string? Class { get; set; }

@@ -6,6 +6,7 @@ using Nalix.Abstractions.Primitives;
 using Nalix.Abstractions.Security;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Domain.Connection;
+using Nalix.Dashboard.Domain.Notices;
 using Nalix.Observability.Contracts;
 using Nalix.SDK.Options;
 using Nalix.SDK.Transport;
@@ -30,7 +31,7 @@ public sealed class NalixObservabilityConnection : IObservabilityConnection
     private bool _closing;
 
     /// <inheritdoc/>
-    public event Action<string>? Disconnected;
+    public event Action<Notice>? Disconnected;
 
     /// <inheritdoc/>
     public bool IsConnected { get; private set; }
@@ -70,7 +71,16 @@ public sealed class NalixObservabilityConnection : IObservabilityConnection
             _closing = false;
 
             progress?.Invoke(ConnectionStatus.Connecting);
-            await session.ConnectAsync(ct: ct);
+            try
+            {
+                await session.ConnectAsync(ct: ct);
+            }
+            catch (Exception ex) when (ex is not (OperationCanceledException or TimeoutException or OutOfMemoryException))
+            {
+                // A browser never says why a socket did not open, only an internal code nobody can act on.
+                throw new ObservabilityException(new Notice(NoticeCode.Unreachable));
+            }
+
             await session.HandshakeAsync(ct);
 
             progress?.Invoke(ConnectionStatus.Authorizing);
@@ -86,7 +96,7 @@ public sealed class NalixObservabilityConnection : IObservabilityConnection
             if (response.Reason != ProtocolReason.NONE || response.AccessLevel < PermissionLevel.OBSERVER)
             {
                 throw new ObservabilityException(
-                    response.Reason == ProtocolReason.UNAUTHORIZED ? "The access key was rejected." : $"Access denied ({response.Reason}).",
+                    response.Reason == ProtocolReason.UNAUTHORIZED ? new Notice(NoticeCode.KeyRejected) : new Notice(NoticeCode.AccessDenied, response.Reason),
                     response.Reason);
             }
 
@@ -131,7 +141,7 @@ public sealed class NalixObservabilityConnection : IObservabilityConnection
         {
             return _session is not null && IsConnected
                 ? await exchange(_session, _timeoutMs)
-                : throw new ObservabilityException("Not connected.");
+                : throw new ObservabilityException(new Notice(NoticeCode.NotConnected));
         }
         finally
         {
@@ -154,7 +164,7 @@ public sealed class NalixObservabilityConnection : IObservabilityConnection
         }
 
         IsConnected = false;
-        Disconnected?.Invoke(error.Message);
+        Disconnected?.Invoke(Notice.From(error));
     }
 
     private async Task CLOSE_AsyncCore()

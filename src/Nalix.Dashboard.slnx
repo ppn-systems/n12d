@@ -9,6 +9,12 @@
     <Project Path="Nalix.Dashboard/Nalix.Dashboard.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="../tests/Nalix.Dashboard.Tests/Nalix.Dashboard.Tests.csproj" />
+    <Project Path="../tests/Nalix.Dashboard.Domain.Tests/Nalix.Dashboard.Domain.Tests.csproj" />
+    <Project Path="../tests/Nalix.Dashboard.Application.Tests/Nalix.Dashboard.Application.Tests.csproj" />
+    <Project Path="../tests/Nalix.Dashboard.Transport.Tests/Nalix.Dashboard.Transport.Tests.csproj" />
+    <Project Path="../tests/Nalix.Dashboard.Infrastructure.Tests/Nalix.Dashboard.Infrastructure.Tests.csproj" />
+    <Project Path="../tests/Nalix.Dashboard.Controls.Tests/Nalix.Dashboard.Controls.Tests.csproj" />
+    <Project Path="../tests/Nalix.Dashboard.Pages.Tests/Nalix.Dashboard.Pages.Tests.csproj" />
+    <Project Path="../tests/Nalix.Dashboard.TestKit/Nalix.Dashboard.TestKit.csproj" />
   </Folder>
 </Solution>

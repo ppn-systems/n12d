@@ -7,127 +7,127 @@ namespace Nalix.Dashboard.Pages.Shared;
 /// The focus metrics drawn as lanes above each section report, keyed by section key (<c>SectionInfo.Key</c>).
 /// </summary>
 /// <remarks>
-/// Every path is a dot path into the section's report, prefixed with the section key, for example
+/// Each lane is named by the text <c>Lane_</c> plus its path. Every path is a dot path into the section's report, prefixed with the section key, for example
 /// <c>Dispatch.TotalPackets</c>. Sections without a meaningful scalar counter have no entry.
 /// </remarks>
 public static class SectionHighlights
 {
-    private static readonly IReadOnlyList<(string Label, string Path)> s_none = [];
+    private static readonly IReadOnlyList<string> s_none = [];
 
-    private static readonly Dictionary<string, (string Label, string Path)[]> s_highlights = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string[]> s_highlights = new(StringComparer.Ordinal)
     {
         ["Process"] =
         [
-            ("CPU", "Process.CpuPercent"),
-            ("Working set", "Process.WorkingSetBytes"),
-            ("Managed heap", "Process.ManagedHeapBytes"),
-            ("Allocation rate", "Process.AllocationBytesPerSecond"),
-            ("Thread pool threads", "Process.ThreadPoolThreads"),
-            ("Lock contentions", "Process.LockContentions"),
+            "Process.CpuPercent",
+            "Process.WorkingSetBytes",
+            "Process.ManagedHeapBytes",
+            "Process.AllocationBytesPerSecond",
+            "Process.ThreadPoolThreads",
+            "Process.LockContentions",
         ],
         ["Dispatch"] =
         [
-            ("Packets", "Dispatch.TotalPackets"),
-            ("Ready connections", "Dispatch.ReadyConnections"),
-            ("Running", "Dispatch.PipelineMetrics.ActiveExecutions"),
-            ("Avg time", "Dispatch.PipelineMetrics.AverageTimeMs"),
-            ("Errors", "Dispatch.PipelineMetrics.TotalErrors"),
-            ("Dropped", "Dispatch.PipelineMetrics.TotalDropped"),
+            "Dispatch.TotalPackets",
+            "Dispatch.ReadyConnections",
+            "Dispatch.PipelineMetrics.ActiveExecutions",
+            "Dispatch.PipelineMetrics.AverageTimeMs",
+            "Dispatch.PipelineMetrics.TotalErrors",
+            "Dispatch.PipelineMetrics.TotalDropped",
         ],
         ["Connections"] =
         [
-            ("Connections", "Connections.TotalConnections"),
-            ("Ingress", "Connections.IngressBytesPerSecond"),
-            ("Egress", "Connections.EgressBytesPerSecond"),
-            ("Packets dropped", "Connections.TotalPacketsDropped"),
-            ("Pending callbacks", "Connections.AsyncCallback.PendingProcess"),
-            ("Timers registered", "Connections.TimingWheel.RegisteredCount"),
+            "Connections.TotalConnections",
+            "Connections.IngressBytesPerSecond",
+            "Connections.EgressBytesPerSecond",
+            "Connections.TotalPacketsDropped",
+            "Connections.AsyncCallback.PendingProcess",
+            "Connections.TimingWheel.RegisteredCount",
         ],
         ["Tasks"] =
         [
-            ("Workers running", "Tasks.WorkersRunning"),
-            ("Workers", "Tasks.WorkersTotal"),
-            ("Recurring jobs", "Tasks.RecurringCount"),
-            ("Working set", "Tasks.Memory.WorkingSetMB"),
-            ("Threads", "Tasks.Process.Threads"),
-            ("Handles", "Tasks.Process.Handles"),
+            "Tasks.WorkersRunning",
+            "Tasks.WorkersTotal",
+            "Tasks.RecurringCount",
+            "Tasks.Memory.WorkingSetMB",
+            "Tasks.Process.Threads",
+            "Tasks.Process.Handles",
         ],
         ["Sessions"] =
         [
-            ("Stores attempted", "Sessions.TotalStoresAttempted"),
-            ("Stores succeeded", "Sessions.TotalStoresSucceeded"),
-            ("Stores failed", "Sessions.TotalStoresFailed"),
-            ("Stores rejected", "Sessions.TotalStoresRejectedByPolicy"),
-            ("Consumes attempted", "Sessions.TotalConsumesAttempted"),
-            ("Consumes failed", "Sessions.TotalConsumesFailed"),
+            "Sessions.TotalStoresAttempted",
+            "Sessions.TotalStoresSucceeded",
+            "Sessions.TotalStoresFailed",
+            "Sessions.TotalStoresRejectedByPolicy",
+            "Sessions.TotalConsumesAttempted",
+            "Sessions.TotalConsumesFailed",
         ],
         ["Buffers"] =
         [
-            ("Rented", "Buffers.RentCount"),
-            ("Returned", "Buffers.ReturnCount"),
-            ("Outstanding", "Buffers.OutstandingCount"),
-            ("Bytes rented", "Buffers.TotalBytesRented"),
-            ("Throughput", "Buffers.ThroughputMBps"),
+            "Buffers.RentCount",
+            "Buffers.ReturnCount",
+            "Buffers.OutstandingCount",
+            "Buffers.TotalBytesRented",
+            "Buffers.ThroughputMBps",
         ],
         ["ObjectPools"] =
         [
-            ("Pools", "ObjectPools.PoolCount"),
-            ("Gets", "ObjectPools.TotalGetOperations"),
-            ("Cache hit rate", "ObjectPools.CacheHitRate"),
-            ("Net objects", "ObjectPools.NetObjects"),
-            ("Leaked", "ObjectPools.TotalLeaked"),
+            "ObjectPools.PoolCount",
+            "ObjectPools.TotalGetOperations",
+            "ObjectPools.CacheHitRate",
+            "ObjectPools.NetObjects",
+            "ObjectPools.TotalLeaked",
         ],
         ["Listeners"] =
         [
-            ("WebSocket accepted", "Listeners.WEBSOCKET.Metrics.TotalAccepted"),
-            ("WebSocket live", "Listeners.WEBSOCKET.WebSocket.LiveConnections"),
-            ("WebSocket errors", "Listeners.WEBSOCKET.Metrics.TotalErrors"),
-            ("TCP accepted", "Listeners.TCP.Metrics.TotalAccepted"),
-            ("TCP rejected", "Listeners.TCP.Metrics.TotalRejected"),
-            ("TCP errors", "Listeners.TCP.Metrics.TotalErrors"),
-            ("Datagram sessions", "Listeners.DATAGRAM.Sessions"),
-            ("Datagrams received", "Listeners.DATAGRAM.Metrics.DatagramsReceived"),
-            ("Datagrams dropped", "Listeners.DATAGRAM.Metrics.TotalDropped"),
-            ("Datagram errors", "Listeners.DATAGRAM.Metrics.TotalErrors"),
+            "Listeners.WEBSOCKET.Metrics.TotalAccepted",
+            "Listeners.WEBSOCKET.WebSocket.LiveConnections",
+            "Listeners.WEBSOCKET.Metrics.TotalErrors",
+            "Listeners.TCP.Metrics.TotalAccepted",
+            "Listeners.TCP.Metrics.TotalRejected",
+            "Listeners.TCP.Metrics.TotalErrors",
+            "Listeners.DATAGRAM.Sessions",
+            "Listeners.DATAGRAM.Metrics.DatagramsReceived",
+            "Listeners.DATAGRAM.Metrics.TotalDropped",
+            "Listeners.DATAGRAM.Metrics.TotalErrors",
         ],
         ["Protocols"] =
         [
-            ("WebSocket messages", "Protocols.WEBSOCKET.TotalMessages"),
-            ("WebSocket errors", "Protocols.WEBSOCKET.TotalErrors"),
-            ("TCP messages", "Protocols.TCP.TotalMessages"),
-            ("TCP errors", "Protocols.TCP.TotalErrors"),
-            ("Datagram messages", "Protocols.DATAGRAM.TotalMessages"),
-            ("Datagram errors", "Protocols.DATAGRAM.TotalErrors"),
+            "Protocols.WEBSOCKET.TotalMessages",
+            "Protocols.WEBSOCKET.TotalErrors",
+            "Protocols.TCP.TotalMessages",
+            "Protocols.TCP.TotalErrors",
+            "Protocols.DATAGRAM.TotalMessages",
+            "Protocols.DATAGRAM.TotalErrors",
         ],
         ["ConnectionGuard"] =
         [
-            ("Tracked endpoints", "ConnectionGuard.TrackedEndpoints"),
-            ("Attempts", "ConnectionGuard.TotalAttempts"),
-            ("Rejections", "ConnectionGuard.TotalRejections"),
-            ("Rejection rate", "ConnectionGuard.RejectionRate"),
-            ("Global connections", "ConnectionGuard.GlobalConnections"),
+            "ConnectionGuard.TrackedEndpoints",
+            "ConnectionGuard.TotalAttempts",
+            "ConnectionGuard.TotalRejections",
+            "ConnectionGuard.RejectionRate",
+            "ConnectionGuard.GlobalConnections",
         ],
         ["PolicyRateLimiter"] =
         [
-            ("Checks", "PolicyRateLimiter.CheckCounter"),
-            ("Hard blocked", "PolicyRateLimiter.SharedEngine.HardBlockedCount"),
-            ("Soft warnings", "PolicyRateLimiter.SharedEngine.SoftWarningCount"),
-            ("Tracked endpoints", "PolicyRateLimiter.SharedEngine.TrackedEndpoints"),
+            "PolicyRateLimiter.CheckCounter",
+            "PolicyRateLimiter.SharedEngine.HardBlockedCount",
+            "PolicyRateLimiter.SharedEngine.SoftWarningCount",
+            "PolicyRateLimiter.SharedEngine.TrackedEndpoints",
         ],
         ["TokenBucketLimiter"] =
         [
-            ("Tracked endpoints", "TokenBucketLimiter.TrackedEndpoints"),
-            ("Peak endpoints", "TokenBucketLimiter.PeakTrackedEndpoints"),
-            ("Hard blocked", "TokenBucketLimiter.HardBlockedCount"),
-            ("Soft warnings", "TokenBucketLimiter.SoftWarningCount"),
-            ("Cleaned", "TokenBucketLimiter.TotalCleaned"),
+            "TokenBucketLimiter.TrackedEndpoints",
+            "TokenBucketLimiter.PeakTrackedEndpoints",
+            "TokenBucketLimiter.HardBlockedCount",
+            "TokenBucketLimiter.SoftWarningCount",
+            "TokenBucketLimiter.TotalCleaned",
         ],
         ["Instances"] =
         [
-            ("Cached instances", "Instances.CachedInstanceCount"),
-            ("Created", "Instances.InstanceCreationCount"),
-            ("Cache hits", "Instances.InstanceCacheHitCount"),
-            ("Disposables", "Instances.DisposableCount"),
+            "Instances.CachedInstanceCount",
+            "Instances.InstanceCreationCount",
+            "Instances.InstanceCacheHitCount",
+            "Instances.DisposableCount",
         ],
     };
 
@@ -136,9 +136,9 @@ public static class SectionHighlights
     /// </summary>
     /// <param name="sectionKey">The section key, for example <c>Dispatch</c>.</param>
     /// <returns>The highlights; never <see langword="null"/>.</returns>
-    public static IReadOnlyList<(string Label, string Path)> For(string sectionKey)
+    public static IReadOnlyList<string> For(string sectionKey)
     {
-        return s_highlights.TryGetValue(sectionKey, out (string Label, string Path)[]? items)
+        return s_highlights.TryGetValue(sectionKey, out string[]? items)
             ? items
             : s_none;
     }

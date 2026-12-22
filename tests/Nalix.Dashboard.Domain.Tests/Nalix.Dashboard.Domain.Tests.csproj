@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Nalix.Dashboard.Domain\Nalix.Dashboard.Domain.csproj" />
+    <ProjectReference Include="..\Nalix.Dashboard.TestKit\Nalix.Dashboard.TestKit.csproj" />
+  </ItemGroup>
+</Project>

@@ -67,7 +67,7 @@ jobs:
         run: dotnet build src/Nalix.Dashboard.slnx --configuration Release --no-restore
 
       - name: Test
-        run: dotnet run --project tests/Nalix.Dashboard.Tests --configuration Release --no-build
+        run: dotnet test src/Nalix.Dashboard.slnx --configuration Release --no-build
 
       - name: Publish dashboard
         run: dotnet publish src/Nalix.Dashboard/Nalix.Dashboard.csproj --configuration Release --no-restore --output artifacts/dashboard
@@ -128,7 +128,7 @@ jobs:
           echo "- **Project:** \`n12d\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Branch:** \`$BRANCH\`" >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ steps.cf_check.outputs.has_token }}" = "true" ]; then
-            if [ "$BRANCH" = "master" ] || [ "$BRANCH" = "master" ]; then
+            if [ "$BRANCH" = "master" ] || [ "$BRANCH" = "main" ]; then
               echo "- **Environment:** Production (https://n12d.pages.dev)" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "- **Environment:** Preview Deployment (\`https://<alias>.n12d.pages.dev\`)" >> "$GITHUB_STEP_SUMMARY"

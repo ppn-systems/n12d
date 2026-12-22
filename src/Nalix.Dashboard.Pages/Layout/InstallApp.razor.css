@@ -1,0 +1,21 @@
+.install-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border-strong, currentColor);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.install-steps {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}

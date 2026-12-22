@@ -6,9 +6,9 @@
         <header class="metric-lanes__head">
             <p class="metric-lanes__live">
                 <span class="nx-live-dot @(Store.IsPaused ? "is-paused" : null)" aria-hidden="true"></span>
-                @(Store.IsPaused ? "Paused" : $"Every {UiFormat.Duration(Store.Settings.IntervalMs)}")
+                @(Store.IsPaused ? L["Status_Paused"] : L["Win_Every", UiFormat.Duration(Store.Settings.IntervalMs)])
             </p>
-            <UiSegmented Options="@ChartWindow.Options" Value="@_window" ValueChanged="SetWindow" />
+            <UiSegmented Options="@WindowOptions" Value="@_window" ValueChanged="SetWindow" />
         </header>
         <UiLanes Lanes="@_lanes" Start="@_start" End="@_end" AriaLabel="@Label" />
     </section>
@@ -30,7 +30,7 @@
 
     /// <summary>Gets or sets the accessible name.</summary>
     [Parameter]
-    public string Label { get; set; } = "Measurements";
+    public string? Label { get; set; }
 
     /// <inheritdoc/>
     protected override StoreChange RenderOn => StoreChange.Samples | StoreChange.Settings;
@@ -48,6 +48,14 @@
         Measure();
         return true;
     }
+
+    private IReadOnlyList<KeyValuePair<string, string>> WindowOptions =>
+    [
+        new("60", L["Win_Minutes", 1]),
+        new("300", L["Win_Minutes", 5]),
+        new("900", L["Win_Minutes", 15]),
+        new("0", L["Win_All"]),
+    ];
 
     private void SetWindow(string value) => s_window = _window = value;
 

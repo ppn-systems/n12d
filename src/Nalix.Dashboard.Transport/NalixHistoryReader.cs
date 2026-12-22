@@ -4,6 +4,7 @@
 using Nalix.Abstractions.Networking.Protocols;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Domain.History;
+using Nalix.Dashboard.Domain.Notices;
 using Nalix.Observability.Contracts;
 using Nalix.SDK.Options;
 using Nalix.SDK.Transport;
@@ -50,7 +51,7 @@ public sealed class NalixHistoryReader(NalixObservabilityConnection connection) 
         if (response.Reason != ProtocolReason.NONE)
         {
             throw new ObservabilityException(
-                response.Reason == ProtocolReason.OPERATION_UNSUPPORTED ? "History recording is disabled on this server." : $"History query failed ({response.Reason}).",
+                response.Reason == ProtocolReason.OPERATION_UNSUPPORTED ? new Notice(NoticeCode.HistoryDisabled) : new Notice(NoticeCode.HistoryRefused, response.Reason),
                 response.Reason);
         }
 

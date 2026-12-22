@@ -38,3 +38,10 @@
     animation: none;
   }
 }
+
+/* The overview shows the round trip too; on a small phone the server's name needs the room more. */
+@media (max-width: 400px) {
+  .nx-pill__ms {
+    display: none;
+  }
+}

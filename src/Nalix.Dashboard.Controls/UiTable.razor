@@ -1,6 +1,8 @@
+@inject IStringLocalizer<Resources.Language> L
+@inject FieldNames Names
 @if (Rows.Count == 0)
 {
-    <p class="ui-table-empty @Class">empty</p>
+    <p class="ui-table-empty @Class">@L["Empty"]</p>
 }
 else
 {
@@ -8,12 +10,16 @@ else
         <table class="ui-table">
             <thead>
                 <tr>
+                    @if (Named)
+                    {
+                        <th scope="col">@Names.Of("Name")</th>
+                    }
                     @for (int c = 0; c < _columns.Count; c++)
                     {
                         string column = _columns[c];
                         <th scope="col" class="@(_numeric[c] ? "ui-table-num" : null)" aria-sort="@SortState(column)">
                             <button type="button" class="ui-table-sort" @onclick="@(() => SortBy(column))">
-                                <span>@UiFormat.Humanize(column)</span>
+                                <span>@Names.Of(column)</span>
                                 @if (IsSorted(column))
                                 {
                                     <span class="ui-table-mark @(_sortDescending ? null : "ui-table-mark--asc")" aria-hidden="true"><UiIcon Name="chevron-down" Size="12" /></span>
@@ -28,6 +34,10 @@ else
                 {
                     ReportNode row = Rows[_order[r]];
                     <tr>
+                        @if (Named)
+                        {
+                            <th scope="row">@row.Name</th>
+                        }
                         @for (int c = 0; c < _columns.Count; c++)
                         {
                             string column = _columns[c];
@@ -43,7 +53,7 @@ else
                                 }
                                 else if (cell.Kind == ReportNodeKind.Boolean)
                                 {
-                                    <UiBadge Tone="@(cell.Number != 0 ? UiTone.Ok : UiTone.Neutral)">@(cell.Number != 0 ? "yes" : "no")</UiBadge>
+                                    <UiBadge Tone="@(cell.Number != 0 ? UiTone.Ok : UiTone.Neutral)">@(cell.Number != 0 ? L["Yes"] : L["No"])</UiBadge>
                                 }
                                 else if (cell.Kind == ReportNodeKind.Number && HasMetricClick)
                                 {
@@ -68,7 +78,7 @@ else
     @if (VisibleCount < Rows.Count)
     {
         <div class="ui-table-more">
-            <UiButton Variant="UiButtonVariant.Ghost" OnClick="ShowAll">Show all @Rows.Count</UiButton>
+            <UiButton Variant="UiButtonVariant.Ghost" OnClick="ShowAll">@L["ShowAll", Rows.Count]</UiButton>
         </div>
     }
 }
@@ -90,9 +100,15 @@ else
     /// <summary>Gets or sets the number of rows shown before the Show all button.</summary>
     [Parameter] public int MaxRows { get; set; } = 100;
 
-    /// <summary>Gets or sets the dot path of the array, used to build metric paths for clicks.</summary>
     private static readonly string[] s_itemKeys = ["Name", "Type", "Id", "Key"];
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the rows are the properties of an object and not the items of an array.
+    /// Each row then starts with its property name, and metric paths use dots.
+    /// </summary>
+    [Parameter] public bool Named { get; set; }
+
+    /// <summary>Gets or sets the dot path of the array, used to build metric paths for clicks.</summary>
     [Parameter] public string? PathPrefix { get; set; }
 
     /// <summary>Gets or sets the callback invoked with the metric path when a numeric cell is clicked.</summary>
@@ -224,6 +240,11 @@ else
     // when present (stable across samples), otherwise by index — "Prefix[Auth].TotalExecutions".
     private string MetricPath(ReportNode row, string column)
     {
+        if (Named)
+        {
+            return $"{PathPrefix}.{row.Name}.{column}";
+        }
+
         string item = (PathPrefix ?? string.Empty) + "[" + ItemKey(row) + "]";
         return _scalarMode ? item : item + "." + column;
     }
@@ -262,9 +283,9 @@ else
 
     private bool IsSorted(string column) => string.Equals(_sortColumn, column, StringComparison.Ordinal);
 
-    private static string CountLabel(ReportNode node)
+    private string CountLabel(ReportNode node)
     {
-        return "{" + node.Children.Count.ToString(CultureInfo.InvariantCulture) + " items}";
+        return L["Items", node.Children.Count];
     }
 
     private static int CompareCells(ReportNode? left, ReportNode? right, bool descending)

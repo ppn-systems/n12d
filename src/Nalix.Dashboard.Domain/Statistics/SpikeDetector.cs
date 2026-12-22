@@ -4,6 +4,7 @@
 using System.Buffers;
 using System.Globalization;
 using Nalix.Dashboard.Domain.Diagnostics;
+using Nalix.Dashboard.Domain.Notices;
 
 namespace Nalix.Dashboard.Domain.Statistics;
 
@@ -18,10 +19,11 @@ public sealed class SpikeDetector
 {
     private const int MaxFindingsPerCall = 20;
 
-    // The least spread a baseline is credited with: one unit (ms, percent, item) or 5% of its level. Without it a
-    // series that has not moved yet turns any change, such as one queued item, into an infinite score.
+    // The least spread a baseline is credited with: one item, five milliseconds or percentage points, or a fifth of its
+    // level. Without it a calm series makes an incident of any change, such as a round trip of 12 ms instead of 3.
     private const double MinSpread = 1.0;
-    private const double MinRelativeSpread = 0.05;
+    private const double MinTimeOrShareSpread = 5.0;
+    private const double MinRelativeSpread = 0.2;
 
     private readonly int _window;
     private readonly double _threshold;
@@ -80,6 +82,8 @@ public sealed class SpikeDetector
             return;
         }
 
+        bool timeOrShare = metric.EndsWith("Ms", StringComparison.Ordinal) || metric.EndsWith("Percent", StringComparison.Ordinal);
+        double minSpread = timeOrShare ? MinTimeOrShareSpread : MinSpread;
         List<DiagnosticFinding> found = new();
         double[] scratch = ArrayPool<double>.Shared.Rent(_window);
         try
@@ -111,7 +115,7 @@ public sealed class SpikeDetector
                     ReadOnlySpan<double> baseline = scratch.AsSpan(0, count);
                     double mean = SeriesMath.Mean(baseline);
                     double deviation = SeriesMath.StandardDeviation(baseline);
-                    double z = (value - mean) / Math.Max(deviation, Math.Max(MinSpread, Math.Abs(mean) * MinRelativeSpread));
+                    double z = (value - mean) / Math.Max(deviation, Math.Max(minSpread, Math.Abs(mean) * MinRelativeSpread));
                     if (Math.Abs(z) >= _threshold)
                     {
                         spike = true;
@@ -159,22 +163,14 @@ public sealed class SpikeDetector
     {
         double absZ = Math.Abs(spike.Z);
         FindingSeverity severity = absZ >= 2.0 * threshold ? FindingSeverity.Critical : FindingSeverity.Warning;
-        string zText = spike.Z.ToString("0.0", CultureInfo.InvariantCulture);
-
-        string message = string.Format(
-            CultureInfo.InvariantCulture,
-            "Spike: {0} vs baseline {1} ± {2} (z = {3})",
-            Format(spike.Value),
-            Format(spike.Mean),
-            Format(spike.StdDev),
-            zText);
+        Notice message = new(
+            NoticeCode.Spike,
+            new Quantity(metric, spike.Value),
+            new Quantity(metric, spike.Mean),
+            new Quantity(metric, spike.StdDev),
+            spike.Z.ToString("0.0", CultureInfo.InvariantCulture));
 
         return new DiagnosticFinding(FindingKind.Spike, severity, metric, message, absZ, spike.At);
-    }
-
-    private static string Format(double value)
-    {
-        return value.ToString("#,0.##", CultureInfo.InvariantCulture);
     }
 
     private readonly record struct Candidate(long At, double Value, double Mean, double StdDev, double Z);

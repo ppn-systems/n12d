@@ -12,6 +12,7 @@
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
 
     <!-- Blazor WebAssembly runs in the interpreter; trimming is what shrinks the download. -->
     <IsTrimmable>true</IsTrimmable>

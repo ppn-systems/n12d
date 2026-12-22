@@ -12,12 +12,16 @@ const CACHE = CACHE_PREFIX + self.assetsManifest.version;
 const SHELL = "index.html";
 const PARALLEL = 6;
 
-// Never precached: host configuration, the worker itself, and fonts only a Vietnamese page asks for.
-const EXCLUDED = [/^_headers$/, /^_redirects$/, /^service-worker/, /\.(br|gz)$/, /\/be-vietnam-pro\//];
+// Never kept: host configuration, the worker itself, and the pictures of the install dialog.
+const EXCLUDED = [/^_headers$/, /^_redirects$/, /^service-worker/, /\.(br|gz)$/, /^brand\/screen-/];
+
+// Kept once asked for: the font of the Vietnamese interface.
+const ON_DEMAND = [/\/be-vietnam-pro\//];
 
 const base = new URL("./", self.location.href);
 const assets = self.assetsManifest.assets.filter(asset => !EXCLUDED.some(pattern => pattern.test(asset.url)));
 const known = new Set(assets.map(asset => new URL(asset.url, base).href));
+const onDemand = new Set(assets.filter(asset => ON_DEMAND.some(pattern => pattern.test(asset.url))).map(asset => new URL(asset.url, base).href));
 
 self.addEventListener("install", event => event.waitUntil(install()));
 self.addEventListener("activate", event => event.waitUntil(activate()));
@@ -42,7 +46,11 @@ self.addEventListener("fetch", event => {
 
 async function answer(key, request) {
   const cache = await caches.open(CACHE);
-  return await cache.match(key) ?? fetch(request);
+  const kept = await cache.match(key);
+  if (kept) return kept;
+  const response = await fetch(request);
+  if (response.ok && onDemand.has(key)) await cache.put(key, response.clone());
+  return response;
 }
 
 async function install() {
@@ -69,6 +77,7 @@ async function store(target, asset, previous) {
     await target.put(url, unchanged);
     return;
   }
+  if (onDemand.has(url)) return;
 
   // The host may add to the page on its way out (analytics, for one), so the shell alone is not hash-checked.
   const integrity = asset.url === SHELL ? "" : asset.hash;

@@ -1,10 +1,10 @@
 @page "/"
 @inherits StoreComponent
 
-<PageTitle>Overview · Nalix</PageTitle>
+<PageTitle>@L["Nav_Overview"] · Nalix</PageTitle>
 
 <HealthHeadline />
-<MetricLanes Label="Server measurements" Specs="@_lanes" />
+<MetricLanes Label="@L["Over_Measurements"]" Specs="@_lanes" />
 
 @code {
     private LaneSpec[] _lanes = [];
@@ -18,19 +18,19 @@
         base.OnInitialized();
         _lanes =
         [
-            new("CPU", MetricPaths.CpuPercent, UiFormat.Percent, Note: () => Show("Process.ProcessorCount") + " cores", Tone: CpuTone),
-            new("Memory", "Process.WorkingSetBytes", UiFormat.Bytes, "managed heap", "Process.ManagedHeapBytes"),
-            new("Allocation", MetricPaths.AllocationBytesPerSecond, BytesPerSecond, Note: () => $"{UiFormat.Number(Latest(MetricPaths.GcPerSecond))} GC/s, {Show("Process.GcPauseTimePercent")} paused"),
-            new("Thread pool", "Process.ThreadPoolThreads", UiFormat.Number, "queued", "Process.ThreadPoolPendingItems", Tone: QueueTone),
-            new("Connections", "Connections.TotalConnections", UiFormat.Number),
-            new("Traffic out", "Connections.EgressBytesPerSecond", BytesPerSecond, "in", "Connections.IngressBytesPerSecond"),
-            new("Dispatch queue", "Dispatch.TotalPackets", UiFormat.Number, "running", "Dispatch.PipelineMetrics.ActiveExecutions", DispatchNote, ErrorTone),
+            new(L["Over_Cpu"], MetricPaths.CpuPercent, UiFormat.Percent, Note: () => L["Over_Cores", Show("Process.ProcessorCount")], Tone: CpuTone),
+            new(L["Over_Memory"], "Process.WorkingSetBytes", UiFormat.Bytes, L["Over_Heap"], "Process.ManagedHeapBytes"),
+            new(L["Over_Allocation"], MetricPaths.AllocationBytesPerSecond, BytesPerSecond, Note: () => L["Over_Gc", UiFormat.Number(Latest(MetricPaths.GcPerSecond)), Show("Process.GcPauseTimePercent")]),
+            new(L["Over_ThreadPool"], "Process.ThreadPoolThreads", UiFormat.Number, L["Over_Queued"], "Process.ThreadPoolPendingItems", Tone: QueueTone),
+            new(L["Over_Connections"], "Connections.TotalConnections", UiFormat.Number),
+            new(L["Over_TrafficOut"], "Connections.EgressBytesPerSecond", BytesPerSecond, L["Over_TrafficIn"], "Connections.IngressBytesPerSecond"),
+            new(L["Over_Dispatch"], "Dispatch.TotalPackets", UiFormat.Number, L["Over_Running"], "Dispatch.PipelineMetrics.ActiveExecutions", DispatchNote, ErrorTone),
         ];
     }
 
     private static string BytesPerSecond(double value) => UiFormat.Bytes(value) + "/s";
 
-    private string DispatchNote() => $"avg {Show("Dispatch.PipelineMetrics.AverageTimeMs")}, {Show("Dispatch.PipelineMetrics.TotalErrors")} errors";
+    private string DispatchNote() => L["Over_DispatchNote", Show("Dispatch.PipelineMetrics.AverageTimeMs"), Show("Dispatch.PipelineMetrics.TotalErrors")];
 
     private UiTone CpuTone() => Latest(MetricPaths.CpuPercent) switch
     {

@@ -54,6 +54,12 @@
     }
 }
 
+@media (max-width: 400px) {
+    .ui-segmented__btn {
+        padding: 0 0.5rem;
+    }
+}
+
 @media (pointer: coarse) {
     .ui-segmented__btn {
         min-height: 2.5rem;

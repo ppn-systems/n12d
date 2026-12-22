@@ -1,49 +1,55 @@
 @inherits StoreComponent
+@inject UiLanguage Language
 
 <div class="connect">
     <header class="connect-brand">
         <img src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="72" height="72" alt="" />
-        <h1>See inside your<br />Nalix server</h1>
-        <p>Live measurements, straight from the process.</p>
+        <SignalField Busy="@Busy" Failed="@(Store.Error is not null)" />
+        <h1><span>@L["Connect_Title1"]</span> <span>@L["Connect_Title2"]</span></h1>
+        <p>@L["Connect_Lead"]</p>
     </header>
+    <div class="connect-language">
+        <UiSegmented Options="@UiLanguage.Supported" Value="@Language.Code" ValueChanged="SetLanguage" />
+    </div>
     <form class="connect-form" @onsubmit="ConnectAsync" @onsubmit:preventDefault>
         <div class="connect-grid">
-            <UiField Label="Host" For="host" Class="span-2">
+            <UiField Label="@L["Connect_Host"]" For="host" Class="span-2">
                 <UiTextInput Id="host" @bind-Value="_host" Placeholder="localhost" AutoComplete="url" />
             </UiField>
-            <UiField Label="Port" For="port">
+            <UiField Label="@L["Connect_Port"]" For="port">
                 <UiNumberInput Id="port" @bind-Value="_port" Min="1" Max="65535" />
             </UiField>
-            <UiField Label="WebSocket path" For="path" Class="span-2">
+            <UiField Label="@L["Connect_Path"]" For="path" Class="span-2">
                 <UiTextInput Id="path" @bind-Value="_path" Monospace="true" />
             </UiField>
-            <UiField Label="Secure" For="tls">
+            <UiField Label="@L["Connect_Secure"]" For="tls">
                 <UiSwitch Value="_tls" ValueChanged="SetTls" Label="wss://" />
             </UiField>
-            <UiField Label="Access key" For="key" Class="span-3" Hint="The 64-character hex key from the server's observability.private file." Error="@KeyError">
+            <UiField Label="@L["Connect_Key"]" For="key" Class="span-3" Hint="@L["Connect_KeyHint"]" Error="@KeyError">
                 <UiTextInput Id="key" @bind-Value="_key" Type="password" Monospace="true" AutoComplete="off" Placeholder="0123…cdef" />
             </UiField>
         </div>
 
         <p class="connect-url" aria-live="polite"><UiIcon Name="plug" Size="14" /> <span>@PreviewUrl</span></p>
 
-        <UiSwitch @bind-Value="_remember" Label="Remember the key on this device" />
+        <UiSwitch @bind-Value="_remember" Label="@L["Connect_Remember"]" />
 
         @if (Store.Error is { } error && !Busy)
         {
-            <div class="connect-error" role="alert"><UiIcon Name="alert" /> @error</div>
+            <div class="connect-error" role="alert"><UiIcon Name="alert" /> @L.Text(error)</div>
         }
 
         <UiButton Type="submit" Variant="UiButtonVariant.Primary" Busy="@Busy" Class="connect-submit">
-            @(Busy ? StatusText : "Connect")
+            @(Busy ? StatusText : L["Connect"].Value)
         </UiButton>
     </form>
     <details class="connect-setup">
-        <summary><UiIcon Name="chevron-right" Size="16" />Set up the server</summary>
-        <p>Add the Nalix.Observability extension and expose a WebSocket listener.</p>
+        <summary><UiIcon Name="chevron-right" Size="16" />@L["Setup_Title"]</summary>
+        <p>@L["Setup_Add"]</p>
         <pre class="connect-snippet"><code>@ServerSnippet</code></pre>
-        <p>On first start the server writes its access key to <span class="connect-code">observability.private</span> in the configuration directory. The key opens reports only, nothing else.</p>
+        <p>@L["Setup_Key"]</p>
     </details>
+    <div class="connect-install"><InstallApp /></div>
 </div>
 
 @code {
@@ -70,9 +76,9 @@
 
     private bool Busy => Store.Status is ConnectionStatus.Connecting or ConnectionStatus.Authorizing;
 
-    private string StatusText => Store.Status == ConnectionStatus.Authorizing ? "Authorizing…" : "Connecting…";
+    private string StatusText => Store.Status == ConnectionStatus.Authorizing ? L["Status_Authorizing"] + "…" : L["Status_Connecting"] + "…";
 
-    private string? KeyError => _touched && !IsKeyValid ? "Expected 64 hexadecimal characters." : null;
+    private string? KeyError => _touched && !IsKeyValid ? L["Connect_KeyError"].Value : null;
 
     private bool IsKeyValid => _key.Trim().Length == 64 && Convert.FromHexString(_key.Trim(), stackalloc byte[32], out _, out _) == System.Buffers.OperationStatus.Done;
 
@@ -104,6 +110,8 @@
             _ => _port,
         };
     }
+
+    private Task SetLanguage(string code) => Store.UpdateSettingsAsync(Store.Settings with { Language = code });
 
     private async Task ConnectAsync()
     {

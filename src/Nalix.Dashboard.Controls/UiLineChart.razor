@@ -1,10 +1,11 @@
 @using Nalix.Dashboard.Controls.Charting
 @implements IAsyncDisposable
 @inject IJSRuntime JS
+@inject IStringLocalizer<Resources.Language> L
 <figure class="uilc @Class" @ref="_root">
     @if (!_hasData)
     {
-        <p class="uilc__empty" style="height: @(Height)px" role="status">No data yet</p>
+        <p class="uilc__empty" style="height: @(Height)px" role="status">@L["NoData"]</p>
     }
     else
     {
@@ -20,7 +21,7 @@
             <span class="uilc__time">@UiFormat.Time(_pointed ?? _end)</span>
         </figcaption>
         <div class="uilc__plot" style="height: @(Height)px">
-            <div class="uilc__canvas" data-plot tabindex="0" role="img" aria-label="@AriaLabel">
+            <div class="uilc__canvas" data-plot tabindex="0" role="img" aria-label="@(AriaLabel ?? L["LineChart"])">
                 <svg class="uilc__svg" viewBox="0 0 @UiTracer.Size @UiTracer.Size" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                     @for (int s = 0; s < Series.Count; s++)
                     {
@@ -77,7 +78,7 @@
     [Parameter] public bool Binary { get; set; }
 
     /// <summary>Gets or sets the accessible name of the chart.</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Line chart";
+    [Parameter] public string? AriaLabel { get; set; }
 
     /// <summary>Gets or sets extra CSS classes for the root element.</summary>
     [Parameter] public string? Class { get; set; }

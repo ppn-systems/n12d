@@ -332,11 +332,12 @@ public static class UiFormat
         ["WEBSOCKET"] = "WebSocket",
         ["WebSocket"] = "WebSocket",
         ["DATAGRAM"] = "Datagram",
+        ["UtcNow"] = "Server time", // shown in local time, like every timestamp
     };
 
     private static readonly HashSet<string> s_unitSuffixes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Ms", "Bytes", "MB", "Seconds", "Days", "Percent", "MBps",
+        "Ms", "Bytes", "MB", "Seconds", "Days", "Percent", "MBps", "Utc",
     };
 
     private static readonly HashSet<string> s_acronyms = new(StringComparer.OrdinalIgnoreCase)

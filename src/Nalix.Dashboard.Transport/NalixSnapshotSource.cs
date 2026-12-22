@@ -4,6 +4,7 @@
 using System.Diagnostics;
 using Nalix.Abstractions.Networking.Protocols;
 using Nalix.Dashboard.Application.Ports;
+using Nalix.Dashboard.Domain.Notices;
 using Nalix.Dashboard.Domain.Reports;
 using Nalix.Observability.Contracts;
 using Nalix.SDK.Options;
@@ -47,7 +48,7 @@ public sealed class NalixSnapshotSource(NalixObservabilityConnection connection)
             {
                 if (chunk.Reason is not ProtocolReason.NONE and not ProtocolReason.NOT_FOUND)
                 {
-                    throw new ObservabilityException($"Sampling failed ({chunk.Reason}).", chunk.Reason);
+                    throw new ObservabilityException(new Notice(NoticeCode.SamplingRefused, chunk.Reason), chunk.Reason);
                 }
 
                 ReadOnlySpan<byte> payload = chunk.ObservationData.Span;

@@ -4,6 +4,7 @@
 using System.Buffers;
 using System.Globalization;
 using Nalix.Dashboard.Domain.Diagnostics;
+using Nalix.Dashboard.Domain.Notices;
 
 namespace Nalix.Dashboard.Domain.Statistics;
 
@@ -22,6 +23,7 @@ public sealed class TrendDetector
     private readonly int _minSamples;
     private readonly double _maxPValue;
     private readonly double _minRelativeGrowth;
+    private readonly double _minMinutes;
 
     /// <summary>
     /// Initializes a new trend detector.
@@ -29,8 +31,9 @@ public sealed class TrendDetector
     /// <param name="minSamples">The minimum number of valid samples required for a fit. Must be at least 3.</param>
     /// <param name="maxPValue">The significance level for the slope. Must be in (0, 1].</param>
     /// <param name="minRelativeGrowth">The minimum total growth over the window, as a fraction of |mean|. Must be non-negative.</param>
+    /// <param name="minMinutes">The shortest stretch of time a trend is read from.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when a parameter is outside its valid range.</exception>
-    public TrendDetector(int minSamples = 30, double maxPValue = 0.05, double minRelativeGrowth = 0.05)
+    public TrendDetector(int minSamples = 30, double maxPValue = 0.05, double minRelativeGrowth = 0.05, double minMinutes = 2.0)
     {
         if (minSamples < 3)
         {
@@ -47,7 +50,13 @@ public sealed class TrendDetector
             throw new ArgumentOutOfRangeException(nameof(minRelativeGrowth), "minRelativeGrowth must be non-negative.");
         }
 
+        if (double.IsNaN(minMinutes) || minMinutes < 0.0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minMinutes), "minMinutes must be non-negative.");
+        }
+
         _minSamples = minSamples;
+        _minMinutes = minMinutes;
         _maxPValue = maxPValue;
         _minRelativeGrowth = minRelativeGrowth;
     }
@@ -97,7 +106,8 @@ public sealed class TrendDetector
                 count++;
             }
 
-            if (count < _minSamples)
+            // Fast sampling collects the samples within seconds, in which a heap between two collections looks like a leak.
+            if (count < _minSamples || xs[count - 1] < _minMinutes)
             {
                 return;
             }
@@ -143,7 +153,7 @@ public sealed class TrendDetector
                 FindingKind.Trend,
                 severity,
                 metric,
-                CreateMessage(fit, durationMinutes),
+                CreateMessage(metric, fit, durationMinutes),
                 fit.Slope,
                 lastTime));
         }
@@ -154,16 +164,15 @@ public sealed class TrendDetector
         }
     }
 
-    private static string CreateMessage(LinearFit fit, double durationMinutes)
+    private static Notice CreateMessage(string metric, LinearFit fit, double durationMinutes)
     {
         string pText = fit.PValue < VerySignificantPValue
-            ? "p < 0.001"
-            : "p = " + fit.PValue.ToString("0.000", CultureInfo.InvariantCulture);
+            ? "< 0.001"
+            : "= " + fit.PValue.ToString("0.000", CultureInfo.InvariantCulture);
 
-        return string.Format(
-            CultureInfo.InvariantCulture,
-            "Rising {0}/min over {1} min (R² {2}, {3})",
-            fit.Slope.ToString("+#,0.###;-#,0.###", CultureInfo.InvariantCulture),
+        return new Notice(
+            NoticeCode.Rising,
+            new Quantity(metric, fit.Slope),
             durationMinutes.ToString("0.#", CultureInfo.InvariantCulture),
             fit.RSquared.ToString("0.00", CultureInfo.InvariantCulture),
             pText);

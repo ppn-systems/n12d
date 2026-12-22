@@ -7,19 +7,10 @@ using Nalix.Dashboard.Domain.Metrics;
 namespace Nalix.Dashboard.Pages.Shared;
 
 /// <summary>
-/// The time window a page charts, and helpers that cut metric series down to it.
+/// Cuts metric series down to the time window a page charts.
 /// </summary>
 public static class ChartWindow
 {
-    /// <summary>The selectable windows, value in seconds (0 = everything kept).</summary>
-    public static IReadOnlyList<KeyValuePair<string, string>> Options { get; } =
-    [
-        new("60", "1 min"),
-        new("300", "5 min"),
-        new("900", "15 min"),
-        new("0", "All"),
-    ];
-
     /// <summary>
     /// Builds a chart series holding only the samples newer than <paramref name="windowSeconds"/>.
     /// </summary>

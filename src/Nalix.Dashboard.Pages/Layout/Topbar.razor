@@ -1,10 +1,11 @@
 @inherits StoreComponent
 @inject IJSRuntime JS
+@inject UiLanguage Language
 
 <header class="nx-top">
-    <a class="nx-top__home" href="" aria-label="Overview">
+    <a class="nx-top__home" href="" aria-label="@L["Nav_Overview"]">
         <img src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="36" height="36" alt="" />
-        <span class="nx-top__server" title="@Store.Settings.Endpoint">@Store.Settings.Endpoint.Host<small>port @Store.Settings.Endpoint.Port</small></span>
+        <span class="nx-top__server" title="@Store.Settings.Endpoint">@Store.Settings.Endpoint.Host<small>@L["Top_Port", Store.Settings.Endpoint.Port]</small></span>
     </a>
     <div class="nx-top__tools">
         <StatusPill />
@@ -15,7 +16,7 @@
             <UiIcon Name="@(Store.Recorder.IsRecording ? "stop" : "record")" Size="18" />
         </button>
         <div class="nx-menuwrap">
-            <button class="nx-icon-btn" type="button" title="More" aria-label="More" aria-haspopup="menu"
+            <button class="nx-icon-btn" type="button" title="@L["Top_More"]" aria-label="@L["Top_More"]" aria-haspopup="menu"
                     aria-expanded="@(_menuOpen ? "true" : "false")" @onclick="ToggleMenu">
                 <UiIcon Name="more" Size="18" />
             </button>
@@ -24,21 +25,25 @@
                 <div class="nx-menu__backdrop" @onclick="CloseMenu"></div>
                 <div class="nx-menu" role="menu">
                     <div class="nx-menu__head">
-                        <span class="nx-menu__label">Connected to</span>
+                        <span class="nx-menu__label">@L["Top_ConnectedTo"]</span>
                         <span class="nx-menu__endpoint">@Store.Settings.Endpoint</span>
                     </div>
                     <button class="nx-menu__item nx-narrow" role="menuitem" type="button" @onclick="ToggleRecording">
                         <UiIcon Name="@(Store.Recorder.IsRecording ? "stop" : "record")" Size="18" />@RecordText
                     </button>
                     <button class="nx-menu__item" role="menuitem" type="button" @onclick="ToggleTheme">
-                        <UiIcon Name="@(_isDark ? "sun" : "moon")" Size="18" />@(_isDark ? "Light theme" : "Dark theme")
+                        <UiIcon Name="@(_isDark ? "sun" : "moon")" Size="18" />@(_isDark ? L["Top_LightTheme"] : L["Top_DarkTheme"])
                     </button>
+                    <button class="nx-menu__item" role="menuitem" type="button" lang="@OtherLanguage.Key" @onclick="ToggleLanguage">
+                        <UiIcon Name="globe" Size="18" />@OtherLanguage.Value
+                    </button>
+                    <InstallApp Class="nx-menu__item" />
                     <a class="nx-menu__item" role="menuitem" href="settings" @onclick="CloseMenu">
-                        <UiIcon Name="settings" Size="18" />Settings
+                        <UiIcon Name="settings" Size="18" />@L["Nav_Settings"]
                     </a>
                     <div class="nx-menu__sep"></div>
                     <button class="nx-menu__item nx-menu__item--danger" role="menuitem" type="button" @onclick="Disconnect">
-                        <UiIcon Name="unplug" Size="18" />Disconnect
+                        <UiIcon Name="unplug" Size="18" />@L["Disconnect"]
                     </button>
                 </div>
             }
@@ -53,9 +58,9 @@
     /// <inheritdoc/>
     protected override StoreChange RenderOn => StoreChange.Settings | StoreChange.Recording | StoreChange.Connection;
 
-    private string PauseText => Store.IsPaused ? "Resume sampling" : "Pause sampling";
+    private string PauseText => Store.IsPaused ? L["Top_Resume"] : L["Top_Pause"];
 
-    private string RecordText => Store.Recorder.IsRecording ? "Stop recording" : "Start recording";
+    private string RecordText => Store.Recorder.IsRecording ? L["Top_StopRecording"] : L["Top_StartRecording"];
 
     private async Task ToggleMenu()
     {
@@ -84,6 +89,11 @@
             Store.StartRecording();
         }
     }
+
+    // Offered by its own name, so that it is found by whoever cannot read the current language.
+    private KeyValuePair<string, string> OtherLanguage => UiLanguage.Supported.First(language => language.Key != Language.Code);
+
+    private Task ToggleLanguage() => Store.UpdateSettingsAsync(Store.Settings with { Language = OtherLanguage.Key });
 
     private async Task ToggleTheme()
     {

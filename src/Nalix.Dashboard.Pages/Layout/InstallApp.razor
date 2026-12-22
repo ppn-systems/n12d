@@ -1,0 +1,67 @@
+@implements IDisposable
+@inject IJSRuntime JS
+
+@* Installing the dashboard as an app (wwwroot/js/install.js). Chrome, Edge and Android offer a prompt; Safari on iPhone and
+   iPad has none, so the steps are shown instead. Nothing is rendered where the app is installed already. *@
+@if (_state == "prompt")
+{
+    <button type="button" class="@(Class ?? "install-button")" @onclick="PromptAsync"><UiIcon Name="download" Size="18" />@L["Install_Button"]</button>
+}
+else if (_state == "ios" && !Detailed)
+{
+    <button type="button" class="@(Class ?? "install-button")" aria-expanded="@(_steps ? "true" : "false")" @onclick="() => _steps = !_steps"><UiIcon Name="download" Size="18" />@L["Install_Button"]</button>
+}
+
+@if (_state == "ios" && (Detailed || _steps))
+{
+    <p class="install-steps">@L["Install_Ios"]</p>
+}
+else if (Detailed && _state is ("installed" or "menu"))
+{
+    <p class="install-steps">@(_state == "installed" ? L["Install_Done"] : L["Install_Menu"])</p>
+}
+
+@code {
+    private DotNetObjectReference<InstallApp>? _self;
+    private string? _state;
+    private bool _steps;
+
+    /// <summary>Gets or sets the CSS class of the button.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether to also explain the states without a button.</summary>
+    [Parameter]
+    public bool Detailed { get; set; }
+
+    /// <summary>Called by the script with <c>prompt</c>, <c>ios</c>, <c>menu</c> or <c>installed</c>.</summary>
+    /// <param name="state">How this browser installs the app.</param>
+    [JSInvokable]
+    public void Changed(string state)
+    {
+        _state = state;
+        StateHasChanged();
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (_self is not null)
+        {
+            _ = JS.InvokeVoidAsync("n12dInstall.unwatch", _self).AsTask();
+            _self.Dispose();
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("n12dInstall.watch", _self);
+        }
+    }
+
+    private Task PromptAsync() => JS.InvokeVoidAsync("n12dInstall.prompt").AsTask();
+}

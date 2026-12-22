@@ -3,11 +3,12 @@
 .connect {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-rows: 1fr auto auto auto 1fr;
   grid-template-areas:
     "brand ."
     "brand form"
     "brand setup"
+    "brand install"
     "brand .";
   height: 100vh;
   height: 100dvh;
@@ -20,14 +21,15 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: flex-end;
+  min-height: 0;
+  overflow: hidden;
   padding: 64px;
   background: #0b0d0e;
   color: #eceff0;
 }
 
 .connect-brand img {
-  margin-bottom: auto;
+  flex: none;
 }
 
 .connect-brand h1 {
@@ -151,14 +153,55 @@
   font-family: var(--mono);
 }
 
+.connect-brand h1 span {
+  display: block;
+  animation: connect-rise 700ms cubic-bezier(.2, .7, .2, 1) 150ms both;
+}
+
+.connect-brand h1 span + span {
+  animation-delay: 240ms;
+}
+
+.connect-brand p {
+  animation: connect-rise 700ms cubic-bezier(.2, .7, .2, 1) 340ms both;
+}
+
+.connect-language {
+  position: absolute;
+  top: calc(20px + env(safe-area-inset-top));
+  right: 24px;
+  z-index: 1;
+}
+
+.connect-install {
+  grid-area: install;
+  box-sizing: border-box;
+  width: min(100%, 30rem);
+  margin: 0 auto;
+  padding: 0 24px 40px;
+}
+
+@keyframes connect-rise {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connect-brand h1 span,
+  .connect-brand p {
+    animation: none;
+  }
+}
+
 @media (max-width: 860px) {
   .connect {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas: "brand" "form" "setup";
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "brand" "form" "setup" "install";
   }
 
   .connect-brand {
+    min-height: auto;
+    overflow: visible;
     padding: calc(28px + env(safe-area-inset-top)) 24px 28px;
   }
 
@@ -181,6 +224,20 @@
   }
 
   .connect-setup {
+    padding-bottom: 12px;
+  }
+
+  /* On the dark band the switch takes the band's colours. */
+  .connect-language {
+    top: calc(28px + env(safe-area-inset-top));
+    --surface-2: #1a1e20;
+    --text-secondary: #a7b1b6;
+    --text-primary: #eceff0;
+    --accent: #eceff0;
+    --accent-contrast: #0b0d0e;
+  }
+
+  .connect-install {
     padding-bottom: calc(40px + env(safe-area-inset-bottom));
   }
 }

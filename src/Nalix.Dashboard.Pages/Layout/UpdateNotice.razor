@@ -6,9 +6,9 @@
 @if (_ready)
 {
     <div class="nx-update" role="status">
-        <span>A new version is ready. Reloading clears the samples kept so far.</span>
-        <button type="button" class="nx-update__apply" @onclick="Apply">Reload</button>
-        <button type="button" class="nx-update__later" aria-label="Later" @onclick="() => _ready = false"><UiIcon Name="close" Size="16" /></button>
+        <span>@L["Update_Ready"]</span>
+        <button type="button" class="nx-update__apply" @onclick="Apply">@L["Reload"]</button>
+        <button type="button" class="nx-update__later" aria-label="@L["Update_Later"]" @onclick="() => _ready = false"><UiIcon Name="close" Size="16" /></button>
     </div>
 }
 

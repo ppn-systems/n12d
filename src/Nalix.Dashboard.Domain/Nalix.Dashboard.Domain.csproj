@@ -4,7 +4,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Nalix.Dashboard.Tests" />
+    <InternalsVisibleTo Include="Nalix.Dashboard.Domain.Tests" />
   </ItemGroup>
 
   <ItemGroup>

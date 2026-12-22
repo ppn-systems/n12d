@@ -9,9 +9,15 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Nalix.Dashboard.Domain\Nalix.Dashboard.Domain.csproj" />
+  </ItemGroup>
+
+  <!-- Every language in the one assembly, see Localization/ResxTexts.cs. -->
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\*.vi.resx" WithCulture="false" LogicalName="$(RootNamespace).Resources.%(Filename).resources" />
   </ItemGroup>
 </Project>

@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Domain.Connection;
+using Nalix.Dashboard.Domain.Notices;
 
 namespace Nalix.Dashboard.Application.Ports;
 
@@ -11,7 +12,7 @@ namespace Nalix.Dashboard.Application.Ports;
 public interface IObservabilityConnection : IAsyncDisposable
 {
     /// <summary>Raised when the connection drops unexpectedly; the argument is the reason.</summary>
-    event Action<string>? Disconnected;
+    event Action<Notice>? Disconnected;
 
     /// <summary>Gets a value indicating whether the client is connected and authorized.</summary>
     bool IsConnected { get; }

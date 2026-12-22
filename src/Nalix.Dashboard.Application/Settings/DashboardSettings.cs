@@ -25,6 +25,9 @@ public sealed record DashboardSettings
     /// <summary>Gets the colour theme: <c>system</c>, <c>light</c> or <c>dark</c>.</summary>
     public string Theme { get; init; } = "system";
 
+    /// <summary>Gets the language of the interface: <c>en</c> or <c>vi</c>.</summary>
+    public string Language { get; init; } = "en";
+
     /// <summary>Brings every value into the range the dashboard supports.</summary>
     /// <returns>The settings, with the interval and history size clamped.</returns>
     public DashboardSettings Normalize() => this with

@@ -1,6 +1,6 @@
 @using Nalix.Dashboard.Application.History
 
-<UiCard Title="Metrics" Subtitle="@($"Pick up to {HistoryExplorer.MaxSelected}")">
+<UiCard Title="@L["Rec_Metrics"]" Subtitle="@L["Pick_Hint", HistoryExplorer.MaxSelected]">
     @if (Metrics is null)
     {
         <UiSkeleton Height="7rem" />
@@ -14,7 +14,7 @@
                 {
                     string chip = Selected[c];
                     <li>
-                        <button type="button" class="history-chip" title="Remove @chip" @onclick="() => OnToggle.InvokeAsync(chip)">
+                        <button type="button" class="history-chip" title="@L["Pick_Remove", chip]" @onclick="() => OnToggle.InvokeAsync(chip)">
                             <span class="history-swatch" style="background: var(--chart-@(c + 1))" aria-hidden="true"></span>
                             <span class="ui-mono">@chip</span>
                             <UiIcon Name="close" Size="12" />
@@ -26,19 +26,19 @@
 
         @* Closed once something is picked, so the charts come first. *@
         <details class="history-more" open="@_openAtFirst">
-            <summary><UiIcon Name="chevron-right" Size="16" />Choose metrics</summary>
+            <summary><UiIcon Name="chevron-right" Size="16" />@L["Pick_Choose"]</summary>
             <div class="history-filter">
-                <UiTextInput Value="@_filter" ValueChanged="OnFilter" Placeholder="Filter metrics" Monospace="true" AutoComplete="off" />
+                <UiTextInput Value="@_filter" ValueChanged="OnFilter" Placeholder="@L["Pick_Filter"]" Monospace="true" AutoComplete="off" />
             </div>
 
             <div class="history-list">
                 @if (Metrics.Count == 0)
                 {
-                    <UiEmpty Title="No metrics recorded" Message="The server has not recorded any metric in the last 30 days." />
+                    <UiEmpty Title="@L["Pick_None"]" Message="@L["Day_NoneText"]" />
                 }
                 else if (_groups.Count == 0)
                 {
-                    <p class="ui-muted">No metric matches the filter.</p>
+                    <p class="ui-muted">@L["Pick_NoMatch"]</p>
                 }
                 else
                 {
@@ -46,7 +46,7 @@
                         @foreach (IGrouping<string, string> group in _groups)
                         {
                             <section>
-                                <h4 class="history-group__title">@UiFormat.Humanize(group.Key)</h4>
+                                <h4 class="history-group__title">@SectionName(group.Key)</h4>
                                 @foreach (string path in group)
                                 {
                                     bool selected = Selected.Contains(path);
@@ -103,6 +103,8 @@
             Group();
         }
     }
+
+    private string SectionName(string key) => L["Section_" + key] is { ResourceNotFound: false } name ? name : UiFormat.Humanize(key);
 
     private void OnFilter(string value)
     {

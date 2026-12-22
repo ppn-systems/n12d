@@ -6,16 +6,16 @@ using Nalix.Dashboard.Domain.Reports;
 namespace Nalix.Dashboard.Pages.Layout;
 
 /// <summary>One page.</summary>
-/// <param name="Label">The label and page title.</param>
+/// <param name="LabelKey">The text key of the label.</param>
 /// <param name="Href">The relative URL.</param>
 /// <param name="Icon">The <c>UiIcon</c> name.</param>
-public sealed record NavPage(string Label, string Href, string Icon);
+public sealed record NavPage(string LabelKey, string Href, string Icon);
 
 /// <summary>An area of the dashboard: one tab, holding the pages about one subject.</summary>
-/// <param name="Label">The tab label.</param>
+/// <param name="LabelKey">The text key of the tab label.</param>
 /// <param name="Icon">The <c>UiIcon</c> name.</param>
 /// <param name="Pages">The pages; the first one is where the tab leads at first.</param>
-public sealed record NavArea(string Label, string Icon, IReadOnlyList<NavPage> Pages);
+public sealed record NavArea(string LabelKey, string Icon, IReadOnlyList<NavPage> Pages);
 
 /// <summary>
 /// The navigation map: five areas, few enough for a phone's tab bar, each with its pages beside each other.
@@ -23,24 +23,24 @@ public sealed record NavArea(string Label, string Icon, IReadOnlyList<NavPage> P
 public static class NavModel
 {
     /// <summary>Gets the area that holds the recordings, which is marked while recording.</summary>
-    public static NavArea Analysis { get; } = new("Analysis", "diagnostics",
+    public static NavArea Analysis { get; } = new("Nav_Analysis", "diagnostics",
     [
-        new("History", "history", "clock"),
-        new("Diagnostics", "diagnostics", "diagnostics"),
-        new("Recordings", "recordings", "recordings"),
-        new("Event log", "log", "log"),
+        new("Nav_History", "history", "clock"),
+        new("Nav_Diagnostics", "diagnostics", "diagnostics"),
+        new("Nav_Recordings", "recordings", "recordings"),
+        new("Nav_Log", "log", "log"),
     ]);
 
     /// <summary>Gets the settings page, which belongs to no area.</summary>
-    public static NavPage Settings { get; } = new("Settings", "settings", "settings");
+    public static NavPage Settings { get; } = new("Nav_Settings", "settings", "settings");
 
     /// <summary>Gets the areas in display order.</summary>
     public static IReadOnlyList<NavArea> Areas { get; } =
     [
-        new("Overview", "overview", [new("Overview", "", "overview")]),
-        new("Runtime", "process", PAGES(Sections.Process, Sections.Tasks, Sections.Buffers, Sections.ObjectPools, Sections.Instances)),
-        new("Network", "connections", PAGES(Sections.Connections, Sections.Sessions, Sections.Dispatch, Sections.Listeners, Sections.Protocols)),
-        new("Protection", "connection-guard", PAGES(Sections.ConnectionGuard, Sections.ConcurrencyGate, Sections.PolicyRateLimiter, Sections.TokenBucketLimiter)),
+        new("Nav_Overview", "overview", [new("Nav_Overview", "", "overview")]),
+        new("Nav_Runtime", "process", PAGES(Sections.Process, Sections.Tasks, Sections.Buffers, Sections.ObjectPools, Sections.Instances)),
+        new("Nav_Network", "connections", PAGES(Sections.Connections, Sections.Sessions, Sections.Dispatch, Sections.Listeners, Sections.Protocols)),
+        new("Nav_Protection", "connection-guard", PAGES(Sections.ConnectionGuard, Sections.ConcurrencyGate, Sections.PolicyRateLimiter, Sections.TokenBucketLimiter)),
         Analysis,
     ];
 
@@ -80,7 +80,7 @@ public static class NavModel
         NavPage[] pages = new NavPage[sections.Length];
         for (int i = 0; i < sections.Length; i++)
         {
-            pages[i] = new NavPage(sections[i].Title, "section/" + sections[i].Slug, sections[i].Slug);
+            pages[i] = new NavPage("Section_" + sections[i].Key, "section/" + sections[i].Slug, sections[i].Slug);
         }
 
         return pages;

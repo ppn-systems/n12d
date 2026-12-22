@@ -4,29 +4,29 @@
 @using Nalix.Dashboard.Application.History
 @using Nalix.Dashboard.Domain.History
 
-<PageTitle>History · Nalix</PageTitle>
+<PageTitle>@L["Nav_History"] · Nalix</PageTitle>
 
 <div class="ad-page__head">
     <div>
-        <h1 class="ad-page__title">History</h1>
-        <p class="ad-page__hint">Metrics recorded on the server, kept for the last days. Read straight from disk on demand.</p>
+        <h1 class="ad-page__title">@L["Nav_History"]</h1>
+        <p class="ad-page__hint">@L["His_Hint"]</p>
     </div>
 </div>
 
-<div class="nx-toolbar" role="toolbar" aria-label="History range">
-    <UiSegmented Options="@s_rangeOptions" Value="@_range" ValueChanged="SetRange" />
+<div class="nx-toolbar" role="toolbar" aria-label="@L["His_Range"]">
+    <UiSegmented Options="@RangeOptions" Value="@_range" ValueChanged="SetRange" />
     @if (_range == CustomKey)
     {
         <label class="history-field">
-            <span>From</span>
+            <span>@L["His_From"]</span>
             <UiTextInput Type="datetime-local" Value="@_from" ValueChanged="v => SetCustom(v, _to)" />
         </label>
         <label class="history-field">
-            <span>To</span>
+            <span>@L["His_To"]</span>
             <UiTextInput Type="datetime-local" Value="@_to" ValueChanged="v => SetCustom(_from, v)" />
         </label>
     }
-    <UiButton Variant="UiButtonVariant.Secondary" Size="icon" Title="Refresh" Busy="@(_explorer.IsLoadingCatalog || _explorer.IsLoadingSeries)" OnClick="_explorer.RefreshAsync">
+    <UiButton Variant="UiButtonVariant.Secondary" Size="icon" Title="@L["His_Refresh"]" Busy="@(_explorer.IsLoadingCatalog || _explorer.IsLoadingSeries)" OnClick="_explorer.RefreshAsync">
         <UiIcon Name="refresh" />
     </UiButton>
     <span class="nx-toolbar__meta">@MetaText</span>
@@ -34,12 +34,12 @@
 
 @if (_explorer.RangeError is not null)
 {
-    <p class="history-error" role="alert">@_explorer.RangeError</p>
+    <p class="history-error" role="alert">@L.Text(_explorer.RangeError)</p>
 }
 
 @if (_explorer.CatalogError is not null)
 {
-    <UiEmpty Title="History unavailable" Message="@_explorer.CatalogError" />
+    <UiEmpty Title="@L["His_Unavailable"]" Message="@L.Text(_explorer.CatalogError)" />
 }
 else
 {
@@ -51,13 +51,13 @@ else
         @if (_explorer.SeriesError is not null)
         {
             <div class="nx-cell nx-span-12">
-                <UiEmpty Title="Could not read history" Message="@_explorer.SeriesError" />
+                <UiEmpty Title="@L["His_Unreadable"]" Message="@L.Text(_explorer.SeriesError)" />
             </div>
         }
         else if (_explorer.Selected.Count == 0)
         {
             <div class="nx-cell nx-span-12">
-                <UiEmpty Title="No metrics selected" Message="Pick up to six metrics above to chart them." />
+                <UiEmpty Title="@L["His_NonePicked"]" Message="@L["His_NonePickedText", HistoryExplorer.MaxSelected]" />
             </div>
         }
         else
@@ -82,13 +82,13 @@ else
     private const string CustomKey = "custom";
     private const string InputFormat = "yyyy-MM-dd'T'HH:mm";
 
-    private static readonly IReadOnlyList<KeyValuePair<string, string>> s_rangeOptions =
+    private IReadOnlyList<KeyValuePair<string, string>> RangeOptions =>
     [
-        new("1", "1 h"),
-        new("6", "6 h"),
-        new("24", "24 h"),
-        new("168", "7 d"),
-        new(CustomKey, "Custom"),
+        new("1", L["His_Hours", 1]),
+        new("6", L["His_Hours", 6]),
+        new("24", L["His_Hours", 24]),
+        new("168", L["His_Days", 7]),
+        new(CustomKey, L["His_Custom"]),
     ];
 
     private HistoryExplorer _explorer = default!;
@@ -97,8 +97,8 @@ else
     private string _to = string.Empty;
 
     private string MetaText => _explorer.Catalog is { } catalog
-        ? $"recorded every {UiFormat.Duration(catalog.IntervalMs)} · {catalog.Days.Count} {(catalog.Days.Count == 1 ? "day" : "days")} on disk"
-        : _explorer.IsLoadingCatalog ? "Loading…" : string.Empty;
+        ? L[catalog.Days.Count == 1 ? "His_MetaOne" : "His_Meta", UiFormat.Duration(catalog.IntervalMs), catalog.Days.Count]
+        : _explorer.IsLoadingCatalog ? L["Loading"] : string.Empty;
 
     /// <inheritdoc/>
     public void Dispose()

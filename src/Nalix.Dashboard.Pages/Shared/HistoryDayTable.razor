@@ -1,13 +1,13 @@
 @using Nalix.Dashboard.Domain.History
 
-<UiCard Title="Days" Subtitle="Newest first. Click a day to chart all of it.">
+<UiCard Title="@L["Day_Title"]" Subtitle="@L["Day_Hint"]">
     @if (Days is null)
     {
         <UiSkeleton Height="6rem" />
     }
     else if (Days.Count == 0)
     {
-        <UiEmpty Title="No days on disk" Message="The server has not recorded any samples in the last 30 days." />
+        <UiEmpty Title="@L["Day_None"]" Message="@L["Day_NoneText"]" />
     }
     else
     {
@@ -15,10 +15,10 @@
             <table class="history-table">
                 <thead>
                     <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col">Recorded</th>
-                        <th scope="col" class="history-num">Samples</th>
-                        <th scope="col" class="history-num">Size</th>
+                        <th scope="col">@L["Day_Date"]</th>
+                        <th scope="col">@L["Day_Recorded"]</th>
+                        <th scope="col" class="history-num">@L["Rec_Samples"]</th>
+                        <th scope="col" class="history-num">@L["Day_Size"]</th>
                     </tr>
                 </thead>
                 <tbody>
