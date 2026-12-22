@@ -47,8 +47,9 @@ public enum FindingSeverity : byte
 public sealed record DiagnosticFinding(FindingKind Kind, FindingSeverity Severity, string Metric, Notice Message, double Score, long At)
 {
     /// <summary>
-    /// Gets the Unix-millisecond time it began. While an incident goes on <see cref="At"/> moves and this does not, so the
-    /// metric and this time together identify it.
+    /// Gets the Unix-millisecond time it began, as far as the kept samples show. It is not an identity: it moves on once the
+    /// start of a long incident has left the history, and for a trend it is the start of the minutes looked at, which move
+    /// with every sample.
     /// </summary>
     public long Since { get; init; } = At;
 

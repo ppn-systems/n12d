@@ -115,6 +115,27 @@ public sealed class DiagnosticsAnalyzerTests
         Assert.DoesNotContain(findings, static f => f.Severity != FindingSeverity.Info || f.Metric is MetricPaths.CpuPercent or MetricPaths.RoundTripMs);
     }
 
+    [Theory]
+    [InlineData(3600)]
+    [InlineData(30)]
+    public void ErrorsDuringAGap_DoNotCountAsAJump(int gap)
+    {
+        // A hundred errors while nobody looked, and two more within the next twenty seconds.
+        SimulatedServer server = new(1) { Errors = i => i < 100 ? 0 : 100 + ((i - 100 - gap) / 12) };
+        List<DiagnosticFinding> findings = _analyzer.Analyze(server.Run(100).Sleep(gap).Run(30).History, []);
+        DiagnosticFinding errors = Assert.Single(findings, static f => f.Metric == "Dispatch.PipelineMetrics.TotalErrors");
+        Assert.Equal((FindingSeverity.Info, 2), (errors.Severity, errors.Score));
+    }
+
+    [Fact]
+    public void ErrorsThatGoOnAfterAGap_AreStillCritical()
+    {
+        SimulatedServer server = new(1) { Errors = static i => i * 2 };
+        List<DiagnosticFinding> findings = _analyzer.Analyze(server.Run(10).Sleep(600).Run(60).Sleep(300).Run(60).History, []);
+        Assert.Equal(new HealthVerdict(HealthLevel.Critical, 1), Verdict(server, findings));
+        Assert.All(findings.Where(static f => f.Metric == "Dispatch.PipelineMetrics.TotalErrors"), static f => Assert.InRange(f.Score, 1, 120));
+    }
+
     [Fact]
     public void UnwatchedMetric_IsNeverAnAlarm()
     {
