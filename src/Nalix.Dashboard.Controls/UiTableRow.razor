@@ -1,11 +1,11 @@
 @using Nalix.Dashboard.Controls.Tables
 @inject IStringLocalizer<Resources.Language> L
 @* Hundreds of these cells are created while scrolling, so they carry as few attributes as possible: UiTable.razor.css styles
-   them from outside, and table.js finds the column of a number by the position of its cell. *@
+   them from outside, table.js finds the column of a number by the position of its cell and shows a cut off text in full. *@
 <tr data-row="@Position" aria-rowindex="@(Position + 2)">
     @if (Columns.IsNamed)
     {
-        <th scope="row"><span title="@Row.Name">@Row.Name</span></th>
+        <th scope="row"><span>@Row.Name</span></th>
     }
     @for (int c = 0; c < _cells.Length; c++)
     {
@@ -17,7 +17,7 @@
             }
             else if (cell.Kind == ReportNodeKind.String)
             {
-                <span title="@cell.Title">@cell.Text</span>
+                <span>@cell.Text</span>
                 @if (cell.Scope is not null)
                 {
                     <small>@cell.Scope</small>
@@ -81,7 +81,7 @@
             if (isNew || !IsSame(_cells[c].Node, node))
             {
                 Drawn drawn = Draw(node, c);
-                _changed |= !string.Equals(drawn.Class, _cells[c].Class, StringComparison.Ordinal) || drawn.Kind != _cells[c].Kind || !string.Equals(drawn.Text, _cells[c].Text, StringComparison.Ordinal) || !string.Equals(drawn.Title, _cells[c].Title, StringComparison.Ordinal);
+                _changed |= !string.Equals(drawn.Class, _cells[c].Class, StringComparison.Ordinal) || drawn.Kind != _cells[c].Kind || !string.Equals(drawn.Text, _cells[c].Text, StringComparison.Ordinal) || !string.Equals(drawn.Scope, _cells[c].Scope, StringComparison.Ordinal);
                 _cells[c] = drawn;
             }
         }
@@ -105,11 +105,10 @@
                 return new Drawn(node, node.Kind, L["Items", node.Children.Count], "is-muted");
 
             case ReportNodeKind.String when UiTypeName.TrySplit(node.Text!, out string name, out string scope):
-                return new Drawn(node, node.Kind, name, "is-text", node.Text, scope);
+                return new Drawn(node, node.Kind, name, "is-text", scope);
 
             case ReportNodeKind.String:
-                string text = UiFormat.Text(node.Text);
-                return new Drawn(node, node.Kind, text, "is-text", text.Length > UiTableMeasure.MaxTextWidth ? text : null);
+                return new Drawn(node, node.Kind, UiFormat.Text(node.Text), "is-text");
 
             default:
                 return new Drawn(node, ReportNodeKind.Null, UiFormat.Dash, Columns.IsNumber[column] ? "is-number is-muted" : "is-muted");
@@ -123,5 +122,5 @@
                 && string.Equals(before.Text, now.Text, StringComparison.Ordinal) && before.Children.Count == now.Children.Count);
     }
 
-    private readonly record struct Drawn(ReportNode? Node, ReportNodeKind Kind, string Text, string? Class, string? Title = null, string? Scope = null);
+    private readonly record struct Drawn(ReportNode? Node, ReportNodeKind Kind, string Text, string? Class, string? Scope = null);
 }

@@ -49,8 +49,8 @@ public sealed partial class UiTableTests
     {
         string html = WebUtility.HtmlDecode(await RenderAsync(5));
 
-        // "OrderPacket4" and "Shop.Orders" in smaller letters; numbers need no more than their name.
-        Assert.Contains("<col style=\"width: calc(clamp(24ch, 100cqw - 6ch - 2 * var(--ui-table-pad), 24ch) + var(--ui-table-pad))\"", html, StringComparison.Ordinal);
+        // "OrderPacket4" is wider than "Shop.Orders" in smaller letters; numbers need no more than their name.
+        Assert.Contains("<col style=\"width: calc(clamp(min(12ch, var(--ui-table-text)), 100cqw - 6ch - 2 * var(--ui-table-pad), 12ch) + var(--ui-table-pad))\"", html, StringComparison.Ordinal);
         Assert.Contains("<col style=\"width: calc(6ch + var(--ui-table-pad))\"", html, StringComparison.Ordinal);
     }
 
