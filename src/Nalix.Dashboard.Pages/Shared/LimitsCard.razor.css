@@ -1,0 +1,80 @@
+.limits {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.limits__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.limit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.limit:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.limit__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.limit__body.is-off {
+  color: var(--text-muted);
+}
+
+.limit__metric {
+  overflow-wrap: anywhere;
+}
+
+.limit__acts {
+  display: flex;
+  flex: none;
+}
+
+.limit__form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.limits__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Phones: the rule at full width with its controls below, and the suggestions under their label. */
+@media (max-width: 520px) {
+  .limit {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .limit__body {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .limit__acts {
+    margin-left: auto;
+  }
+
+  .limits__suggestions > span {
+    flex-basis: 100%;
+  }
+}

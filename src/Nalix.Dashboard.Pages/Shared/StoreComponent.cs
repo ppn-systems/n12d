@@ -96,25 +96,7 @@ public abstract class StoreComponent : ComponentBase, IDisposable
     /// <summary>Gets the section that owns a metric path, from its first segment.</summary>
     /// <param name="path">The metric path.</param>
     /// <returns>The section, or <see langword="null"/> for derived or unknown paths.</returns>
-    protected static SectionInfo? SectionOf(string? path)
-    {
-        if (string.IsNullOrEmpty(path))
-        {
-            return null;
-        }
-
-        int end = path.IndexOfAny(['.', '[']);
-        string key = end < 0 ? path : path[..end];
-        foreach (SectionInfo section in Sections.All)
-        {
-            if (string.Equals(section.Key, key, StringComparison.Ordinal))
-            {
-                return section;
-            }
-        }
-
-        return null;
-    }
+    protected static SectionInfo? SectionOf(string? path) => Sections.FindByMetric(path);
 
     private void ON_CHANGED(StoreChange change)
     {

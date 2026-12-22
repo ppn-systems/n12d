@@ -23,4 +23,14 @@ public static class NoticeText
         object[] args = [.. notice.Args.Select(arg => arg is Notice inner ? localizer.Text(inner) : arg is Quantity amount ? UiFormat.Auto(amount.Metric, amount.Value) : arg)];
         return localizer["Notice_" + notice.Code, args];
     }
+
+    /// <summary>Writes how long a breach must last, in whole seconds or minutes.</summary>
+    /// <param name="localizer">The page texts.</param>
+    /// <param name="seconds">The seconds.</param>
+    /// <returns>The text, for example <c>30 s</c> or <c>2 min</c>.</returns>
+    public static string Hold(this IStringLocalizer localizer, int seconds)
+    {
+        ArgumentNullException.ThrowIfNull(localizer);
+        return seconds >= 60 && seconds % 60 == 0 ? localizer["Limit_Minutes", seconds / 60] : localizer["Limit_Seconds", seconds];
+    }
 }

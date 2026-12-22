@@ -1,0 +1,131 @@
+<div class="uiqty @Class">
+    <input id="@Id"
+           class="ui-input uiqty__number"
+           type="text"
+           inputmode="decimal"
+           autocomplete="off"
+           value="@_text"
+           placeholder="@Placeholder"
+           aria-invalid="@(Invalid ? "true" : null)"
+           @ref="_input"
+           @oninput="OnInput"
+           @onchange="Tidy" />
+    @if (_units.Count > 1)
+    {
+        <UiSelect Class="uiqty__unit" Label="@L["Unit"]" Value="@_units[_unit].Symbol" ValueChanged="OnUnit" Options="@_options" />
+    }
+    else if (_units[0].Symbol.Length > 0)
+    {
+        <span class="uiqty__symbol">@_units[0].Symbol</span>
+    }
+</div>
+
+@inject IStringLocalizer<Resources.Language> L
+
+@code {
+    private IReadOnlyList<UiUnit> _units = UiUnit.For(string.Empty);
+    private KeyValuePair<string, string>[] _options = [];
+    private ElementReference _input;
+    private string? _name;
+    private string _text = string.Empty;
+    private int _unit;
+    private double _value = double.NaN;
+
+    /// <summary>Gets or sets the element id of the number field.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>Gets or sets the metric name, which implies the units (<see cref="UiUnit.For"/>).</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the value in the metric's own unit; NaN when empty or not understood.</summary>
+    [Parameter] public double Value { get; set; } = double.NaN;
+
+    /// <summary>Gets or sets the callback invoked on every input.</summary>
+    [Parameter] public EventCallback<double> ValueChanged { get; set; }
+
+    /// <summary>Gets or sets a typical value, whose unit is selected while the field is empty.</summary>
+    [Parameter] public double Typical { get; set; } = double.NaN;
+
+    /// <summary>Gets or sets the placeholder text.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>Gets or sets a value that marks the field as wrong for assistive technology.</summary>
+    [Parameter] public bool Invalid { get; set; }
+
+    /// <summary>Gets or sets a value that puts the cursor in the field when it appears.</summary>
+    [Parameter] public bool AutoFocus { get; set; }
+
+    /// <summary>Gets or sets extra CSS classes for the root element.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (_name != Name)
+        {
+            _name = Name;
+            _units = UiUnit.For(Name);
+            _options = [.. _units.Select(static u => new KeyValuePair<string, string>(u.Symbol, u.Symbol))];
+            _unit = UiUnit.Best(_units, double.IsFinite(Typical) ? Typical : 1);
+            _value = double.NaN;
+            _text = string.Empty;
+        }
+
+        // Only a value from outside rewrites the text; otherwise typing "1.0" would lose its last characters.
+        if (!Value.Equals(_value))
+        {
+            _value = Value;
+            if (double.IsFinite(_value))
+            {
+                _unit = UiUnit.Best(_units, _value);
+            }
+
+            Write();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && AutoFocus)
+        {
+            await _input.FocusAsync();
+        }
+    }
+
+    private Task OnInput(ChangeEventArgs args)
+    {
+        _text = args.Value?.ToString() ?? string.Empty;
+        return Read();
+    }
+
+    private Task OnUnit(string symbol)
+    {
+        // The number stays and gets another unit, so a unit that was typed with it has to go first.
+        Tidy();
+        for (int i = 0; i < _units.Count; i++)
+        {
+            _unit = _units[i].Symbol == symbol ? i : _unit;
+        }
+
+        return Read();
+    }
+
+    private Task Read()
+    {
+        _ = UiUnit.TryRead(_units, _text, ref _unit, out _value);
+        return ValueChanged.InvokeAsync(_value);
+    }
+
+    // On leaving the field: "1.5 gb" becomes 1.5 with GiB selected.
+    private void Tidy()
+    {
+        if (double.IsFinite(_value))
+        {
+            Write();
+        }
+    }
+
+    private void Write()
+        => _text = double.IsFinite(_value) ? (_value / _units[_unit].Factor).ToString("0.######", CultureInfo.InvariantCulture) : string.Empty;
+}

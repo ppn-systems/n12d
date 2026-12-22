@@ -59,6 +59,8 @@ internal static class UiIconAliases
         ["chevron-right"] = """<path d='M9 6l6 6-6 6'/>""",
         ["chevron-left"] = """<path d='M15 6l-6 6 6 6'/>""",
         ["check"] = """<path d='M5 12.5l4.5 4.5L19 7.5'/>""",
+        // Drawn: an arrow through a limit line.
+        ["limit"] = """<path d='M3 13h18'/><path d='M12 21V4M7 9l5-5 5 5'/>""",
         // Drawn: rename (lucide "pencil").
         ["pencil"] = """<path d='M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z'/>""",
         // Drawn: refresh (circular arrow).

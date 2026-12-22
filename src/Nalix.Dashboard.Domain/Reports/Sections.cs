@@ -60,6 +60,31 @@ public static class Sections
     ];
 
     /// <summary>
+    /// Finds the section that reports a metric, from the first segment of its path.
+    /// </summary>
+    /// <param name="path">The metric path.</param>
+    /// <returns>The section, or <see langword="null"/> for derived or unknown paths.</returns>
+    public static SectionInfo? FindByMetric(string? path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return null;
+        }
+
+        int end = path.IndexOfAny(['.', '[']);
+        string key = end < 0 ? path : path[..end];
+        foreach (SectionInfo section in All)
+        {
+            if (string.Equals(section.Key, key, StringComparison.Ordinal))
+            {
+                return section;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Finds a section by its route slug.
     /// </summary>
     /// <param name="slug">The URL segment.</param>

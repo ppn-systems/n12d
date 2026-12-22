@@ -4,6 +4,7 @@
 using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Application.Tests.TestSupport;
 using Nalix.Dashboard.Domain.Connection;
+using Nalix.Dashboard.Domain.Diagnostics;
 using Nalix.Dashboard.Domain.Reports;
 using Nalix.Observability.Contracts;
 
@@ -95,6 +96,21 @@ public sealed class SeveralServersTests
         Assert.Same(latest, store.Latest);
         Assert.Equal(1L, store.SampleCount);
         Assert.Null(store.Error);
+    }
+
+    [Fact]
+    public async Task Switch_KeepsTheLimitsButStartsTheirHoldAgain()
+    {
+        FakeServer server = new();
+        DashboardStore store = await WithTwoAsync(server);
+        await store.SetRulesAsync([new MetricRule("Process.UptimeMs", RuleDirection.Above, 1, HoldSeconds: 0)]);
+        using IDisposable watch = store.Watch(RuntimeObservationTargets.TASKS);
+        DiagnosticsAnalyzer analyzer = new();
+        _ = Assert.Single(analyzer.Analyze(store.History, store.Settings.Rules));
+
+        Assert.True(await store.SwitchAsync(store.Servers[0].Id), "switched");
+        _ = Assert.Single(store.Settings.Rules);
+        Assert.Empty(analyzer.Analyze(store.History, store.Settings.Rules));
     }
 
     [Fact]

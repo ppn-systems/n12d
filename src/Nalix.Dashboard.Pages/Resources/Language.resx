@@ -261,6 +261,32 @@
   <data name="Notice_RangeReversed" xml:space="preserve"><value>The end must be after the start.</value></data>
   <data name="Notice_Spike" xml:space="preserve"><value>Spike: {0} vs baseline {1} ± {2} (z = {3})</value></data>
   <data name="Notice_Rising" xml:space="preserve"><value>Rising by {0}/min over {1} min (R² {2}, p {3})</value></data>
+  <data name="Notice_AboveLimit" xml:space="preserve"><value>{0}, above the limit of {1} for the last {2}</value></data>
+  <data name="Notice_BelowLimit" xml:space="preserve"><value>{0}, below the limit of {1} for the last {2}</value></data>
+  <data name="Notice_WasAboveLimit" xml:space="preserve"><value>Was above the limit of {1} for {2}, up to {0}</value></data>
+  <data name="Notice_WasBelowLimit" xml:space="preserve"><value>Was below the limit of {1} for {2}, down to {0}</value></data>
+
+  <data name="Limit_Title" xml:space="preserve"><value>Limits</value></data>
+  <data name="Limit_Hint" xml:space="preserve"><value>Choose how high or low a number may go. To set a limit for any metric, open its page.</value></data>
+  <data name="Limit_HintMetric" xml:space="preserve"><value>A breach shows on the overview and under Diagnostics.</value></data>
+  <data name="Limit_Set" xml:space="preserve"><value>Set a limit</value></data>
+  <data name="Limit_Full" xml:space="preserve"><value>{0} limits is the most. Delete one to add another.</value></data>
+  <data name="Limit_Suggestions" xml:space="preserve"><value>Suggestions</value></data>
+  <data name="Limit_Suggestion" xml:space="preserve"><value>{0} above {1}</value></data>
+  <data name="Limit_When" xml:space="preserve"><value>When the value is</value></data>
+  <data name="Limit_Above" xml:space="preserve"><value>Above</value></data>
+  <data name="Limit_Below" xml:space="preserve"><value>Below</value></data>
+  <data name="Limit_Value" xml:space="preserve"><value>Limit</value></data>
+  <data name="Limit_ValueError" xml:space="preserve"><value>Enter a number, for example {0}.</value></data>
+  <data name="Limit_Hold" xml:space="preserve"><value>For at least</value></data>
+  <data name="Limit_Severity" xml:space="preserve"><value>Severity</value></data>
+  <data name="Limit_AboveFor" xml:space="preserve"><value>Above {0} for {1}</value></data>
+  <data name="Limit_BelowFor" xml:space="preserve"><value>Below {0} for {1}</value></data>
+  <data name="Limit_Seconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Limit_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Limit_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Limit_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Limit_Delete" xml:space="preserve"><value>Delete</value></data>
 
   <data name="Section_Process" xml:space="preserve"><value>Process</value></data>
   <data name="Section_Process_Hint" xml:space="preserve"><value>CPU, memory, garbage collector and thread pool.</value></data>

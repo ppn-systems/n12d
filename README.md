@@ -28,6 +28,7 @@ and speaks the encrypted WebSocket your server already has.
 - **Every number has a chart.** Click any value in any of the 14 reports to follow it over time. New server fields appear on
   their own.
 - **It tells you what is wrong.** Spikes and leaks are found in your browser and summed up in one verdict.
+- **Your own limits.** Say how high or low a number may go, and for how long, and a breach becomes part of that verdict.
 - **Days of history.** Read back what the server recorded, or record a session yourself and export it as CSV.
 - **English and Tiếng Việt**, light and dark, switched without losing a sample.
 

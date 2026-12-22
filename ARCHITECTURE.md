@@ -56,8 +56,8 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 ## Data flow
 
 1. `SamplingLoop` runs one `PeriodicTimer`. Each tick `DashboardStore` builds a target mask: the overview basics
-   (`PROCESS | CONNECTIONS | DISPATCH`), plus whatever the open views registered with `Watch(...)`, or `ALL`
-   while recording.
+   (`PROCESS | CONNECTIONS | DISPATCH`), plus whatever the open views registered with `Watch(...)` and the user's
+   limits need, or `ALL` while recording.
 2. `NalixSnapshotSource` sends one encrypted `RuntimeObservation` request. The server
    (`Nalix.Observability`) writes every requested section into one JSON object and replies; the Nalix frame
    pipeline compresses it when worthwhile.
@@ -69,6 +69,24 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
    `RenderOn`: a sample never re-renders the shell. Charts draw at most 240 points per line, keeping each bucket's
    minimum and maximum so spikes survive.
+
+## Diagnostics and limits
+
+`DiagnosticsAnalyzer` runs over the kept samples when a view asks for it (every 5 to 10 s, never per sample) and returns
+`DiagnosticFinding`s: spikes, trends, and breaches of the user's limits. A limit is a `MetricRule` in `DashboardSettings`:
+metric, above or below, value, hold, severity, on or off. There are none by default.
+
+- `LimitDetector` keeps no state; it reads the breach off the history, so a new rule applies to samples already kept, and
+  switching servers, which drops the samples, starts every hold again. The rules are the same for every server.
+- **Starting is strict**: every sample of the hold must be past the limit, two at least. **Ending is lenient**: it takes three
+  samples in a row within the limit. NaN and missing samples do neither; a pause in sampling ends the run.
+- A rule has at most one finding, dated to its latest breaching sample. An ended breach is reported for five more minutes,
+  in the past tense (`WasAboveLimit`).
+- The section of an enabled rule is sampled on every tick, whichever view is open.
+- `MetricRulesJsonConverter` skips stored rules it cannot read, one by one, so that a rule from another version never costs
+  the other settings. `MetricRule.Clean` drops invalid ones and keeps 20 at most, one per
+  `Identity`: a rule on and the same rule off are one rule, and `Put` lets the one just added or edited win.
+- `UiUnit` reads what people type (`1.5 GiB`, `1,5`, `500 ms`) in the units `UiFormat.Auto` writes.
 
 ## Several servers
 

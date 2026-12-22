@@ -3,6 +3,7 @@
 
 using Nalix.Dashboard.Application.Tests.TestSupport;
 using Nalix.Dashboard.Domain.Connection;
+using Nalix.Dashboard.Domain.Diagnostics;
 using Nalix.Dashboard.Domain.Reports;
 using Nalix.Observability.Contracts;
 
@@ -65,6 +66,21 @@ public sealed class DashboardStoreTests
         await store.DisconnectAsync();
         Assert.Equal(ConnectionStatus.Disconnected, store.Status);
         Assert.Empty(server.Keys);
+    }
+
+    [Fact]
+    public async Task Rules_AreCleanedAndKeepTheirSectionsSampled()
+    {
+        FakeServer server = new();
+        DashboardStore store = await ConnectedAsync(server);
+        MetricRule tasks = new("Tasks.WorkersRunning", RuleDirection.Above, 5);
+        MetricRule off = new("Buffers.RentCount", RuleDirection.Above, 5, Enabled: false);
+        await store.SetRulesAsync([tasks, off, tasks, tasks with { Limit = double.NaN }]);
+        Assert.Equal([tasks, off], store.Settings.Rules);
+
+        // Any view that asks for a section triggers a sample; the rule's section comes along.
+        using IDisposable watch = store.Watch(RuntimeObservationTargets.SESSIONS);
+        Assert.Equal(DashboardStore.BaseTargets | RuntimeObservationTargets.SESSIONS | RuntimeObservationTargets.TASKS, server.LastTargets);
     }
 
     private static async Task<DashboardStore> ConnectedAsync(FakeServer server)

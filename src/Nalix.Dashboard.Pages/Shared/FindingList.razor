@@ -3,7 +3,7 @@
     {
         <li class="finding">
             <UiBadge Tone="@ToneOf(finding.Severity)">@L["Severity_" + finding.Severity]</UiBadge>
-            <UiIcon Name="@(finding.Kind == FindingKind.Spike ? "alert" : "diagnostics")" />
+            <UiIcon Name="@IconOf(finding.Kind)" />
             <div class="finding-body">
                 @if (ShowMetric)
                 {
@@ -22,6 +22,13 @@
 
     [Parameter]
     public bool ShowMetric { get; set; }
+
+    private static string IconOf(FindingKind kind) => kind switch
+    {
+        FindingKind.Spike => "alert",
+        FindingKind.Limit => "limit",
+        _ => "diagnostics",
+    };
 
     private static UiTone ToneOf(FindingSeverity severity) => severity switch
     {

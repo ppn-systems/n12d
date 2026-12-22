@@ -7,6 +7,7 @@ using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Application.Sampling;
 using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Domain.Connection;
+using Nalix.Dashboard.Domain.Diagnostics;
 using Nalix.Dashboard.Domain.Metrics;
 using Nalix.Dashboard.Domain.Notices;
 using Nalix.Dashboard.Domain.Recording;
@@ -21,7 +22,7 @@ namespace Nalix.Dashboard.Application;
 /// </summary>
 /// <remarks>
 /// Each tick sends ONE request whose target mask is the union of what the open views watch, the overview
-/// basics, and everything while recording. Views subscribe with <see cref="Watch"/> and re-render on
+/// basics, the sections with a limit, and everything while recording. Views subscribe with <see cref="Watch"/> and re-render on
 /// <see cref="Changed"/>. Blazor WebAssembly is single-threaded, so state is not locked.
 /// </remarks>
 public sealed class DashboardStore : IAsyncDisposable
@@ -79,6 +80,24 @@ public sealed class DashboardStore : IAsyncDisposable
     /// <summary>Gets the current preferences.</summary>
     public DashboardSettings Settings { get; private set; } = new();
 
+    /// <summary>Gets the sections that the user's limits need, sampled whichever view is open.</summary>
+    private RuntimeObservationTargets RuleTargets
+    {
+        get
+        {
+            RuntimeObservationTargets targets = RuntimeObservationTargets.NONE;
+            foreach (MetricRule rule in Settings.Rules)
+            {
+                if (rule.Enabled && Sections.FindByMetric(rule.Metric) is { } section)
+                {
+                    targets |= section.Target;
+                }
+            }
+
+            return targets;
+        }
+    }
+
     /// <summary>Gets the saved servers.</summary>
     public IReadOnlyList<SavedServer> Servers => _servers.Items;
 
@@ -132,7 +151,7 @@ public sealed class DashboardStore : IAsyncDisposable
         }
 
         _initialized = true;
-        Settings = await _settingsStore.LoadAsync();
+        Settings = (await _settingsStore.LoadAsync()).Normalize();
         History = new MetricHistory(Settings.HistorySize);
         NOTIFY(StoreChange.All);
 
@@ -308,6 +327,11 @@ public sealed class DashboardStore : IAsyncDisposable
         NOTIFY(StoreChange.Settings);
     }
 
+    /// <summary>Replaces the user's limits and stores them with the other preferences.</summary>
+    /// <param name="rules">The new rules; unusable ones are dropped.</param>
+    /// <returns>A task completing when applied.</returns>
+    public Task SetRulesAsync(IReadOnlyList<MetricRule> rules) => UpdateSettingsAsync(Settings with { Rules = rules });
+
     /// <summary>Starts a recording.</summary>
     public void StartRecording()
     {
@@ -414,7 +438,7 @@ public sealed class DashboardStore : IAsyncDisposable
     private async Task SAMPLE_ONCE(CancellationToken ct)
     {
         int opening = _opening;
-        RuntimeObservationTargets targets = Recorder.IsRecording ? RuntimeObservationTargets.ALL : BaseTargets | _watchList.Targets;
+        RuntimeObservationTargets targets = Recorder.IsRecording ? RuntimeObservationTargets.ALL : BaseTargets | _watchList.Targets | RuleTargets;
 
         ObservationSnapshot snapshot;
         try
