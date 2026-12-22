@@ -51,8 +51,7 @@
 }
 
 .connect-servers,
-.connect-form,
-.connect-setup {
+.connect-form {
   box-sizing: border-box;
   width: min(100%, 30rem);
   min-width: 0;
@@ -148,53 +147,6 @@
   font-size: 16px;
 }
 
-.connect-setup {
-  grid-area: setup;
-  padding-block: 28px 40px;
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
-.connect-setup summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: var(--text-primary);
-  font-weight: 500;
-  cursor: pointer;
-  list-style: none;
-}
-
-.connect-setup summary::-webkit-details-marker {
-  display: none;
-}
-
-.connect-setup summary ::deep .ui-icon {
-  transition: transform 150ms ease;
-}
-
-.connect-setup[open] summary ::deep .ui-icon {
-  transform: rotate(90deg);
-}
-
-.connect-snippet {
-  margin: 12px 0;
-  padding: 16px;
-  overflow-x: auto;
-  border-radius: var(--radius);
-  background: #0b0d0e;
-  color: #eceff0;
-  font-family: var(--mono);
-  font-size: 12.5px;
-  line-height: 1.65;
-}
-
-.connect-code {
-  color: var(--text-primary);
-  font-family: var(--mono);
-}
-
 .connect-brand h1 span {
   display: block;
   animation: connect-rise 700ms cubic-bezier(.2, .7, .2, 1) 150ms both;
@@ -278,10 +230,6 @@
 
   .connect--managing .connect-servers {
     padding-top: calc(12px + env(safe-area-inset-top));
-  }
-
-  .connect-setup {
-    padding-bottom: 12px;
   }
 
   /* On the dark band the switch takes the band's colours. */

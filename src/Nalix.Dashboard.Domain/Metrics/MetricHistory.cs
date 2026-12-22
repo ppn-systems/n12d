@@ -22,27 +22,18 @@ public sealed class MetricHistory
     /// <summary>The most items a list can have and still be kept in full.</summary>
     public const int LongList = 32;
 
-    private const int MaxScalars = 4096;
-    private const int MaxItemValues = 2048;
-    private const int MaxFollowed = 16;
+    private const int MaxLongLists = 256;
 
     // A section counts as not measured once this many samples in a row lack it, plus the lateness of a busy browser.
     private const double MissedSamples = 3;
     private const double TimerSlackMs = 1000;
 
-    private readonly Dictionary<string, MetricSeries> _series = new(StringComparer.Ordinal);
-    private readonly MetricPathCache _paths = new((MaxScalars + MaxItemValues) * 2);
+    private readonly MetricSeriesSet _series;
+    private readonly FollowedMetrics _followed;
+    private readonly MetricPathCache _paths = new(MetricSeriesSet.MaxSeries * 2);
     private readonly HashSet<string> _longLists = new(StringComparer.Ordinal);
-    private readonly List<string> _followed = [];
-    private string[] _required = [];
-    private string[] _wanted = [];
     private readonly Dictionary<string, CounterRate> _counters = new(StringComparer.Ordinal);
     private readonly ProcessRates _rates = new();
-    private int _itemValues;
-    private long _previousAt;
-    private long _scalarsEvictedAt;
-    private long _itemsEvictedAt;
-    private double _gapMs;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MetricHistory"/> class.
@@ -52,31 +43,28 @@ public sealed class MetricHistory
     public MetricHistory(int capacity, MetricHistory? previous = null)
     {
         Capacity = capacity;
-        if (previous is not null)
-        {
-            _followed.AddRange(previous._followed);
-            Require(previous._required);
-        }
+        _followed = previous?._followed ?? new FollowedMetrics();
+        _series = new MetricSeriesSet(capacity, _followed, path => _counters.Remove(path));
     }
 
     /// <summary>Gets the samples kept per series.</summary>
     public int Capacity { get; }
 
     /// <summary>Gets the number of tracked series.</summary>
-    public int Count => _series.Count;
+    public int Count => _series.All.Count;
 
     /// <summary>Gets the time of the most recent snapshot in Unix milliseconds, or 0 before the first.</summary>
-    public long LatestTime { get; private set; }
+    public long LatestTime => _series.Time;
 
     /// <summary>Gets all series keyed by path.</summary>
-    public IReadOnlyDictionary<string, MetricSeries> Series => _series;
+    public IReadOnlyDictionary<string, MetricSeries> Series => _series.All;
 
     /// <summary>
     /// Gets a series by path.
     /// </summary>
     /// <param name="path">The metric path.</param>
     /// <returns>The series, or <see langword="null"/> when never recorded.</returns>
-    public MetricSeries? Get(string path) => _series.GetValueOrDefault(path);
+    public MetricSeries? Get(string path) => _series.All.GetValueOrDefault(path);
 
     /// <summary>
     /// Keeps the item a metric belongs to from now on, even if it is in a long list. The latest few are remembered.
@@ -85,14 +73,7 @@ public sealed class MetricHistory
     public void Follow(string path)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
-        _ = _followed.Remove(path);
-        if (_followed.Count >= MaxFollowed)
-        {
-            _followed.RemoveAt(0);
-        }
-
-        _followed.Add(path);
-        _wanted = [.. _followed.Union(_required)];
+        _followed.Open(path);
     }
 
     /// <summary>
@@ -102,8 +83,7 @@ public sealed class MetricHistory
     public void Require(IEnumerable<string> paths)
     {
         ArgumentNullException.ThrowIfNull(paths);
-        _required = [.. paths];
-        _wanted = [.. _followed.Union(_required)];
+        _followed.Require(paths);
     }
 
     /// <summary>
@@ -156,60 +136,57 @@ public sealed class MetricHistory
     public void Record(ObservationSnapshot snapshot, double intervalMs = 0)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        long t = snapshot.SampledAt;
-        LatestTime = t;
 
         // Samples never overlap, so a slow answer stretches the interval without anything having been left out.
-        _gapMs = intervalMs > 0 ? (MissedSamples * Math.Max(intervalMs, snapshot.RoundTripMs)) + TimerSlackMs : double.PositiveInfinity;
+        double gapMs = intervalMs > 0 ? (MissedSamples * Math.Max(intervalMs, snapshot.RoundTripMs)) + TimerSlackMs : double.PositiveInfinity;
+        _series.Begin(snapshot.SampledAt, gapMs);
 
         foreach (ReportNode section in snapshot.Root.Children)
         {
-            WALK(section, section.Name, t, isItem: false);
+            WALK(section, section.Name, isItem: false);
         }
 
-        ADD(MetricPaths.RoundTripMs, t, snapshot.RoundTripMs, isItem: false);
-        ADD(MetricPaths.PayloadBytes, t, snapshot.PayloadBytes, isItem: false);
+        _series.Add(MetricPaths.RoundTripMs, snapshot.RoundTripMs, isItem: false);
+        _series.Add(MetricPaths.PayloadBytes, snapshot.PayloadBytes, isItem: false);
         if (snapshot.Get(Sections.Process) is { } process)
         {
-            _rates.Update(process, t, (path, value) => ADD(path, t, value, isItem: false));
+            _rates.Update(process, snapshot.SampledAt, (path, value) => _series.Add(path, value, isItem: false));
         }
-
-        _previousAt = t;
     }
 
-    private void WALK(ReportNode node, string path, long t, bool isItem)
+    private void WALK(ReportNode node, string path, bool isItem)
     {
         switch (node.Kind)
         {
             case ReportNodeKind.Number:
-                ADD(path, t, node.Number, isItem);
+                _series.Add(path, node.Number, isItem);
                 break;
 
             case ReportNodeKind.Object:
                 bool isLong = IS_LONG_GROUP(node);
                 if (isLong)
                 {
-                    WALK_FOLLOWED(node, path, '.', t);
+                    WALK_FOLLOWED(node, path, '.');
                 }
 
                 foreach (ReportNode child in node.Children)
                 {
                     if (!isLong || !child.IsContainer)
                     {
-                        WALK(child, _paths.Join(path, child.Name, '.'), t, isItem);
+                        WALK(child, _paths.Join(path, child.Name, '.'), isItem);
                     }
                 }
 
                 break;
 
             case ReportNodeKind.Array when node.Children.Count > LongList:
-                WALK_FOLLOWED(node, path, '[', t);
+                WALK_FOLLOWED(node, path, '[');
                 break;
 
             case ReportNodeKind.Array:
                 foreach (ReportNode item in node.Children)
                 {
-                    WALK(item, _paths.Join(path, MetricPaths.ItemKey(item), '['), t, isItem: true);
+                    WALK(item, _paths.Join(path, MetricPaths.ItemKey(item), '['), isItem: true);
                 }
 
                 break;
@@ -220,15 +197,15 @@ public sealed class MetricHistory
     }
 
     // Finds the followed items by comparing keys, so no path is built for the hundreds nobody looks at.
-    private void WALK_FOLLOWED(ReportNode list, string path, char separator, long t)
+    private void WALK_FOLLOWED(ReportNode list, string path, char separator)
     {
-        if (_longLists.Count >= MaxFollowed * MaxFollowed)
+        if (_longLists.Count >= MaxLongLists)
         {
             _longLists.Clear();
         }
 
         _ = _longLists.Add(path);
-        foreach (string followed in _wanted)
+        foreach (string followed in _followed.Paths)
         {
             if (!IS_INSIDE(followed, path) || followed[path.Length] != separator)
             {
@@ -242,7 +219,7 @@ public sealed class MetricHistory
                 if (rest.StartsWith(key, StringComparison.Ordinal)
                     && (rest.Length == key.Length || rest[key.Length] == (separator == '[' ? ']' : '.')))
                 {
-                    WALK(item, _paths.Join(path, key, separator), t, isItem: true);
+                    WALK(item, _paths.Join(path, key, separator), isItem: true);
                     break;
                 }
             }
@@ -268,67 +245,4 @@ public sealed class MetricHistory
 
     private static bool IS_INSIDE(string path, string list)
         => path.Length > list.Length && path[list.Length] is '.' or '[' && path.StartsWith(list, StringComparison.Ordinal);
-
-    private void ADD(string path, long t, double value, bool isItem)
-    {
-        if (_series.TryGetValue(path, out MetricSeries? series))
-        {
-            // Two items with one key, or two followed metrics of one item: a sample has one value per path.
-            if (series.LatestTime != t)
-            {
-                series.Add(t, value, t - series.LatestTime > _gapMs);
-            }
-
-            return;
-        }
-
-        if (!HAS_ROOM(isItem, t) && !_wanted.Contains(path))
-        {
-            return;
-        }
-
-        series = new MetricSeries(path, isItem, Capacity);
-        _series.Add(path, series);
-        _itemValues += isItem ? 1 : 0;
-        series.Add(t, value);
-    }
-
-    // Values and items of lists have separate limits, so a list can never crowd out a section opened later. When one
-    // is reached, what has not been reported for longest makes room; what the previous sample had may still follow in this one.
-    private bool HAS_ROOM(bool isItem, long t)
-    {
-        int limit = isItem ? MaxItemValues : MaxScalars;
-        int count = isItem ? _itemValues : _series.Count - _itemValues;
-        if (count < limit)
-        {
-            return true;
-        }
-
-        ref long evictedAt = ref isItem ? ref _itemsEvictedAt : ref _scalarsEvictedAt;
-        if (evictedAt == t)
-        {
-            return false;
-        }
-
-        evictedAt = t;
-        List<MetricSeries> stale = [];
-        foreach (MetricSeries series in _series.Values)
-        {
-            if (series.IsItem == isItem && series.LatestTime < _previousAt && !_wanted.Contains(series.Path))
-            {
-                stale.Add(series);
-            }
-        }
-
-        stale.Sort(static (a, b) => a.LatestTime.CompareTo(b.LatestTime));
-        int removed = Math.Min(stale.Count, limit / 4);
-        for (int i = 0; i < removed; i++)
-        {
-            _ = _series.Remove(stale[i].Path);
-            _ = _counters.Remove(stale[i].Path);
-        }
-
-        _itemValues -= isItem ? removed : 0;
-        return removed > 0;
-    }
 }

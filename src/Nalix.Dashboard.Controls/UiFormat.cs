@@ -2,7 +2,6 @@
 // Licensed under the Apache License, Version 2.0.
 
 using System.Globalization;
-using System.Text;
 
 namespace Nalix.Dashboard.Controls;
 
@@ -43,7 +42,7 @@ public static class UiFormat
         {
             if (Math.Abs(rounded) < 1e15)
             {
-                return Grouped((long)rounded);
+                return UiDigits.Whole((long)rounded);
             }
 
             return NoNegativeZero(rounded).ToString("#,0", CultureInfo.InvariantCulture);
@@ -235,7 +234,7 @@ public static class UiFormat
         // DateTime ticks are a point in time; small tick counts stay plain numbers.
         if (name.EndsWith("Ticks", StringComparison.Ordinal) && value >= MinDateTicks && value < DateTime.MaxValue.Ticks)
         {
-            return Timestamp(new DateTimeOffset((long)value, TimeSpan.Zero));
+            return UiDigits.Timestamp(new DateTimeOffset((long)value, TimeSpan.Zero));
         }
 
         return Number(value);
@@ -267,9 +266,9 @@ public static class UiFormat
         }
 
         if (text.Length >= 20 && text[4] == '-' && text[10] == 'T'
-            && (TryReadUtc(text, out DateTimeOffset at) || DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out at)))
+            && (UiDigits.TryReadUtc(text, out DateTimeOffset at) || DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out at)))
         {
-            return at.Year is > 1 and < 9999 ? Timestamp(at) : Dash;
+            return at.Year is > 1 and < 9999 ? UiDigits.Timestamp(at) : Dash;
         }
 
         return text.Length >= 8 && text.Contains(':', StringComparison.Ordinal) && TimeSpan.TryParseExact(text, "c", CultureInfo.InvariantCulture, out TimeSpan span)
@@ -314,123 +313,8 @@ public static class UiFormat
         return Local(unixMilliseconds).ToString(to - from > MillisecondsPerHour ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
     }
 
-    /// <summary>
-    /// Turns a metric or property name into readable words: <c>TotalBytesSent</c> becomes
-    /// <c>Total bytes sent</c>, <c>IPAddress</c> becomes <c>IP address</c>, <c>max_depth</c> becomes <c>Max depth</c>.
-    /// </summary>
-    /// <param name="name">The identifier.</param>
-    /// <returns>The readable label.</returns>
-    public static string Humanize(string name)
-    {
-        if (string.IsNullOrEmpty(name))
-        {
-            return string.Empty;
-        }
-
-        // Transport names arrive as enum constants, which the word splitter would leave shouting.
-        if (s_names.TryGetValue(name, out string? known))
-        {
-            return known;
-        }
-
-        StringBuilder spaced = new(name.Length + 8);
-        for (int i = 0; i < name.Length; i++)
-        {
-            char current = name[i];
-            if (current == '_' || current == '-')
-            {
-                spaced.Append(' ');
-                continue;
-            }
-
-            if (i > 0 && char.IsUpper(current))
-            {
-                char previous = name[i - 1];
-                bool nextIsLower = i + 1 < name.Length && char.IsLower(name[i + 1]);
-                if (char.IsLower(previous) || char.IsDigit(previous) || (char.IsUpper(previous) && nextIsLower))
-                {
-                    spaced.Append(' ');
-                }
-            }
-
-            spaced.Append(current);
-        }
-
-        string[] words = spaced.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-        // The unit suffix is dropped because Auto() already renders it with the value ("Uptime" → "20.6 s",
-        // not "Uptime ms" → "20.6 s").
-        int count = words.Length;
-        if (count > 1 && s_unitSuffixes.Contains(words[count - 1]))
-        {
-            count--;
-        }
-
-        StringBuilder result = new(spaced.Length);
-        for (int w = 0; w < count; w++)
-        {
-            if (w > 0)
-            {
-                result.Append(' ');
-            }
-
-            string word = words[w];
-            result.Append(IsAcronym(word) ? word : s_acronyms.Contains(word) ? word.ToUpperInvariant() : word.ToLowerInvariant());
-        }
-
-        if (result.Length > 0)
-        {
-            result[0] = char.ToUpperInvariant(result[0]);
-        }
-
-        return result.ToString();
-    }
-
-    private static readonly Dictionary<string, string> s_names = new(StringComparer.Ordinal)
-    {
-        ["WEBSOCKET"] = "WebSocket",
-        ["WebSocket"] = "WebSocket",
-        ["DATAGRAM"] = "Datagram",
-        ["UtcNow"] = "Server time", // shown in local time, like every timestamp
-        ["LastHealthCheckTicks"] = "Last health check",
-        ["Throughput"] = "Average gets", // of an object pool, since the server started
-        ["CreationRate"] = "Average creation",
-        ["ThroughputMBps"] = "Average throughput",
-        ["TotalPackets"] = "Queued packets",
-        ["EWMARate"] = "Recent rate",
-        ["AverageTimeMs"] = "Average time since start",
-    };
-
     // Averages per second whose names do not say so.
     private static readonly HashSet<string> s_perSecond = new(StringComparer.Ordinal) { "Throughput", "CreationRate", "EWMARate" };
-
-    private static readonly HashSet<string> s_unitSuffixes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "Ms", "Bytes", "MB", "Seconds", "Days", "Percent", "MBps", "Utc", "Us", "Secs", "Permille",
-    };
-
-    private static readonly HashSet<string> s_acronyms = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "Os", "Cpu", "Gc", "Utc", "Id", "Ip", "Tcp", "Udp", "Ttl", "Url", "Io", "Api", "Ws", "Http", "Iocp", "Mtu", "Rtt", "Ewma", "P95", "P99",
-    };
-
-    private static bool IsAcronym(string word)
-    {
-        if (word.Length < 2)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < word.Length; i++)
-        {
-            if (!char.IsUpper(word[i]) && !char.IsDigit(word[i]))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 
     private static DateTime Local(long unixMilliseconds)
         => DateTimeOffset.FromUnixTimeMilliseconds(Math.Clamp(unixMilliseconds, MinUnixMilliseconds, MaxUnixMilliseconds)).ToLocalTime().DateTime;
@@ -440,96 +324,6 @@ public static class UiFormat
         => name.Contains("Bytes", StringComparison.Ordinal) && !name.EndsWith("PerSecond", StringComparison.Ordinal);
 
     internal static bool IsPerSecond(string name) => name.EndsWith("PerSecond", StringComparison.Ordinal) || s_perSecond.Contains(name);
-
-    private static string Timestamp(DateTimeOffset at)
-    {
-        DateTime local = at.LocalDateTime;
-        Span<char> text = stackalloc char[19];
-        "0000-00-00 00:00:00".CopyTo(text);
-        Put(text, 0, local.Year / 100);
-        Put(text, 2, local.Year % 100);
-        Put(text, 5, local.Month);
-        Put(text, 8, local.Day);
-        Put(text, 11, local.Hour);
-        Put(text, 14, local.Minute);
-        Put(text, 17, local.Second);
-        return new string(text);
-    }
-
-    // Tables format hundreds of whole numbers and times per sample. Written by hand, that costs a fraction of ToString
-    // with a format in the WASM interpreter.
-    private static string Grouped(long value)
-    {
-        Span<char> text = stackalloc char[24];
-        int start = text.Length;
-        long rest = Math.Abs(value);
-        int digits = 0;
-        do
-        {
-            if (digits > 0 && digits % 3 == 0)
-            {
-                text[--start] = ',';
-            }
-
-            (rest, long digit) = Math.DivRem(rest, 10);
-            text[--start] = (char)('0' + digit);
-            digits++;
-        }
-        while (rest > 0);
-
-        if (value < 0)
-        {
-            text[--start] = '-';
-        }
-
-        return new string(text[start..]);
-    }
-
-    // Reads the UTC times servers write, "2026-01-31T08:05:09.1234567Z" or with "+00:00". Anything else is left to the parser.
-    private static bool TryReadUtc(string text, out DateTimeOffset at)
-    {
-        at = default;
-        int end = text.EndsWith('Z') ? text.Length - 1 : text.EndsWith("+00:00", StringComparison.Ordinal) ? text.Length - 6 : 0;
-        if (end < 19 || text[4] != '-' || text[7] != '-' || text[10] != 'T' || text[13] != ':' || text[16] != ':' || (end > 19 && text[19] != '.'))
-        {
-            return false;
-        }
-
-        for (int i = 20; i < end; i++)
-        {
-            if (!char.IsAsciiDigit(text[i]))
-            {
-                return false;
-            }
-        }
-
-        int year = (Digits(text, 0) * 100) + Digits(text, 2);
-        int month = Digits(text, 5);
-        int day = Digits(text, 8);
-        int hour = Digits(text, 11);
-        int minute = Digits(text, 14);
-        int second = Digits(text, 17);
-        if (year < 1 || month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(year, month) || hour is < 0 or > 23 || minute is < 0 or > 59 || second is < 0 or > 59)
-        {
-            return false;
-        }
-
-        at = new DateTimeOffset(year, month, day, hour, minute, second, TimeSpan.Zero);
-        return true;
-    }
-
-    private static int Digits(string text, int start)
-    {
-        int tens = text[start] - '0';
-        int ones = text[start + 1] - '0';
-        return tens is < 0 or > 9 || ones is < 0 or > 9 ? -10_000 : (tens * 10) + ones;
-    }
-
-    private static void Put(Span<char> text, int start, int value)
-    {
-        text[start] = (char)('0' + (value / 10));
-        text[start + 1] = (char)('0' + (value % 10));
-    }
 
     private static double NoNegativeZero(double value) => value == 0 ? 0 : value;
 

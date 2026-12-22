@@ -1,4 +1,5 @@
 @inherits StoreComponent
+@using Nalix.Dashboard.Application.Connection
 @inject UiLanguage Language
 
 <div class="connect @(Managing ? "connect--managing" : null)">
@@ -37,32 +38,32 @@
                     @if (ShowList)
                     {
                         <UiField Label="@L["Srv_Name"]" For="name" Class="span-3" Hint="@L["Srv_NameHint"]">
-                            <UiTextInput Id="name" @bind-Value="_name" MaxLength="SavedServer.MaxNameLength" AutoComplete="off" />
+                            <UiTextInput Id="name" @bind-Value="_form.Name" MaxLength="SavedServer.MaxNameLength" AutoComplete="off" />
                         </UiField>
                     }
                     <UiField Label="@L["Connect_Host"]" For="host" Class="span-2">
-                        <UiTextInput Id="host" @ref="_hostInput" @bind-Value="_host" Placeholder="localhost" AutoComplete="url" />
+                        <UiTextInput Id="host" @ref="_hostInput" @bind-Value="_form.Host" Placeholder="localhost" AutoComplete="url" />
                     </UiField>
                     <UiField Label="@L["Connect_Port"]" For="port">
-                        <UiNumberInput Id="port" @bind-Value="_port" Min="1" Max="65535" />
+                        <UiNumberInput Id="port" @bind-Value="_form.Port" Min="1" Max="65535" />
                     </UiField>
                     <UiField Label="@L["Connect_Path"]" For="path" Class="span-2">
-                        <UiTextInput Id="path" @bind-Value="_path" Monospace="true" />
+                        <UiTextInput Id="path" @bind-Value="_form.Path" Monospace="true" />
                     </UiField>
                     <UiField Label="@L["Connect_Secure"]" For="tls">
-                        <UiSwitch Value="_tls" ValueChanged="SetTls" Label="wss://" />
+                        <UiSwitch @bind-Value="_form.UseTls" Label="wss://" />
                     </UiField>
                 }
                 <UiField Label="@L["Connect_Key"]" For="key" Class="span-3" Hint="@L["Connect_KeyHint"]" Error="@KeyError">
-                    <UiTextInput Id="key" @ref="_keyInput" @bind-Value="_key" Type="password" Monospace="true" AutoComplete="off" Placeholder="@(IsKeyStored ? L["Srv_KeyStored"].Value : "0123…cdef")" />
+                    <UiTextInput Id="key" @ref="_keyInput" @bind-Value="_form.Key" Type="password" Monospace="true" AutoComplete="off" Placeholder="@(IsKeyStored ? L["Srv_KeyStored"].Value : "0123…cdef")" />
                 </UiField>
             </div>
 
-            <p class="connect-url" aria-live="polite"><UiIcon Name="plug" Size="14" /> <span>@PreviewUrl</span></p>
+            <p class="connect-url" aria-live="polite"><UiIcon Name="plug" Size="14" /> <span>@Endpoint</span></p>
 
             @if (!UsesStoredKey)
             {
-                <UiSwitch @bind-Value="_remember" Label="@L["Connect_Remember"]" />
+                <UiSwitch @bind-Value="_form.RememberKey" Label="@L["Connect_Remember"]" />
             }
 
             @if (Store.Error is { } error && !Busy)
@@ -75,36 +76,12 @@
             </UiButton>
         </form>
     }
-    <details class="connect-setup">
-        <summary><UiIcon Name="chevron-right" Size="16" />@L["Setup_Title"]</summary>
-        <p>@L["Setup_Add"]</p>
-        <pre class="connect-snippet"><code>@ServerSnippet</code></pre>
-        <p>@L["Setup_Key"]</p>
-    </details>
+    <ServerSetup />
     <div class="connect-install"><InstallApp /></div>
 </div>
 
 @code {
-    private const string ServerSnippet = """
-        NetworkApplication.CreateBuilder()
-            .UseSecureConnections()
-            .UseSystemControl()
-            .UseObservability()
-            .MapWebSocket<DefaultProtocol>()
-                .OnPort(57207)
-                .WithPath("/ws/")
-                .Bind()
-            .Build();
-        """;
-
-    private string _host = "localhost";
-    private int _port = 443;
-    private string _path = "/ws/";
-    private bool _tls = true;
-    private string _key = string.Empty;
-    private bool _remember;
-    private string _name = string.Empty;
-    private bool _touched;
+    private readonly ServerForm _form = new();
     private bool _adding;
     private string? _pickedId;
     private string? _filledId;
@@ -133,27 +110,19 @@
 
     private bool CanGoBack => Managing && (Store.Status == ConnectionStatus.Connected || Store.IsReconnecting);
 
-    private SavedServer? Saved => Picked ?? Store.Servers.FirstOrDefault(s => s.Endpoint.IsSameAddress(Typed));
+    private SavedServer? Saved => Picked ?? Store.Servers.FirstOrDefault(s => s.Endpoint.IsSameAddress(_form.Endpoint));
 
     private bool IsKeyStored => Saved is { } saved && Store.HasKey(saved);
 
-    private bool UsesStoredKey => IsKeyStored && string.IsNullOrWhiteSpace(_key);
+    private bool UsesStoredKey => IsKeyStored && _form.IsKeyBlank;
 
-    private ServerEndpoint Typed => new()
-    {
-        Host = string.IsNullOrWhiteSpace(_host) ? "localhost" : _host.Trim(),
-        Port = (ushort)Math.Clamp(_port, 1, 65535),
-        Path = string.IsNullOrWhiteSpace(_path) ? "/" : _path.Trim(),
-        UseTls = _tls,
-    };
+    private ServerEndpoint Endpoint => Picked?.Endpoint ?? _form.Endpoint;
 
     private bool Busy => Store.Status is ConnectionStatus.Connecting or ConnectionStatus.Authorizing;
 
     private string StatusText => Store.Status == ConnectionStatus.Authorizing ? L["Status_Authorizing"] + "…" : L["Status_Connecting"] + "…";
 
-    private string? KeyError => _touched && !IsKeyValid && !UsesStoredKey ? L["Connect_KeyError"].Value : null;
-
-    private bool IsKeyValid => _key.Trim().Length == 64 && Convert.FromHexString(_key.Trim(), stackalloc byte[32], out _, out _) == System.Buffers.OperationStatus.Done;
+    private string? KeyError => _form.IsKeyRefused && !UsesStoredKey ? L["Connect_KeyError"].Value : null;
 
     /// <inheritdoc/>
     protected override void OnInitialized()
@@ -164,8 +133,11 @@
             _pickedId = PickId;
             _adding = PickId is null && Store.Servers.Count == 1;
             _focus = _adding || PickId is not null;
-            _host = string.Empty;
-            Fill(Picked);
+            _form.Host = string.Empty;
+            if (Picked is { } picked)
+            {
+                Fill(picked);
+            }
         }
     }
 
@@ -204,26 +176,17 @@
         }
     }
 
-    private string PreviewUrl => (Picked?.Endpoint ?? Typed).ToString();
-
-    private void Fill(SavedServer? server)
+    private void Fill(SavedServer server)
     {
-        _key = string.Empty;
-        _touched = false;
-        if (server is not null)
-        {
-            _filledId = server.Id;
-            (_host, _port, _path, _tls) = (server.Endpoint.Host, server.Endpoint.Port, server.Endpoint.Path, server.Endpoint.UseTls);
-            _remember = server.RememberKey;
-        }
+        _filledId = server.Id;
+        _form.Fill(server);
     }
 
     private void Add()
     {
         _adding = true;
         _focus = true;
-        (_name, _host, _port, _path, _tls, _remember) = (string.Empty, string.Empty, 443, "/ws/", true, false);
-        Fill(null);
+        _form.Clear();
     }
 
     private async Task PickAsync(SavedServer server)
@@ -253,30 +216,18 @@
         }
     }
 
-    // Flipping Secure moves the port between the standard 443 and 80 when it is still on the other standard one.
-    private void SetTls(bool value)
-    {
-        _tls = value;
-        _port = (value, _port) switch
-        {
-            (true, 80) => 443,
-            (false, 443) => 80,
-            _ => _port,
-        };
-    }
-
     private Task SetLanguage(string code) => Store.UpdateSettingsAsync(Store.Settings with { Language = code });
 
     private async Task ConnectAsync()
     {
-        _touched = true;
-        if (Busy || !(IsKeyValid || UsesStoredKey))
+        _form.Submit();
+        if (Busy || !(_form.IsKeyValid || UsesStoredKey))
         {
             return;
         }
 
         await OpenAsync(UsesStoredKey && Saved is { } saved
             ? Store.SwitchAsync(saved.Id)
-            : Store.ConnectAsync(Picked?.Endpoint ?? Typed, _key.Trim(), _remember, _name));
+            : Store.ConnectAsync(Endpoint, _form.Key, _form.RememberKey, _form.Name));
     }
 }

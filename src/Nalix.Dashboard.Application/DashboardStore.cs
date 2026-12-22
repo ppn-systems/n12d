@@ -17,8 +17,8 @@ using Nalix.Observability.Contracts;
 namespace Nalix.Dashboard.Application;
 
 /// <summary>
-/// The facade the views bind to: it holds the observed state and coordinates the connection supervisor,
-/// the sampling loop, the watch list and the recorder.
+/// The facade the views bind to: it coordinates the connection supervisor, the saved servers, the sampling loop,
+/// the watch list, the kept samples and the recorder, and says what changed.
 /// </summary>
 /// <remarks>
 /// Each tick sends ONE request whose target mask is the union of what the open views watch, the overview
@@ -36,9 +36,8 @@ public sealed class DashboardStore : IAsyncDisposable
     private readonly ConnectionSupervisor _supervisor;
     private readonly SamplingLoop _loop;
     private readonly SectionWatchList _watchList = new();
-    private readonly Dictionary<string, ReportNode> _sections = new(StringComparer.Ordinal);
-    private HashSet<string> _knownKeys = new(StringComparer.Ordinal);
-    private ServerList _servers = new();
+    private readonly SampleArchive _samples = new();
+    private readonly ServerDirectory _servers;
     private string? _sampledId;
     private int _opening;
     private bool _initialized;
@@ -53,6 +52,7 @@ public sealed class DashboardStore : IAsyncDisposable
     {
         _snapshots = snapshots;
         _settingsStore = settingsStore;
+        _servers = new ServerDirectory(settingsStore);
         _loop = new SamplingLoop(SAMPLE_ONCE);
         _supervisor = new ConnectionSupervisor(connection, Log, ReconnectPolicy.Default);
         _supervisor.Changed += () => NOTIFY(StoreChange.Connection);
@@ -62,7 +62,6 @@ public sealed class DashboardStore : IAsyncDisposable
             SampleCount = 0;
             START_LOOP();
         };
-        History = new MetricHistory(Settings.HistorySize);
     }
 
     /// <summary>Raised after any state change; handlers must marshal to their render context.</summary>
@@ -80,27 +79,6 @@ public sealed class DashboardStore : IAsyncDisposable
     /// <summary>Gets the current preferences.</summary>
     public DashboardSettings Settings { get; private set; } = new();
 
-    /// <summary>Gets the sections that the user's limits need, sampled whichever view is open.</summary>
-    private RuntimeObservationTargets RuleTargets
-    {
-        get
-        {
-            RuntimeObservationTargets targets = RuntimeObservationTargets.NONE;
-            foreach (MetricRule rule in Settings.Rules)
-            {
-                if (rule.Enabled && Sections.FindByMetric(rule.Metric) is { } section)
-                {
-                    targets |= section.Target;
-                }
-            }
-
-            return targets;
-        }
-    }
-
-    // A limit is checked even if its metric is in a list too long to be kept in full.
-    private IEnumerable<string> RuleMetrics => Settings.Rules.Where(static rule => rule.Enabled).Select(static rule => rule.Metric);
-
     /// <summary>Gets the saved servers.</summary>
     public IReadOnlyList<SavedServer> Servers => _servers.Items;
 
@@ -117,7 +95,7 @@ public sealed class DashboardStore : IAsyncDisposable
     public bool IsPaused => _loop.IsPaused;
 
     /// <summary>Gets the per-metric history.</summary>
-    public MetricHistory History { get; private set; }
+    public MetricHistory History => _samples.History;
 
     /// <summary>Gets the recorder.</summary>
     public MetricRecorder Recorder { get; } = new();
@@ -126,7 +104,7 @@ public sealed class DashboardStore : IAsyncDisposable
     public EventLog Log { get; } = new();
 
     /// <summary>Gets the most recent snapshot.</summary>
-    public ObservationSnapshot? Latest { get; private set; }
+    public ObservationSnapshot? Latest => _samples.Latest;
 
     /// <summary>Gets the number of successful samples since connecting.</summary>
     public long SampleCount { get; private set; }
@@ -139,7 +117,7 @@ public sealed class DashboardStore : IAsyncDisposable
     public ReportNode? GetSection(SectionInfo section)
     {
         ArgumentNullException.ThrowIfNull(section);
-        return _sections.GetValueOrDefault(section.Key);
+        return _samples.Section(section.Key);
     }
 
     /// <summary>
@@ -155,11 +133,11 @@ public sealed class DashboardStore : IAsyncDisposable
 
         _initialized = true;
         Settings = (await _settingsStore.LoadAsync()).Normalize();
-        History = CREATE_HISTORY();
+        _samples.Reset(Settings);
         NOTIFY(StoreChange.All);
 
-        await READ_SERVERS();
-        Server = _servers.Find(_servers.CurrentId);
+        await _servers.ReadAsync();
+        Server = _servers.Current;
         NOTIFY(StoreChange.All);
 
         if (Server is { } server && HasKey(server))
@@ -174,7 +152,7 @@ public sealed class DashboardStore : IAsyncDisposable
     public bool HasKey(SavedServer server)
     {
         ArgumentNullException.ThrowIfNull(server);
-        return _knownKeys.Contains(server.Id);
+        return _servers.HasKey(server.Id);
     }
 
     /// <summary>
@@ -201,9 +179,7 @@ public sealed class DashboardStore : IAsyncDisposable
             return false;
         }
 
-        // Known at once: the user may switch away before the browser has stored it.
-        _ = _knownKeys.Add(server.Id);
-        await _settingsStore.SaveKeyAsync(server.Id, accessKey.Hex, rememberKey);
+        await _servers.SaveKeyAsync(server, accessKey);
         await EDIT_SERVERS(servers => servers.Put(server) with { CurrentId = server.Id });
         return true;
     }
@@ -220,9 +196,8 @@ public sealed class DashboardStore : IAsyncDisposable
             return false;
         }
 
-        if (!AccessKey.TryParse(await _settingsStore.LoadKeyAsync(serverId), out AccessKey? key))
+        if (await _servers.LoadKeyAsync(serverId) is not { } key)
         {
-            _ = _knownKeys.Remove(serverId);
             NOTIFY(StoreChange.Connection);
             return false;
         }
@@ -255,7 +230,7 @@ public sealed class DashboardStore : IAsyncDisposable
             RESET(null);
         }
 
-        await _settingsStore.SaveKeyAsync(serverId, null, remember: false);
+        await _servers.ForgetKeyAsync(serverId);
         await EDIT_SERVERS(servers => servers.Remove(serverId));
     }
 
@@ -269,8 +244,7 @@ public sealed class DashboardStore : IAsyncDisposable
         await CLOSE();
         if (id is not null)
         {
-            _ = _knownKeys.Remove(id);
-            await _settingsStore.SaveKeyAsync(id, null, remember: false);
+            await _servers.ForgetKeyAsync(id);
             NOTIFY(StoreChange.Connection);
         }
     }
@@ -317,12 +291,7 @@ public sealed class DashboardStore : IAsyncDisposable
         Settings = settings.Normalize();
         await _settingsStore.SaveAsync(Settings);
 
-        if (Settings.HistorySize != previous.HistorySize)
-        {
-            History = new MetricHistory(Settings.HistorySize, History);
-        }
-
-        History.Require(RuleMetrics);
+        _samples.Apply(Settings);
 
         if (Settings.IntervalMs != previous.IntervalMs && Status == ConnectionStatus.Connected)
         {
@@ -357,7 +326,7 @@ public sealed class DashboardStore : IAsyncDisposable
     /// <summary>Clears the metric history.</summary>
     public void ClearHistory()
     {
-        History = new MetricHistory(Settings.HistorySize, History);
+        _samples.ClearHistory();
         NOTIFY(StoreChange.Samples);
     }
 
@@ -366,13 +335,6 @@ public sealed class DashboardStore : IAsyncDisposable
     {
         await _supervisor.DisposeAsync();
         _loop.Dispose();
-    }
-
-    private MetricHistory CREATE_HISTORY()
-    {
-        MetricHistory history = new(Settings.HistorySize);
-        history.Require(RuleMetrics);
-        return history;
     }
 
     private void START_LOOP() => _loop.Start(TimeSpan.FromMilliseconds(Settings.IntervalMs));
@@ -415,34 +377,14 @@ public sealed class DashboardStore : IAsyncDisposable
             StopRecording();
         }
 
-        Latest = null;
         SampleCount = 0;
-        _sections.Clear();
-        History = CREATE_HISTORY();
+        _samples.Reset(Settings);
         NOTIFY(StoreChange.All);
     }
 
-    private async Task READ_SERVERS()
-    {
-        ServerList servers = await _settingsStore.LoadServersAsync();
-        HashSet<string> known = new(StringComparer.Ordinal);
-        foreach (SavedServer server in servers.Items)
-        {
-            if (AccessKey.TryParse(await _settingsStore.LoadKeyAsync(server.Id), out _))
-            {
-                _ = known.Add(server.Id);
-            }
-        }
-
-        _servers = servers;
-        _knownKeys = known;
-    }
-
-    // Another tab may have changed the list since it was read, so every edit starts from what is stored.
     private async Task EDIT_SERVERS(Func<ServerList, ServerList> edit)
     {
-        await _settingsStore.SaveServersAsync(edit(await _settingsStore.LoadServersAsync()));
-        await READ_SERVERS();
+        await _servers.EditAsync(edit);
         Server = _servers.Find(Server?.Id) ?? Server;
         NOTIFY(StoreChange.Connection);
     }
@@ -450,7 +392,7 @@ public sealed class DashboardStore : IAsyncDisposable
     private async Task SAMPLE_ONCE(CancellationToken ct)
     {
         int opening = _opening;
-        RuntimeObservationTargets targets = Recorder.IsRecording ? RuntimeObservationTargets.ALL : BaseTargets | _watchList.Targets | RuleTargets;
+        RuntimeObservationTargets targets = Recorder.IsRecording ? RuntimeObservationTargets.ALL : BaseTargets | _watchList.Targets | LimitNeeds.Targets(Settings.Rules);
 
         ObservationSnapshot snapshot;
         try
@@ -478,22 +420,11 @@ public sealed class DashboardStore : IAsyncDisposable
             return;
         }
 
-        ACCEPT(snapshot);
+        SampleCount++;
+        _samples.Add(snapshot, Settings.IntervalMs);
+        Recorder.Capture(History, snapshot);
         _supervisor.ReportSuccess();
         NOTIFY(StoreChange.Samples);
-    }
-
-    private void ACCEPT(ObservationSnapshot snapshot)
-    {
-        Latest = snapshot;
-        SampleCount++;
-        foreach (ReportNode section in snapshot.Root.Children)
-        {
-            _sections[section.Name] = section;
-        }
-
-        History.Record(snapshot, Settings.IntervalMs);
-        Recorder.Capture(History, snapshot);
     }
 
     private void NOTIFY(StoreChange change) => Changed?.Invoke(change);

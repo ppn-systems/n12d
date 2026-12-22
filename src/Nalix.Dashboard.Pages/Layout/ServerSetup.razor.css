@@ -1,0 +1,51 @@
+.server-setup {
+  box-sizing: border-box;
+  grid-area: setup;
+  width: min(100%, 30rem);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.server-setup summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--text-primary);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.server-setup summary::-webkit-details-marker {
+  display: none;
+}
+
+.server-setup summary ::deep .ui-icon {
+  transition: transform 150ms ease;
+}
+
+.server-setup[open] summary ::deep .ui-icon {
+  transform: rotate(90deg);
+}
+
+.server-snippet {
+  margin: 12px 0;
+  padding: 16px;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: #0b0d0e;
+  color: #eceff0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+@media (max-width: 860px) {
+  .server-setup {
+    padding-bottom: 12px;
+  }
+}
