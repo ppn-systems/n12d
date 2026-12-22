@@ -55,9 +55,12 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 | `IRecordingExporter` | `CsvRecordingExporter` |
 | `IHistoryDocuments` (`IHistoryDocument`) | `HistoryDocuments` (Excel, CSV, JSON) |
 | `ISettingsStore`, `IFileSaver` (`IFileDraft`) | `BrowserSettingsStore`, `BrowserFileSaver` |
+| `INotificationCenter` | `BrowserNotificationCenter` |
 
 `DashboardStore` is a facade. The work is in `ConnectionSupervisor` (status, reconnect), `SamplingLoop` (timer),
-`SectionWatchList` (which sections the open views need) and `MetricRecorder`.
+`SectionWatchList` (which sections the open views need) and `MetricRecorder`. Two use cases read the store from outside:
+`HealthMonitor` (one shared analysis of the samples, on demand and at most every 5 s; with a long history less often, so that it
+takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
 
 ## Data flow
 
@@ -80,8 +83,8 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 
 ## Diagnostics and limits
 
-`DiagnosticsAnalyzer` runs over the kept samples when a view asks for it (every 5 to 10 s, never per sample) and returns
-`DiagnosticFinding`s: spikes, trends, and breaches of the user's limits.
+`DiagnosticsAnalyzer` runs over the kept samples when a view or the notifications ask `HealthMonitor` for it (every 5 s at
+most, never per sample, one result for all) and returns `DiagnosticFinding`s: spikes, trends, and breaches of the user's limits.
 
 **What is found without being asked.** `MetricWatch` lists the watched metrics with every limit, and nothing else decides a
 severity.
@@ -91,8 +94,8 @@ severity.
   unusual a value is never decides by itself; bursts of allocation, traffic, GC or connections are `Info`, and so is memory
   climbing in the first five minutes of a server.
 - A metric has one finding per incident; repeats within two minutes are folded, and all bursts of a metric are one row with
-  their number and peak. `At` is when it was last seen and `Since` when it began, as
-  far as the kept samples show; both can move, so neither identifies an incident.
+  their number and peak. `At` is when it was last seen and `Since` when it began, as far as the kept samples show; both can
+  move, so neither identifies an incident.
 - `HealthVerdict` counts what was seen in the last two minutes. Diagnostics lists the rest as earlier.
 - `DiagnosticsAnalyzerTests` runs a simulated server: calm must be healthy for 100 seeds, and each kind of trouble must be
   found in time. A new watch has to pass both.
@@ -186,6 +189,34 @@ with `Language.resx` and `Language.vi.resx`, and components read `L["Key"]` from
 - Server fields go through `FieldNames`: `Fields.vi.resx` where it has the name, otherwise the English words of the name itself.
 - To add a language, add it to `UiLanguage.Supported`, add its `.xx.resx` files and list them in the two project files.
   `LocalizationTests` fails on a missing key or a different placeholder.
+
+## Notifications
+
+Off by default (`DashboardSettings.Notifications`). They are local notifications of the browser: there is no push service, so the
+page has to stay open.
+
+- `AlertWatcher` (`Application/Alerts`) follows the store on every page and raises an `Alert` while the page is hidden. What happens
+  while it is visible counts as seen. It asks `Domain/Alerts` for every decision; the numbers are in `AlertPolicy`.
+- `IncidentTracker` decides which findings are news: critical ones of any `FindingKind` that were seen since the last analysis.
+  That they last is up to the analysis. A limit that is no longer breached is never news. A metric is one incident until it was
+  quiet for 10 minutes; `Since` cannot tell, because it moves on when the start of a long incident leaves the kept history.
+- `AttentionBudget` allows 4 loud notifications an hour for findings, and 4 for the connection; what is held back joins the next
+  one. Further metrics within a minute join without a sound.
+- `SettlingPeriod`: what is seen in the first 30 samples after connecting or switching servers, or after a gap of more than 90 s,
+  is passed over. What still goes on afterwards is told then.
+- `LossTracker`: a lost connection is told after 30 s, with the next attempt to reconnect. Slow answers are no loss; it
+  takes a closed socket or three failed samples in a row.
+- `AlertNotifier` (`Pages/Layout`) and `AlertText` put the alert into words. A server has one notification for findings and one
+  for its connection, replaced by `tag`. All go away when the page is visible.
+- `js/notifications.js` asks for permission and hands the notification to the service worker, since Android has no
+  `new Notification`. Both workers import `js/notification-click.js`: a click brings back the tab that sent it and moves there
+  without a reload, or opens a new one.
+
+Hidden pages: Chromium 159 lets a chained timer of a page fire once a minute after 5 minutes in the background. Sampling and
+reconnecting are not affected, because their timers start from network events: 60 samples a minute over 8 hidden minutes,
+a lost connection told after about 35 s (with that grace period cut to 10 s for the test). Keep it that way: do not add a timer that restarts itself. What cannot
+be avoided is a frozen page: phones, sleeping computers and the energy savers of browsers stop it completely, and it goes on when
+woken. Firefox, Safari and real phones have not been measured.
 
 ## Installing, offline and updates
 

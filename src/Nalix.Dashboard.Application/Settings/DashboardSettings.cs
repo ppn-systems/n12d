@@ -25,6 +25,9 @@ public sealed record DashboardSettings
     /// <summary>Gets the limits the user set. They apply to whichever server is connected.</summary>
     public IReadOnlyList<MetricRule> Rules { get; init; } = [];
 
+    /// <summary>Gets a value indicating whether to notify about serious problems while the dashboard is hidden.</summary>
+    public bool Notifications { get; init; }
+
     /// <summary>Brings every value into the range the dashboard supports.</summary>
     /// <returns>The settings, with the interval and history size clamped and unusable rules dropped.</returns>
     public DashboardSettings Normalize() => this with
