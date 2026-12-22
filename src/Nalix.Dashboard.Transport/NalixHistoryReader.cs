@@ -1,6 +1,7 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using Nalix.Abstractions.Exceptions;
 using Nalix.Abstractions.Networking.Protocols;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Domain.History;
@@ -34,8 +35,17 @@ public sealed class NalixHistoryReader(NalixObservabilityConnection connection) 
             : HistoryCodec.ReadSeries(await QUERY(HistoryCodec.WriteQuery(from, to, points, metrics), ct), metrics);
     }
 
-    private Task<byte[]> QUERY(ReadOnlyMemory<byte> query, CancellationToken ct)
-        => connection.ExchangeAsync((session, timeoutMs) => SEND(session, timeoutMs, query, ct), ct);
+    private async Task<byte[]> QUERY(ReadOnlyMemory<byte> query, CancellationToken ct)
+    {
+        try
+        {
+            return await connection.ExchangeAsync((session, timeoutMs) => SEND(session, timeoutMs, query, ct), ct);
+        }
+        catch (NetworkException)
+        {
+            throw new ObservabilityException(new Notice(NoticeCode.AnswerLost));
+        }
+    }
 
     private static async Task<byte[]> SEND(WebSocketSession session, int timeoutMs, ReadOnlyMemory<byte> query, CancellationToken ct)
     {

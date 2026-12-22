@@ -49,4 +49,15 @@ public static class MetricPaths
 
         return item.Name;
     }
+
+    /// <summary>Gets the field at the end of a path, which names the value and its unit.</summary>
+    /// <param name="path">The metric path, for example <c>Process.WorkingSetBytes</c>.</param>
+    /// <returns>The field, for example <c>WorkingSetBytes</c>.</returns>
+    public static string FieldOf(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+
+        // The name of a table row may hold dots itself, but it never comes after the last bracket.
+        return path[(path.LastIndexOf('.') + 1)..];
+    }
 }

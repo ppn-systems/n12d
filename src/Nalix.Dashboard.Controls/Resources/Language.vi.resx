@@ -17,4 +17,5 @@
   <data name="Table_Rows" xml:space="preserve"><value>{0} dòng</value></data>
   <data name="Table_Matches" xml:space="preserve"><value>{0}/{1} dòng</value></data>
   <data name="Table_NoMatch" xml:space="preserve"><value>Không thấy “{1}” trong {0} dòng đã nhận.</value></data>
+  <data name="Close" xml:space="preserve"><value>Đóng</value></data>
 </root>

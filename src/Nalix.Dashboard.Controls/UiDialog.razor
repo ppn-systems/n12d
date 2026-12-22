@@ -1,0 +1,117 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IStringLocalizer<Resources.Language> L
+
+@* Always in the page: the browser gives the focus back only to a dialog that is closed, not to one that is taken away. *@
+<dialog class="ui-dialog @Class" @ref="_dialog" aria-labelledby="@_titleId">
+    @if (Open)
+    {
+        <div class="ui-dialog__panel">
+            <header class="ui-dialog__header">
+                <h2 class="ui-dialog__title" id="@_titleId" tabindex="-1" autofocus>@Title</h2>
+                @if (Dismissible)
+                {
+                    <button type="button" class="ui-dialog__close" aria-label="@L["Close"]" @onclick="OnClose"><UiIcon Name="close" Size="18" /></button>
+                }
+            </header>
+            <div class="ui-dialog__body">@ChildContent</div>
+            @if (Footer is not null)
+            {
+                <footer class="ui-dialog__footer">@Footer</footer>
+            }
+        </div>
+    }
+</dialog>
+
+@code {
+    private readonly string _titleId = "ui-dialog-" + Guid.NewGuid().ToString("N")[..8];
+    private ElementReference _dialog;
+    private DotNetObjectReference<UiDialog>? _self;
+    private IJSObjectReference? _attached;
+    private bool _shown;
+    private bool _locked;
+    private bool _disposed;
+
+    /// <summary>Gets or sets a value indicating whether the dialog is open.</summary>
+    [Parameter] public bool Open { get; set; }
+
+    /// <summary>Raised when the user closes the dialog: with the button, Escape or a tap beside it. The parent then sets <see cref="Open"/>.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the user may close the dialog; off while it does something that has its own way to stop.</summary>
+    [Parameter] public bool Dismissible { get; set; } = true;
+
+    /// <summary>Gets or sets the title.</summary>
+    [EditorRequired]
+    [Parameter] public string Title { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the content, which scrolls when it is long.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Gets or sets the actions, which stay in view.</summary>
+    [Parameter] public RenderFragment? Footer { get; set; }
+
+    /// <summary>Gets or sets extra CSS classes for the root element.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>Moves the focus to the title and scrolls to the top, for content that was exchanged.</summary>
+    /// <returns>A task completing when focused.</returns>
+    public async ValueTask RestartAsync()
+    {
+        if (_attached is not null)
+        {
+            await _attached.InvokeVoidAsync("restart");
+        }
+    }
+
+    /// <summary>Called by the script when the browser wants to close the dialog or has closed it.</summary>
+    /// <returns>A task.</returns>
+    [JSInvokable]
+    public Task Dismissed() => Open && !_disposed ? OnClose.InvokeAsync() : Task.CompletedTask;
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_attached is not null)
+        {
+            await _attached.InvokeVoidAsync("detach");
+            await _attached.DisposeAsync();
+        }
+
+        _self?.Dispose();
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Open && _attached is null && _self is null)
+        {
+            _self = DotNetObjectReference.Create(this);
+            await using IJSObjectReference module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Nalix.Dashboard.Controls/js/dialog.js");
+            if (_disposed)
+            {
+                return;
+            }
+
+            _attached = await module.InvokeAsync<IJSObjectReference>("attach", _dialog, _self);
+        }
+
+        if (_attached is null || _disposed)
+        {
+            return;
+        }
+
+        if (_locked == Dismissible)
+        {
+            _locked = !Dismissible;
+            await _attached.InvokeVoidAsync("lock", _locked);
+        }
+
+        if (Open != _shown)
+        {
+            _shown = Open;
+            await _attached.InvokeVoidAsync(Open ? "open" : "close");
+        }
+    }
+}

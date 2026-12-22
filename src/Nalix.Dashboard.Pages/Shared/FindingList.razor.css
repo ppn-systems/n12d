@@ -32,7 +32,12 @@
   overflow-wrap: anywhere;
 }
 
+.findings.is-past .finding-body {
+  color: var(--text-secondary);
+}
+
 .finding-time {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 

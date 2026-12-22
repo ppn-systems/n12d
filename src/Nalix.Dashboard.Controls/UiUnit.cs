@@ -21,9 +21,11 @@ public sealed record UiUnit(string Symbol, double Factor, params string[] Aliase
     private static readonly UiUnit[] s_byteRate = BYTES(1, "/s");
     private static readonly UiUnit[] s_mebibyteRate = BYTES(Mebi, "/s");
     private static readonly UiUnit[] s_milliseconds = DURATIONS(1);
+    private static readonly UiUnit[] s_microseconds = DURATIONS(0.001);
     private static readonly UiUnit[] s_seconds = DURATIONS(1000d);
     private static readonly UiUnit[] s_days = DURATIONS(86_400_000d);
     private static readonly UiUnit[] s_percent = [new("%", 1)];
+    private static readonly UiUnit[] s_permille = [new("%", 10)]; // read and written as a percentage
     private static readonly UiUnit[] s_rate = [new("/s", 1)];
     private static readonly UiUnit[] s_plain = [new(string.Empty, 1)];
 
@@ -35,13 +37,15 @@ public sealed record UiUnit(string Symbol, double Factor, params string[] Aliase
         ArgumentNullException.ThrowIfNull(name);
         return ENDS(name, "BytesPerSecond") ? s_byteRate
             : ENDS(name, "MBps") ? s_mebibyteRate
-            : ENDS(name, "Bytes") ? s_bytes
+            : UiFormat.IsByteCount(name) ? s_bytes
             : ENDS(name, "MB") ? s_mebibytes
             : ENDS(name, "Ms") ? s_milliseconds
-            : ENDS(name, "Seconds") ? s_seconds
+            : ENDS(name, "Us") ? s_microseconds
+            : ENDS(name, "Seconds") || ENDS(name, "Secs") ? s_seconds
             : ENDS(name, "Days") ? s_days
-            : name.Contains("Percent", StringComparison.Ordinal) || ENDS(name, "HitRate") || ENDS(name, "RejectionRate") ? s_percent
-            : ENDS(name, "PerSecond") ? s_rate
+            : name.Contains("Percent", StringComparison.Ordinal) || ENDS(name, "HitRate") || ENDS(name, "RejectionRate") || ENDS(name, "CpuThreshold") ? s_percent
+            : ENDS(name, "Permille") ? s_permille
+            : UiFormat.IsPerSecond(name) ? s_rate
             : s_plain;
     }
 

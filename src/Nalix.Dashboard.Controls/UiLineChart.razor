@@ -26,18 +26,18 @@
                     <span class="uilc__legend-value">@Format(limit.Value)</span>
                 </span>
             }
-            <span class="uilc__time">@UiFormat.Time(_pointed ?? _end)</span>
+            <span class="uilc__time">@UiFormat.Moment(_pointed ?? _end, _start, _end)</span>
         </figcaption>
         <div class="uilc__plot" style="height: @(Height)px">
             <div class="uilc__canvas" data-plot tabindex="0" role="img" aria-label="@(AriaLabel ?? L["LineChart"])">
                 <svg class="uilc__svg" viewBox="0 0 @UiTracer.Size @UiTracer.Size" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                     @for (int s = 0; s < Series.Count; s++)
                     {
-                        <polygon class="uilc__area" points="@_traces[s].Area" style="fill: @Series[s].Color" />
+                        <path class="uilc__area" d="@_traces[s].Area" style="fill: @Series[s].Color" />
                     }
                     @for (int s = 0; s < Series.Count; s++)
                     {
-                        <polyline class="uilc__line" points="@_traces[s].Line" style="stroke: @Series[s].Color" vector-effect="non-scaling-stroke" />
+                        <path class="uilc__line" d="@_traces[s].Line" style="stroke: @Series[s].Color" vector-effect="non-scaling-stroke" />
                     }
                     @foreach (UiChartLimit limit in Limits)
                     {
@@ -58,9 +58,9 @@
             </div>
         </div>
         <div class="uilc__xaxis" aria-hidden="true">
-            <span>@UiFormat.Time(_start)</span>
-            <span>@UiFormat.Time(_start + ((_end - _start) / 2))</span>
-            <span>@UiFormat.Time(_end)</span>
+            <span>@UiFormat.Moment(_start, _start, _end)</span>
+            <span>@UiFormat.Moment(_start + ((_end - _start) / 2), _start, _end)</span>
+            <span>@UiFormat.Moment(_end, _start, _end)</span>
         </div>
     }
 </figure>
@@ -150,7 +150,7 @@
 
         for (int s = 0; s < _traces.Length; s++)
         {
-            _traces[s] = _tracer.Trace(Series[s].Times.Span, Series[s].Values.Span, _start, _end, _axis, MaxPoints);
+            _traces[s] = _tracer.Trace(Series[s].Times.Span, Series[s].Values.Span, _start, _end, _axis, MaxPoints, Series[s].Breaks.Span);
         }
     }
 

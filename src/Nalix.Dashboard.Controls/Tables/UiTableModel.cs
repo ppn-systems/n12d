@@ -118,7 +118,7 @@ internal sealed class UiTableModel
         bool isNew = _names.Count == 0 || named != Columns.IsNamed || rows.Count <= MeasuredAtOnce * 2;
         MEASURE(isNew ? 0 : _next, isNew ? rows.Count : _next + MeasuredAtOnce, named, isNew);
         ARRANGE();
-        if (IsHeld && SortColumn is not null)
+        if (IsHeld && (SortColumn is not null || IS_REORDERED(before, orderBefore.AsSpan(0, countBefore))))
         {
             HOLD(before, orderBefore.AsSpan(0, countBefore));
         }
@@ -280,6 +280,38 @@ internal sealed class UiTableModel
             int result = COMPARE(cells[a], cells[b], descending);
             return result != 0 ? result : a.CompareTo(b);
         });
+    }
+
+    // Rows that come and go leave the others in their order. A pool that turns unhealthy does not: it is sent first.
+    private bool IS_REORDERED(IReadOnlyList<ReportNode> before, ReadOnlySpan<int> orderBefore)
+    {
+        int same = 0;
+        while (same < Count && same < orderBefore.Length && string.Equals(KEY(before[orderBefore[same]]), KEY(Row(same)), StringComparison.Ordinal))
+        {
+            same++;
+        }
+
+        Dictionary<string, int> positions = new(StringComparer.Ordinal);
+        for (int i = same; i < orderBefore.Length; i++)
+        {
+            _ = positions.TryAdd(KEY(before[orderBefore[i]]), i);
+        }
+
+        int last = -1;
+        for (int i = same; i < Count && positions.Count > 0; i++)
+        {
+            if (positions.Remove(KEY(Row(i)), out int position))
+            {
+                if (position < last)
+                {
+                    return true;
+                }
+
+                last = position;
+            }
+        }
+
+        return false;
     }
 
     // Puts the rows back where they were; new ones go to the end until the list is sorted again.

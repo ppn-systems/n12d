@@ -85,12 +85,18 @@
         _end = 0;
         foreach (LaneSpec spec in Specs)
         {
+            string name = MetricPaths.FieldOf(spec.Path);
+            if (Store.History.Rate(spec.Path) is { } rate)
+            {
+                AddCounter(spec, name, rate, window);
+                continue;
+            }
+
             if (ChartWindow.Slice(Series(spec.Path), spec.Label, 1, window) is not { } first)
             {
                 continue;
             }
 
-            string name = spec.Path[(spec.Path.LastIndexOf('.') + 1)..];
             UiChartSeries? second = spec.SecondPath is null ? null : ChartWindow.Slice(Series(spec.SecondPath), spec.SecondName ?? string.Empty, 2, window);
             _start = Math.Min(_start, first.Times.Span[0]);
             _end = Math.Max(_end, first.Times.Span[^1]);
@@ -99,9 +105,41 @@
                 second is null ? [first] : [first, second],
                 spec.Formatter ?? (value => UiFormat.Auto(name, value)),
                 UiFormat.IsBytes(name),
-                spec.Note?.Invoke(),
                 spec.Tone?.Invoke() ?? UiTone.Neutral,
-                MetricUrl(spec.Path)));
+                MetricUrl(spec.Path))
+            {
+                Facts = spec.Facts?.Invoke() ?? [],
+            });
         }
+    }
+
+    private void AddCounter(LaneSpec spec, string name, CounterRate rate, int window)
+    {
+        // The rate begins later than the total, but the lane covers the same time as the others.
+        MetricSeries total = Series(spec.Path)!;
+        _start = Math.Min(_start, window <= 0 ? total.Times[0] : Math.Max(total.Times[0], total.LatestTime - (window * 1000L)));
+        _end = Math.Max(_end, total.LatestTime);
+
+        List<UiFact> facts = [.. spec.Facts?.Invoke() ?? []];
+        if (rate.Total > 0)
+        {
+            facts.Add(new UiFact(L["Unit_Total", UiFormat.Auto(name, rate.Total)]));
+            double share = Remarkable.Share(Store.History, spec.Path, out string whole);
+            if (share > 0)
+            {
+                facts.Add(new UiFact(L["ShareOf_" + whole, UiFormat.Share(share)], Remarkable.IsShare(share)));
+            }
+        }
+
+        _lanes.Add(new UiLane(
+            spec.Label,
+            [ChartWindow.Slice(rate, spec.Label, 1, window)],
+            L.RateText(rate, name),
+            UiFormat.IsBytes(name),
+            spec.Tone?.Invoke() ?? UiTone.Neutral,
+            MetricUrl(spec.Path))
+        {
+            Facts = facts,
+        });
     }
 }

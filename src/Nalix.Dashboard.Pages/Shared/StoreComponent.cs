@@ -17,6 +17,9 @@ namespace Nalix.Dashboard.Pages.Shared;
 /// </summary>
 public abstract class StoreComponent : ComponentBase, IDisposable
 {
+    // Giving the browser a turn has a price of its own, which only a report of this many bytes is worth.
+    private const int LargeReport = 8 * 1024;
+
     // A view that takes longer than this has a browser task to itself.
     private const double MaxTurnMs = 20;
 
@@ -115,7 +118,7 @@ public abstract class StoreComponent : ComponentBase, IDisposable
     private void ON_CHANGED(StoreChange change)
     {
         change &= RenderOn;
-        if (change == StoreChange.Samples)
+        if (change == StoreChange.Samples && Store.Latest is { PayloadBytes: > LargeReport })
         {
             if (!_isDue)
             {
@@ -134,7 +137,7 @@ public abstract class StoreComponent : ComponentBase, IDisposable
         }
     }
 
-    // Reading a report and drawing it both take long on the browser's only thread. The delay ends the browser task that
+    // Reading a large report and drawing it both take long on the browser's only thread. The delay ends the browser task that
     // read it, so scrolling and typing get their turn first; Task.Yield would go on in the same task. Every task that
     // draws costs a layout, so views share one until it has taken long enough.
     private static async Task DRAW_DUE()

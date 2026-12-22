@@ -53,7 +53,8 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 | `ISnapshotSource` | `NalixSnapshotSource` |
 | `IHistoryReader` | `NalixHistoryReader` |
 | `IRecordingExporter` | `CsvRecordingExporter` |
-| `ISettingsStore`, `IFileSaver` | `BrowserSettingsStore`, `BrowserFileSaver` |
+| `IHistoryDocuments` (`IHistoryDocument`) | `HistoryDocuments` (Excel, CSV, JSON) |
+| `ISettingsStore`, `IFileSaver` (`IFileDraft`) | `BrowserSettingsStore`, `BrowserFileSaver` |
 
 `DashboardStore` is a facade. The work is in `ConnectionSupervisor` (status, reconnect), `SamplingLoop` (timer),
 `SectionWatchList` (which sections the open views need) and `MetricRecorder`.
@@ -70,20 +71,42 @@ ports; the host's `Program.cs` is the only place that names their adapters:
    stack and reusing cached strings, since the same names arrive every tick.
 4. `MetricHistory` appends the numeric leaves to a fixed-size ring buffer keyed by path
    (`Dispatch.MiddlewareMetrics[Auth].TotalExecutions`) and derives rates from cumulative counters
-   (CPU %, allocation rate, GC/s) through `ProcessRates`. Lists of more than 32 items are not kept, except the items
-   somebody opened (`Follow`, the last 16) or set a limit on (`Require`); values outside lists and items of lists have
-   separate limits, so a server with a thousand object pools leaves room for every other section. `MetricRecorder` reads
-   long lists from the report itself, up to 4,096 columns, and counts what it left out.
+   (CPU %, allocation rate, GC/s) through `ProcessRates`. Every other counter named in `Counters` gets its growth from
+   `MetricHistory.Rate(path)`, a `CounterRate` worked out when a view first asks for it. A counter that goes backwards means
+   the server restarted.
+
+   Lists of more than 32 items are not kept, except the items somebody opened (`Follow`, the last 16) or set a limit on
+   (`Require`). Values outside lists and items of lists have separate limits, so a server with a thousand object pools leaves
+   room for every other section. `MetricRecorder` reads long lists from the report itself, up to 4,096 columns, and counts
+   what it left out.
 5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
-   `RenderOn`: a sample never re-renders the shell. Views draw a sample after the browser task that read it, and one
-   that takes over 20 ms ends the turn, so scrolling and typing come in between. Charts draw at most 240 points per line, keeping each bucket's
-   minimum and maximum so spikes survive.
+   `RenderOn`: a sample never re-renders the shell. Views draw a report of more than 8 KB after the browser task that read
+   it, and one that takes over 20 ms ends the turn, so scrolling and typing come in between. Charts draw at most 240 points per line, keeping
+   each bucket's minimum and maximum so spikes survive. A line breaks where samples are missing, and the pointer reads a dash there.
 
 ## Diagnostics and limits
 
 `DiagnosticsAnalyzer` runs over the kept samples when a view asks for it (every 5 to 10 s, never per sample) and returns
-`DiagnosticFinding`s: spikes, trends, and breaches of the user's limits. A limit is a `MetricRule` in `DashboardSettings`:
-metric, above or below, value, hold, severity, on or off. There are none by default.
+`DiagnosticFinding`s: spikes, trends, and breaches of the user's limits.
+
+**What is found without being asked.** `MetricWatch` lists the watched metrics with every limit, and nothing else decides a
+severity.
+
+- Severity follows impact and duration: a value must be high in absolute terms and stay there (`LoadDetector`), errors or
+  drops must recur (`RecurrenceDetector`), and memory, threads or a queue must climb for minutes (`TrendDetector`). How
+  unusual a value is never decides by itself; bursts of allocation, traffic, GC or connections are `Info`, and so is memory
+  climbing in the first five minutes of a server.
+- A metric has one finding per incident; repeats within two minutes are folded, and all bursts of a metric are one row with
+  their number and peak. `At` moves while the incident goes on and
+  `Since` does not, so the metric, the kind and `Since` identify it.
+- `HealthVerdict` counts what was seen in the last two minutes. Diagnostics lists the rest as earlier.
+- `DiagnosticsAnalyzerTests` runs a simulated server: calm must be healthy for 100 seeds, and each kind of trouble must be
+  found in time. A new watch has to pass both.
+- `Remarkable` marks values worth a look, such as an unhealthy pool or a pipeline that takes seconds. A mark is not a finding.
+
+**The user's limits.** A limit is a `MetricRule` in `DashboardSettings`: metric, above or below, value, hold, severity, on or
+off. There are none by default. When it is breached together with an automatic finding of the same metric that is no graver,
+only the limit is reported. A breach that ended is past for the verdict and hides nothing.
 
 - `LimitDetector` keeps no state; it reads the breach off the history, so a new rule applies to samples already kept, and
   switching servers, which drops the samples, starts every hold again. The rules are the same for every server.
@@ -96,6 +119,31 @@ metric, above or below, value, hold, severity, on or off. There are none by defa
   the other settings. `MetricRule.Clean` drops invalid ones and keeps 20 at most, one per
   `Identity`: a rule on and the same rule off are one rule, and `Put` lets the one just added or edited win.
 - `UiUnit` reads what people type (`1.5 GiB`, `1,5`, `500 ms`) in the units `UiFormat.Auto` writes.
+
+## Export of history
+
+The domain decides what to read (`HistoryExportPeriod`, `HistoryExportPlan`, `HistoryPieces`), joins the pieces
+(`HistoryRowJoiner`) and sums them up (`HistorySummarizer`). In the application, `HistoryExportForm` turns choices into a request
+and its plan, `HistoryExporter` copies the history, and `HistoryExportJob` follows one export for `HistoryExportDialog`, which
+only shows them.
+
+- **Limits of the server.** One answer holds 32 metrics, 2000 buckets and `MaxPayloadBytes`, and the server widens the
+  buckets when they do not fit. `HistoryPayload` repeats that sum, `HistoryPieces` cuts the metrics and the time so that it
+  never happens, and `HistoryBlockReader` checks the step of every answer. A smaller `MaxPayloadBytes` is found out that way,
+  and the pieces shrink.
+- **One request at a time**, each followed by a pause of half its round trip. The connection answers requests in turn, so a
+  live sample waits for one piece at most.
+- **Average and maximum are all the server sends** per bucket. "Every sample" therefore asks for buckets as wide as the
+  recording interval, centred on the day's first sample; a time can be half an interval off. Two samples in one bucket show up
+  as an average below the maximum, and the piece is read again at half the width.
+- **Averages** come from the server on a grid aligned to the local clock; empty buckets stay as empty cells. A true minimum
+  needs every sample, so it is a choice. Without it the summary says "lowest average" and "P95 of averages".
+- **Memory.** Rows leave .NET in pieces of 256 KiB as parts of one `Blob` (`js/file-draft.js`). The summary keeps the highest
+  5 % of each metric's values for an exact P95.
+- **All or nothing.** The file is saved after the last piece. Cancelling, losing the connection, switching the server and
+  leaving the page drop the parts.
+- **Excel** is a workbook written by hand (`ZipArchive`), because Excel reads a CSV by the regional settings: with a decimal
+  comma, `12.5` becomes a date or a text. Text cells of a CSV that start like a formula are quoted with `'`.
 
 ## Several servers
 
@@ -124,10 +172,13 @@ metric, above or below, value, hold, severity, on or off. There are none by defa
   without any UI. Above 50 rows only those near the view are drawn, between two spacer rows, so rows have one fixed height
   and columns a width that only grows. A row draws itself again only if a value changed. While the list is scrolled or a cell
   has the focus, a sample changes values but not the order. `js/table.js` reports the scroll position and has the one click handler.
+- **Dialogs** (`Controls/UiDialog`) are the native `<dialog>`: the browser holds the focus and gives it back. The page decides
+  when one closes, so Escape only asks. On a phone it is a sheet at the bottom.
+- **Names of metrics** come from `MetricNames`; the path stands beside a name wherever it is needed to find the metric elsewhere.
 - **Connect screen** (`SignalField`): five looping traces that swing wider while connecting and go flat after a failure.
   Only transforms are animated, and nothing moves under `prefers-reduced-motion`.
 - **Cost.** `UiTracer` writes integer SVG coordinates by hand, because number formatting dominated a tick in the WASM
-  interpreter. Keep `string.Format`, `ToString("…")` and per-point allocations out of anything drawn per sample.
+  interpreter. Lines are `path` data with one `M` per unbroken run. Keep `string.Format`, `ToString("…")` and per-point allocations out of anything drawn per sample.
 - **Colour.** The interface is ink on grey; saturated colours are data (`--chart-*`) or state. The dark values stand
   twice in `tokens.css`, once for the OS preference and once for the explicit theme.
 

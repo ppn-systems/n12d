@@ -123,11 +123,11 @@
     overflow: visible;
 }
 
-.uilanes__plot polygon {
+.uilanes__area {
     fill-opacity: 0.1;
 }
 
-.uilanes__plot polyline {
+.uilanes__line {
     fill: none;
     stroke-width: 1.75;
     stroke-linejoin: round;
@@ -196,7 +196,7 @@
     display: none;
 }
 
-.uilanes__lane.is-idle polyline {
+.uilanes__lane.is-idle .uilanes__line {
     stroke: var(--chart-muted) !important;
 }
 

@@ -28,9 +28,10 @@
     private static readonly TimeSpan s_interval = TimeSpan.FromSeconds(5);
 
     private readonly DiagnosticsAnalyzer _analyzer = new();
-    private IReadOnlyList<DiagnosticFinding> _findings = [];
+    private DiagnosticFinding? _worst;
     private HealthVerdict _verdict;
     private long _judgedAt;
+    private long _judgedSamples;
 
     /// <inheritdoc/>
     protected override StoreChange RenderOn => StoreChange.Samples;
@@ -64,7 +65,7 @@
     {
         HealthLevel.Healthy => L["Hea_HealthyText"],
         HealthLevel.Unknown => L["Hea_CollectingText"],
-        _ => $"{Fields.Of(_findings[0].Metric[(_findings[0].Metric.LastIndexOf('.') + 1)..])}: {L.Text(_findings[0].Message)}",
+        _ => $"{L.MetricName(Fields, _worst!.Metric)}: {L.Text(_worst.Message)}",
     };
 
     /// <inheritdoc/>
@@ -84,13 +85,16 @@
     private void Judge()
     {
         long now = Store.Latest?.SampledAt ?? 0;
-        if (_verdict.Level != HealthLevel.Unknown && now - _judgedAt < s_interval.TotalMilliseconds)
+        bool another = Store.SampleCount < _judgedSamples; // the samples of another server
+        if (!another && _verdict.Level != HealthLevel.Unknown && now - _judgedAt < s_interval.TotalMilliseconds)
         {
             return;
         }
 
         _judgedAt = now;
-        _findings = _analyzer.Analyze(Store.History, Store.Settings.Rules);
-        _verdict = HealthVerdict.From(_findings, Store.SampleCount);
+        _judgedSamples = Store.SampleCount;
+        List<DiagnosticFinding> findings = _analyzer.Analyze(Store.History, Store.Settings.Rules);
+        _verdict = HealthVerdict.From(findings, Store.SampleCount, now);
+        _worst = findings.Find(finding => HealthVerdict.IsRecent(finding, now));
     }
 }

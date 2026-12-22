@@ -31,13 +31,27 @@ public readonly record struct HealthVerdict(HealthLevel Level, int Findings)
     /// <summary>The number of samples needed before a verdict means anything.</summary>
     public const int MinimumSamples = 5;
 
+    /// <summary>How long a finding counts after it was last seen, in milliseconds. The verdict is about now.</summary>
+    public const long RecentMs = 120_000;
+
+    /// <summary>Tells whether a finding still says something about the present.</summary>
+    /// <param name="finding">The finding.</param>
+    /// <param name="now">The time of the latest sample, Unix milliseconds.</param>
+    /// <returns><see langword="true"/> when it was seen within <see cref="RecentMs"/> and does not say it has ended.</returns>
+    public static bool IsRecent(DiagnosticFinding finding, long now)
+    {
+        ArgumentNullException.ThrowIfNull(finding);
+        return !finding.HasEnded && finding.At >= now - RecentMs;
+    }
+
     /// <summary>
-    /// Judges the server from its findings: the worst severity decides.
+    /// Judges the server from its recent findings: the worst severity decides.
     /// </summary>
-    /// <param name="findings">The current findings.</param>
+    /// <param name="findings">The findings.</param>
     /// <param name="samples">The number of samples analysed.</param>
+    /// <param name="now">The time of the latest sample, Unix milliseconds; when omitted every finding counts.</param>
     /// <returns>The verdict.</returns>
-    public static HealthVerdict From(IReadOnlyCollection<DiagnosticFinding> findings, long samples)
+    public static HealthVerdict From(IReadOnlyCollection<DiagnosticFinding> findings, long samples, long now = 0)
     {
         ArgumentNullException.ThrowIfNull(findings);
         if (samples < MinimumSamples)
@@ -45,13 +59,13 @@ public readonly record struct HealthVerdict(HealthLevel Level, int Findings)
             return new HealthVerdict(HealthLevel.Unknown, 0);
         }
 
-        int critical = findings.Count(static f => f.Severity == FindingSeverity.Critical);
+        int critical = findings.Count(f => f.Severity == FindingSeverity.Critical && IsRecent(f, now));
         if (critical > 0)
         {
             return new HealthVerdict(HealthLevel.Critical, critical);
         }
 
-        int warnings = findings.Count(static f => f.Severity == FindingSeverity.Warning);
+        int warnings = findings.Count(f => f.Severity == FindingSeverity.Warning && IsRecent(f, now));
         return new HealthVerdict(warnings > 0 ? HealthLevel.Attention : HealthLevel.Healthy, warnings);
     }
 }

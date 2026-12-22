@@ -26,17 +26,23 @@ public sealed class MetricHistory
     private const int MaxItemValues = 2048;
     private const int MaxFollowed = 16;
 
+    // A section counts as not measured once this many samples in a row lack it, plus the lateness of a busy browser.
+    private const double MissedSamples = 3;
+    private const double TimerSlackMs = 1000;
+
     private readonly Dictionary<string, MetricSeries> _series = new(StringComparer.Ordinal);
     private readonly MetricPathCache _paths = new((MaxScalars + MaxItemValues) * 2);
     private readonly HashSet<string> _longLists = new(StringComparer.Ordinal);
     private readonly List<string> _followed = [];
     private string[] _required = [];
     private string[] _wanted = [];
+    private readonly Dictionary<string, CounterRate> _counters = new(StringComparer.Ordinal);
     private readonly ProcessRates _rates = new();
     private int _itemValues;
     private long _previousAt;
     private long _scalarsEvictedAt;
     private long _itemsEvictedAt;
+    private double _gapMs;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MetricHistory"/> class.
@@ -120,14 +126,41 @@ public sealed class MetricHistory
     }
 
     /// <summary>
+    /// Gets how fast a counter grows. It is worked out from the kept totals when asked for, so a counter nobody looks at
+    /// costs nothing.
+    /// </summary>
+    /// <param name="path">The metric path of the counter.</param>
+    /// <returns>The rate, or <see langword="null"/> when the path is not a known counter or was never seen.</returns>
+    public CounterRate? Rate(string path)
+    {
+        if (!_counters.TryGetValue(path, out CounterRate? rate))
+        {
+            if (!Counters.Contains(path) || Get(path) is not { } total)
+            {
+                return null;
+            }
+
+            rate = new CounterRate(total);
+            _counters.Add(path, rate);
+        }
+
+        rate.Update(Get("Process.UptimeMs")?.Latest ?? double.NaN);
+        return rate;
+    }
+
+    /// <summary>
     /// Records <paramref name="snapshot"/> plus the derived metrics.
     /// </summary>
     /// <param name="snapshot">The snapshot.</param>
-    public void Record(ObservationSnapshot snapshot)
+    /// <param name="intervalMs">The time between samples, which tells a gap from a late sample; 0 when unknown.</param>
+    public void Record(ObservationSnapshot snapshot, double intervalMs = 0)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         long t = snapshot.SampledAt;
         LatestTime = t;
+
+        // Samples never overlap, so a slow answer stretches the interval without anything having been left out.
+        _gapMs = intervalMs > 0 ? (MissedSamples * Math.Max(intervalMs, snapshot.RoundTripMs)) + TimerSlackMs : double.PositiveInfinity;
 
         foreach (ReportNode section in snapshot.Root.Children)
         {
@@ -243,7 +276,7 @@ public sealed class MetricHistory
             // Two items with one key, or two followed metrics of one item: a sample has one value per path.
             if (series.LatestTime != t)
             {
-                series.Add(t, value);
+                series.Add(t, value, t - series.LatestTime > _gapMs);
             }
 
             return;
@@ -292,6 +325,7 @@ public sealed class MetricHistory
         for (int i = 0; i < removed; i++)
         {
             _ = _series.Remove(stale[i].Path);
+            _ = _counters.Remove(stale[i].Path);
         }
 
         _itemValues -= isItem ? removed : 0;

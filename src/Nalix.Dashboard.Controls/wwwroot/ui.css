@@ -188,6 +188,20 @@ input, select, textarea {
   color: var(--text-muted);
 }
 
+/* A number worth a look: it stands out without a colour, because colours mean a state. */
+.ui-notable {
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ui-notable.is-problem {
+  background: var(--warning-soft);
+  color: color-mix(in srgb, var(--warning) 60%, var(--text-primary));
+}
+
 .ui-mono {
   font-family: var(--mono);
   font-size: 0.95em;

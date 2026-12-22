@@ -17,4 +17,5 @@
   <data name="Table_Rows" xml:space="preserve"><value>{0} rows</value></data>
   <data name="Table_Matches" xml:space="preserve"><value>{0} of {1} rows</value></data>
   <data name="Table_NoMatch" xml:space="preserve"><value>None of the {0} rows received contains “{1}”.</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
 </root>

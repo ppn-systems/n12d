@@ -14,4 +14,8 @@ public interface IFileSaver
     /// <param name="content">The file bytes.</param>
     /// <returns>A task completing when the download is triggered.</returns>
     ValueTask SaveAsync(string fileName, string contentType, ReadOnlyMemory<byte> content);
+
+    /// <summary>Starts a file that is written piece by piece, for files too large to build in memory.</summary>
+    /// <returns>The empty file.</returns>
+    ValueTask<IFileDraft> BeginAsync();
 }

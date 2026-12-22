@@ -102,6 +102,22 @@ public sealed class UiTableModelTests
     }
 
     [Fact]
+    public void Unsorted_ARowMovedToTheFrontBySender_WaitsUntilTheReaderIsBackAtTheTop()
+    {
+        UiTableModel model = Model(100);
+        _ = model.SetView(40, 10, false);
+        ReportNode[] rows = Rows(100);
+        ReportNode[] moved = [rows[40], .. rows[..40], .. rows[41..]];
+        Assert.Equal(0, model.SetRows(moved, false));
+        Assert.Equal("P40", model.Key(40));
+        Assert.Equal("P0", model.Key(0));
+
+        _ = model.SetView(0, 10, false);
+        _ = model.SetRows([.. moved], false);
+        Assert.Equal("P40", model.Key(0));
+    }
+
+    [Fact]
     public void Hold_TwoRowsWithOneKey_KeepsBoth()
     {
         UiTableModel model = new();

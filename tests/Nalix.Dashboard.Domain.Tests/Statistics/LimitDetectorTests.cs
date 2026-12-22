@@ -174,7 +174,7 @@ public sealed class LimitDetectorTests
 
         Assert.Equal([FindingSeverity.Critical, FindingSeverity.Warning], findings.Select(static f => f.Severity));
         Assert.Equal(new HealthVerdict(HealthLevel.Critical, 1), HealthVerdict.From(findings, 40));
-        Assert.Empty(new DiagnosticsAnalyzer().Analyze(history, []));
+        Assert.DoesNotContain(new DiagnosticsAnalyzer().Analyze(history, []), static f => f.Kind == FindingKind.Limit);
     }
 
     private static double[] Repeat(double value, int count) => [.. Enumerable.Repeat(value, count)];

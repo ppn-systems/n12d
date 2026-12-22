@@ -27,9 +27,10 @@ and speaks the encrypted WebSocket your server already has.
 - **Nothing to add but one extension.** No agent, no HTTP endpoint, no metrics database.
 - **Every number has a chart.** Click any value in any of the 14 reports to follow it over time. New server fields appear on
   their own.
-- **It tells you what is wrong.** Spikes and leaks are found in your browser and summed up in one verdict.
+- **It tells you what is wrong.** Lasting overload, recurring errors and leaks are found in your browser and summed up in one verdict. A passing burst raises no alarm.
 - **Your own limits.** Say how high or low a number may go, and for how long, and a breach becomes part of that verdict.
 - **Days of history.** Read back what the server recorded, or record a session yourself and export it as CSV.
+- **Take the history with you.** Export any metrics and days to Excel, CSV or JSON, sample by sample or averaged.
 - **English and Tiếng Việt**, light and dark, switched without losing a sample.
 
 ## On your phone

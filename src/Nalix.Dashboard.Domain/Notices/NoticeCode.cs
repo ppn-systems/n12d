@@ -71,11 +71,50 @@ public enum NoticeCode : byte
     /// <summary>A custom range ends before it starts.</summary>
     RangeReversed,
 
-    /// <summary>A value of {0} against a baseline of {1} ± {2}, z-score {3}.</summary>
+    /// <summary>The connection was lost while an answer was on its way.</summary>
+    AnswerLost,
+
+    /// <summary>No metric is chosen for an export.</summary>
+    ExportNoMetrics,
+
+    /// <summary>Nothing is recorded for what an export asks for.</summary>
+    ExportEmpty,
+
+    /// <summary>An export has more than the {0} rows a spreadsheet holds.</summary>
+    ExportTooLong,
+
+    /// <summary>An export stopped after {0} percent because of {1}; no file was saved.</summary>
+    ExportFailed,
+
+    /// <summary>The server answered a piece of an export with other times than asked.</summary>
+    ExportMismatch,
+
+    /// <summary>A brief value of {0} where {1} is usual.</summary>
     Spike,
 
-    /// <summary>Growth of {0} per minute over {1} minutes, R² {2}, p-value {3}.</summary>
+    /// <summary>Brief values of up to {0} where {1} is usual, {2} times.</summary>
+    Spikes,
+
+    /// <summary>Answers that were slow now and then, up to {0} where {1} is usual, {2} times; measured from here.</summary>
+    SlowAnswers,
+
+    /// <summary>Growth of {0} per minute over {1} minutes.</summary>
     Rising,
+
+    /// <summary>A value of {0} held for {1}, where {2} is usual.</summary>
+    StaysHigh,
+
+    /// <summary>A value of {0} held for {1}, and never anything else.</summary>
+    AlwaysHigh,
+
+    /// <summary>A value fell to {0} from the usual {1}.</summary>
+    Fell,
+
+    /// <summary>Something occurred {0} more times within {1}.</summary>
+    Recurring,
+
+    /// <summary>Something occurred {0} times at once.</summary>
+    Occurred,
 
     /// <summary>A value of {0}, above the limit of {1} for the last {2}.</summary>
     AboveLimit,

@@ -26,4 +26,22 @@ public sealed class HealthVerdictTests
     [Fact]
     public void From_TooFewSamples_IsUnknown()
         => Assert.Equal(HealthLevel.Unknown, HealthVerdict.From([], HealthVerdict.MinimumSamples - 1).Level);
+
+    [Theory]
+    [InlineData(NoticeCode.AboveLimit, HealthLevel.Critical)]
+    [InlineData(NoticeCode.WasAboveLimit, HealthLevel.Healthy)]
+    [InlineData(NoticeCode.WasBelowLimit, HealthLevel.Healthy)]
+    public void From_ALimitOfTheUser_CountsWhileItIsBreached(NoticeCode code, HealthLevel expected)
+    {
+        DiagnosticFinding breach = new(FindingKind.Limit, FindingSeverity.Critical, "a", new Notice(code), 1, 1_000);
+        Assert.Equal(expected, HealthVerdict.From([breach], 100, 1_000).Level);
+    }
+
+    [Fact]
+    public void From_ThePast_DoesNotCount()
+    {
+        DiagnosticFinding old = new(FindingKind.Spike, FindingSeverity.Critical, "a", new Notice(NoticeCode.Raw, "m"), 1, 1_000);
+        Assert.Equal(HealthLevel.Critical, HealthVerdict.From([old], 100, 1_000 + HealthVerdict.RecentMs).Level);
+        Assert.Equal(HealthLevel.Healthy, HealthVerdict.From([old], 100, 1_001 + HealthVerdict.RecentMs).Level);
+    }
 }

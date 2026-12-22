@@ -1,7 +1,6 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
-using System.Buffers;
 using System.Globalization;
 using Nalix.Dashboard.Domain.Diagnostics;
 using Nalix.Dashboard.Domain.Notices;
@@ -9,172 +8,114 @@ using Nalix.Dashboard.Domain.Notices;
 namespace Nalix.Dashboard.Domain.Statistics;
 
 /// <summary>
-/// Detects statistically significant, practically meaningful upward trends (for example memory or handle leaks)
-/// with a least-squares fit of value over elapsed minutes.
+/// Finds a steady climb that is still going on, such as a leak or a queue that is never drained.
 /// </summary>
-public sealed class TrendDetector
+/// <remarks>
+/// A managed heap rises between two collections and falls after one, so its values say little and its floor says
+/// everything: the time is cut into equal slices, and the line is fitted through the lowest value of each.
+/// </remarks>
+/// <param name="minGrowth">The least growth that matters, in the unit of the metric.</param>
+/// <param name="minRelativeGrowth">The least growth as a share of the level it started from.</param>
+/// <param name="ampleGrowth">Growth that matters however large the starting level is.</param>
+/// <param name="criticalGrowth">The growth from which a climb that at least doubled the level is critical.</param>
+public sealed class TrendDetector(
+    double minGrowth = 0,
+    double minRelativeGrowth = 0.25,
+    double ampleGrowth = double.PositiveInfinity,
+    double criticalGrowth = double.PositiveInfinity)
 {
-    private const double MillisecondsPerMinute = 60000.0;
-    private const double CriticalRelativeGrowth = 0.5;
-    private const double CriticalRSquared = 0.8;
-    private const double WarningRSquared = 0.5;
-    private const double VerySignificantPValue = 0.001;
+    /// <summary>The shortest climb that is reported, in minutes.</summary>
+    public const double MinMinutes = 3;
 
-    private readonly int _minSamples;
-    private readonly double _maxPValue;
-    private readonly double _minRelativeGrowth;
-    private readonly double _minMinutes;
+    // A climb is looked for in the last minutes first, so that a long calm before it does not hide it, and then over the
+    // last hour, where a slow one shows. Over many hours a server simply follows its users.
+    private const double ShortMinutes = 5;
+    private const double LongMinutes = 60;
 
-    /// <summary>
-    /// Initializes a new trend detector.
-    /// </summary>
-    /// <param name="minSamples">The minimum number of valid samples required for a fit. Must be at least 3.</param>
-    /// <param name="maxPValue">The significance level for the slope. Must be in (0, 1].</param>
-    /// <param name="minRelativeGrowth">The minimum total growth over the window, as a fraction of |mean|. Must be non-negative.</param>
-    /// <param name="minMinutes">The shortest stretch of time a trend is read from.</param>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when a parameter is outside its valid range.</exception>
-    public TrendDetector(int minSamples = 30, double maxPValue = 0.05, double minRelativeGrowth = 0.05, double minMinutes = 2.0)
-    {
-        if (minSamples < 3)
-        {
-            throw new ArgumentOutOfRangeException(nameof(minSamples), "minSamples must be at least 3.");
-        }
-
-        if (double.IsNaN(maxPValue) || maxPValue <= 0.0 || maxPValue > 1.0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(maxPValue), "maxPValue must be in (0, 1].");
-        }
-
-        if (double.IsNaN(minRelativeGrowth) || minRelativeGrowth < 0.0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(minRelativeGrowth), "minRelativeGrowth must be non-negative.");
-        }
-
-        if (double.IsNaN(minMinutes) || minMinutes < 0.0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(minMinutes), "minMinutes must be non-negative.");
-        }
-
-        _minSamples = minSamples;
-        _minMinutes = minMinutes;
-        _maxPValue = maxPValue;
-        _minRelativeGrowth = minRelativeGrowth;
-    }
+    private const int Slices = 12;
+    private const int MinSlices = 6;
+    private const double MinRSquared = 0.8;
+    private const double MillisecondsPerMinute = 60_000;
 
     /// <summary>
-    /// Fits the series and appends a <see cref="FindingKind.Trend"/> finding when it is a significant, meaningful rise.
+    /// Looks at the end of a series and appends a <see cref="FindingKind.Trend"/> finding when it climbs steadily.
     /// </summary>
     /// <param name="metric">The metric path that the finding refers to.</param>
     /// <param name="times">Unix-millisecond timestamps, one per sample.</param>
-    /// <param name="values">The sample values. Pairs with a NaN value are ignored.</param>
+    /// <param name="values">The sample values. NaN samples are skipped.</param>
     /// <param name="output">The list that receives the finding, if any.</param>
     /// <exception cref="ArgumentException">Thrown when <paramref name="times"/> and <paramref name="values"/> differ in length.</exception>
     public void Detect(string metric, ReadOnlySpan<long> times, ReadOnlySpan<double> values, List<DiagnosticFinding> output)
     {
         ArgumentNullException.ThrowIfNull(metric);
         ArgumentNullException.ThrowIfNull(output);
-
         if (times.Length != values.Length)
         {
             throw new ArgumentException("times and values must have the same length.", nameof(values));
         }
 
-        int n = values.Length;
-        double[] xs = ArrayPool<double>.Shared.Rent(n);
-        double[] ys = ArrayPool<double>.Shared.Rent(n);
-        try
+        if (times.Length == 0)
         {
-            int count = 0;
-            long firstTime = 0;
-            long lastTime = 0;
-
-            for (int i = 0; i < n; i++)
-            {
-                if (double.IsNaN(values[i]))
-                {
-                    continue;
-                }
-
-                if (count == 0)
-                {
-                    firstTime = times[i];
-                }
-
-                xs[count] = (times[i] - firstTime) / MillisecondsPerMinute;
-                ys[count] = values[i];
-                lastTime = times[i];
-                count++;
-            }
-
-            // Fast sampling collects the samples within seconds, in which a heap between two collections looks like a leak.
-            if (count < _minSamples || xs[count - 1] < _minMinutes)
-            {
-                return;
-            }
-
-            ReadOnlySpan<double> x = xs.AsSpan(0, count);
-            ReadOnlySpan<double> y = ys.AsSpan(0, count);
-            LinearFit fit = SeriesMath.Fit(x, y);
-
-            // NaN-safe: a NaN slope or p-value fails both comparisons and is not reported.
-            if (!(fit.Slope > 0.0) || !(fit.PValue < _maxPValue))
-            {
-                return;
-            }
-
-            double durationMinutes = x[count - 1] - x[0];
-            double growth = fit.Slope * durationMinutes;
-            double absMean = Math.Abs(SeriesMath.Mean(y));
-
-            bool meaningful = absMean == 0.0
-                ? growth > 0.0
-                : growth >= _minRelativeGrowth * absMean;
-            if (!meaningful)
-            {
-                return;
-            }
-
-            double relativeGrowth = absMean == 0.0 ? double.PositiveInfinity : growth / absMean;
-            FindingSeverity severity;
-            if (relativeGrowth >= CriticalRelativeGrowth && fit.RSquared >= CriticalRSquared)
-            {
-                severity = FindingSeverity.Critical;
-            }
-            else if (fit.RSquared >= WarningRSquared)
-            {
-                severity = FindingSeverity.Warning;
-            }
-            else
-            {
-                severity = FindingSeverity.Info;
-            }
-
-            output.Add(new DiagnosticFinding(
-                FindingKind.Trend,
-                severity,
-                metric,
-                CreateMessage(metric, fit, durationMinutes),
-                fit.Slope,
-                lastTime));
+            return;
         }
-        finally
+
+        DiagnosticFinding? lately = LOOK(metric, times, values, ShortMinutes);
+        DiagnosticFinding? overall = LOOK(metric, times, values, LongMinutes);
+        if ((overall?.Severity > lately?.Severity ? overall : lately ?? overall) is { } finding)
         {
-            ArrayPool<double>.Shared.Return(xs);
-            ArrayPool<double>.Shared.Return(ys);
+            output.Add(finding);
         }
     }
 
-    private static Notice CreateMessage(string metric, LinearFit fit, double durationMinutes)
+    private DiagnosticFinding? LOOK(string metric, ReadOnlySpan<long> times, ReadOnlySpan<double> values, double minutes)
     {
-        string pText = fit.PValue < VerySignificantPValue
-            ? "< 0.001"
-            : "= " + fit.PValue.ToString("0.000", CultureInfo.InvariantCulture);
+        long end = times[^1];
+        long start = Math.Max(times[0], end - (long)(minutes * MillisecondsPerMinute));
+        double length = (end - start) / MillisecondsPerMinute;
+        if (length < MinMinutes)
+        {
+            return null;
+        }
 
-        return new Notice(
-            NoticeCode.Rising,
-            new Quantity(metric, fit.Slope),
-            durationMinutes.ToString("0.#", CultureInfo.InvariantCulture),
-            fit.RSquared.ToString("0.00", CultureInfo.InvariantCulture),
-            pText);
+        Span<double> floors = stackalloc double[Slices];
+        floors.Fill(double.PositiveInfinity);
+        for (int i = times.Length - 1; i >= 0 && times[i] >= start; i--)
+        {
+            int slice = Math.Min(Slices - 1, (int)((times[i] - start) * Slices / (end - start)));
+            floors[slice] = values[i] < floors[slice] ? values[i] : floors[slice];
+        }
+
+        Span<double> x = stackalloc double[Slices];
+        Span<double> y = stackalloc double[Slices];
+        int count = 0;
+        for (int s = 0; s < Slices; s++)
+        {
+            if (double.IsFinite(floors[s]))
+            {
+                x[count] = (s + 0.5) * length / Slices;
+                y[count++] = floors[s];
+            }
+        }
+
+        if (count < MinSlices)
+        {
+            return null;
+        }
+
+        LinearFit fit = SeriesMath.Fit(x[..count], y[..count]);
+        double growth = fit.Slope * length;
+        double level = Math.Max(0, fit.Intercept);
+        bool matters = growth >= minGrowth && (growth >= level * minRelativeGrowth || growth >= ampleGrowth);
+
+        // The last quarter must have gone up too: a climb that has ended is no longer a trend.
+        bool goesOn = y[count - 1] - y[count - 1 - (count / 4)] >= growth / Slices;
+        if (!(growth > 0) || !matters || !goesOn || fit.RSquared < MinRSquared)
+        {
+            return null;
+        }
+
+        FindingSeverity severity = growth >= criticalGrowth && growth >= level ? FindingSeverity.Critical : FindingSeverity.Warning;
+        Notice message = new(NoticeCode.Rising, new Quantity(metric, fit.Slope), length.ToString("0.#", CultureInfo.InvariantCulture));
+        return new DiagnosticFinding(FindingKind.Trend, severity, metric, message, fit.Slope, end) { Since = start };
     }
 }
