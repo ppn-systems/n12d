@@ -100,8 +100,8 @@ severity.
   unusual a value is never decides by itself; bursts of allocation, traffic, GC or connections are `Info`, and so is memory
   climbing in the first five minutes of a server.
 - A metric has one finding per incident; repeats within two minutes are folded, and all bursts of a metric are one row with
-  their number and peak. `At` moves while the incident goes on and `Since` does not, so the metric, the kind and `Since`
-  identify it, as long as its start is still in the kept history.
+  their number and peak. `At` is when it was last seen and `Since` when it began, as far as the kept samples show; both can
+  move, so neither identifies an incident.
 - `HealthVerdict` counts what was seen in the last two minutes. Diagnostics lists the rest as earlier.
 - `DiagnosticsAnalyzerTests` runs a simulated server: calm must be healthy for 100 seeds, and each kind of trouble must be
   found in time. A new watch has to pass both.

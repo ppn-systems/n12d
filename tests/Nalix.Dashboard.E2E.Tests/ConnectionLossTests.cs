@@ -10,19 +10,20 @@ namespace Nalix.Dashboard.E2E.Tests;
 public sealed class ConnectionLossTests(TestBed bed) : BrowserTest(bed)
 {
     // Lets a test stop the page's timers, and with them the automatic reconnect: what happens then is due to the
-    // button. Work without a delay goes on. A held timer still has an id, so that it can be cleared.
+    // button. Work without a delay goes on. A timer is held when it fires, not when it is set, because the .NET runtime
+    // sets one for every second of the next six minutes, and each of them would start the reconnect.
     private const string HoldTimers =
         """
         (() => {
           const { setTimeout, clearTimeout } = window;
           const held = new Map();
-          let holding = false, next = -1;
+          let holding = false;
           window.setTimeout = (run, delay, ...args) => {
-            if (!holding || !(delay > 0)) return setTimeout(run, delay, ...args);
-            held.set(next, () => run(...args));
-            return next--;
+            if (!(delay > 0)) return setTimeout(run, delay, ...args);
+            const id = setTimeout(() => holding ? held.set(id, () => run(...args)) : run(...args), delay);
+            return id;
           };
-          window.clearTimeout = id => { if (!held.delete(id)) clearTimeout(id); };
+          window.clearTimeout = id => { held.delete(id); clearTimeout(id); };
           window.e2eTimers = {
             hold() { holding = true; },
             release() { holding = false; for (const run of held.values()) setTimeout(run); held.clear(); }

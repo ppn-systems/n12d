@@ -118,12 +118,34 @@ public sealed class DiagnosticsAnalyzer
         try
         {
             series.CopyTo(times, values);
+            if (Counters.Contains(series.Path))
+            {
+                SKIP_GAPS(series, values);
+            }
+
             detect(series.Path, times.AsSpan(0, count), values.AsSpan(0, count), findings);
         }
         finally
         {
             ArrayPool<long>.Shared.Return(times);
             ArrayPool<double>.Shared.Return(values);
+        }
+    }
+
+    // Nobody knows when a counter gained what it gained while nothing was measured, for example while the computer slept.
+    // Read as one jump it would look like many errors within a second, so it is taken out.
+    private static void SKIP_GAPS(MetricSeries series, double[] values)
+    {
+        int[] breaks = series.BreaksSince(series.Times[0]);
+        double unseen = 0;
+        for (int b = 0; b < breaks.Length; b++)
+        {
+            int end = b + 1 < breaks.Length ? breaks[b + 1] : series.Count;
+            unseen += Math.Max(0, series.Values[breaks[b]] - series.Values[breaks[b] - 1]);
+            for (int i = breaks[b]; i < end; i++)
+            {
+                values[i] -= unseen;
+            }
         }
     }
 

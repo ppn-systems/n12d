@@ -31,8 +31,7 @@ public sealed class ConnectionSupervisorTests
         ConnectionSupervisor supervisor = await OpenAsync(server);
         server.Drop("gone");
         Assert.True(supervisor.IsReconnecting, "reconnecting");
-        Assert.True(SpinWait.SpinUntil(() => supervisor.Status == ConnectionStatus.Connected, 5000), "connected again");
-        Assert.False(supervisor.IsReconnecting, "settled");
+        Assert.True(SpinWait.SpinUntil(() => supervisor is { Status: ConnectionStatus.Connected, IsReconnecting: false }, 5000), "connected again");
         Assert.Equal(2, server.Connects);
     }
 
