@@ -1,0 +1,99 @@
+<form class="limit-form" @onsubmit="SaveAsync" novalidate>
+    <div class="limit-form__fields">
+        <UiField Label="@L["Limit_When"]" For="@(_id + "side")">
+            <UiSelect Id="@(_id + "side")" @bind-Value="_direction" Options="@Directions" />
+        </UiField>
+        <UiField Label="@L["Limit_Value"]" For="@(_id + "value")" Error="@(_failed ? L["Limit_ValueError", Example].Value : null)">
+            <UiQuantityInput Id="@(_id + "value")" Name="@Name" Value="_limit" ValueChanged="OnLimit" Typical="_latest" Placeholder="@Example" Invalid="_failed" AutoFocus="true" />
+        </UiField>
+        <UiField Label="@L["Limit_Hold"]" For="@(_id + "hold")">
+            <UiSelect Id="@(_id + "hold")" @bind-Value="_hold" Options="@Holds" />
+        </UiField>
+        <UiField Label="@L["Limit_Severity"]" For="@(_id + "severity")">
+            <UiSelect Id="@(_id + "severity")" @bind-Value="_severity" Options="@Severities" />
+        </UiField>
+    </div>
+    <div class="limit-form__acts">
+        <UiButton Type="submit"><UiIcon Name="check" /> @(IsNew ? L["Limit_Set"] : L["Set_Save"])</UiButton>
+        <UiButton Variant="UiButtonVariant.Ghost" OnClick="OnCancel">@L["Limit_Cancel"]</UiButton>
+    </div>
+</form>
+
+@inject DashboardStore Store
+
+@code {
+    private static readonly int[] s_holds = [5, 10, 30, 60, 120, 300, 600];
+
+    // Two forms can be open on one page, and a label finds its field by id.
+    private readonly string _id = "limit-" + Guid.NewGuid().ToString("N")[..8] + "-";
+    private string _direction = string.Empty;
+    private string _hold = string.Empty;
+    private string _severity = string.Empty;
+    private double _limit = double.NaN;
+    private double _latest = double.NaN;
+    private bool _failed;
+
+    /// <summary>Gets or sets the rule to start from. A limit of NaN leaves the field empty.</summary>
+    [Parameter, EditorRequired]
+    public MetricRule Rule { get; set; } = default!;
+
+    /// <summary>Gets or sets a value indicating whether saving adds a rule instead of changing one.</summary>
+    [Parameter]
+    public bool IsNew { get; set; }
+
+    /// <summary>Gets or sets the callback invoked with a valid rule.</summary>
+    [Parameter]
+    public EventCallback<MetricRule> OnSave { get; set; }
+
+    /// <summary>Gets or sets the callback invoked when the user gives up.</summary>
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    private string Name => Rule.Metric[(Rule.Metric.LastIndexOf('.') + 1)..];
+
+    // The value right now is the best hint of what a limit looks like, except that an idle CPU hints at nothing.
+    private string Example => UiUnit.Write(Name, double.IsFinite(_latest) && UiUnit.For(Name)[0].Symbol != "%" ? double.Round(_latest, 2) : 80);
+
+    private IReadOnlyList<KeyValuePair<string, string>> Directions =>
+    [
+        new(nameof(RuleDirection.Above), L["Limit_Above"]),
+        new(nameof(RuleDirection.Below), L["Limit_Below"]),
+    ];
+
+    private IReadOnlyList<KeyValuePair<string, string>> Severities =>
+    [
+        new(nameof(FindingSeverity.Warning), L["Severity_Warning"]),
+        new(nameof(FindingSeverity.Critical), L["Severity_Critical"]),
+    ];
+
+    private IReadOnlyList<KeyValuePair<string, string>> Holds =>
+        [.. s_holds.Append(Rule.HoldSeconds).Distinct().Order().Select(seconds => new KeyValuePair<string, string>(seconds.ToString(CultureInfo.InvariantCulture), L.Hold(seconds)))];
+
+    protected override void OnInitialized()
+    {
+        _direction = Rule.Direction.ToString();
+        _hold = Rule.HoldSeconds.ToString(CultureInfo.InvariantCulture);
+        _severity = Rule.Severity.ToString();
+        _limit = Rule.Limit;
+        _latest = Store.History.Get(Rule.Metric)?.Latest ?? double.NaN;
+    }
+
+    private void OnLimit(double limit)
+    {
+        _limit = limit;
+        _failed &= !double.IsFinite(limit);
+    }
+
+    private Task SaveAsync()
+    {
+        MetricRule rule = Rule with
+        {
+            Direction = Enum.Parse<RuleDirection>(_direction),
+            Limit = _limit,
+            HoldSeconds = int.Parse(_hold, CultureInfo.InvariantCulture),
+            Severity = Enum.Parse<FindingSeverity>(_severity),
+        };
+        _failed = !rule.IsValid;
+        return _failed ? Task.CompletedTask : OnSave.InvokeAsync(rule);
+    }
+}

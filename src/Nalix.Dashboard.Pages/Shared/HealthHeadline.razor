@@ -90,7 +90,7 @@
         }
 
         _judgedAt = now;
-        _findings = _analyzer.Analyze(Store.History);
+        _findings = _analyzer.Analyze(Store.History, Store.Settings.Rules);
         _verdict = HealthVerdict.From(_findings, Store.SampleCount);
     }
 }

@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Domain.Connection;
+using Nalix.Dashboard.Domain.Diagnostics;
 
 namespace Nalix.Dashboard.Application.Settings;
 
@@ -28,11 +29,15 @@ public sealed record DashboardSettings
     /// <summary>Gets the language of the interface: <c>en</c> or <c>vi</c>.</summary>
     public string Language { get; init; } = "en";
 
+    /// <summary>Gets the limits the user set. They apply to whichever server is connected.</summary>
+    public IReadOnlyList<MetricRule> Rules { get; init; } = [];
+
     /// <summary>Brings every value into the range the dashboard supports.</summary>
-    /// <returns>The settings, with the interval and history size clamped.</returns>
+    /// <returns>The settings, with the interval and history size clamped and unusable rules dropped.</returns>
     public DashboardSettings Normalize() => this with
     {
         IntervalMs = Math.Clamp(IntervalMs, 250, 60_000),
         HistorySize = Math.Clamp(HistorySize, 60, 7200),
+        Rules = MetricRule.Clean(Rules),
     };
 }

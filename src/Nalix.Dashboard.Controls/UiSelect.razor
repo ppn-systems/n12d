@@ -1,4 +1,4 @@
-<select id="@Id" class="ui-select @Class" @onchange="OnChange">
+<select id="@Id" class="ui-select @Class" aria-label="@Label" @onchange="OnChange">
     @for (int i = 0; i < Options.Count; i++)
     {
         <option value="@Options[i].Key" selected="@(Options[i].Key == Value)">@Options[i].Value</option>
@@ -8,6 +8,9 @@
 @code {
     /// <summary>Gets or sets the element id.</summary>
     [Parameter] public string? Id { get; set; }
+
+    /// <summary>Gets or sets the accessible name, for a select without a label of its own.</summary>
+    [Parameter] public string? Label { get; set; }
 
     /// <summary>Gets or sets the selected option value.</summary>
     [Parameter] public string Value { get; set; } = string.Empty;

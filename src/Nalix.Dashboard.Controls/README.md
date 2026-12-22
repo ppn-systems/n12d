@@ -34,10 +34,11 @@ builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxStringLocal
 | `UiCard` | Surface with optional title/subtitle/actions header and footer. |
 | `UiStatGroup`, `UiStat` | Figures side by side: label, big value, sub-line, clickable. |
 | `UiLanes` | One lane per measurement over a shared time axis, read together at the pointer (`UiLane`). |
-| `UiLineChart` | One large multi-series chart with the same pointing (`UiChartSeries`). |
+| `UiLineChart` | One large multi-series chart with the same pointing (`UiChartSeries`) and limits (`UiChartLimit`). |
 | `UiTable`, `UiReportView` | Generic rendering of a JSON report (`ReportNode`) with sortable tables. |
 | `UiButton`, `UiBadge`, `UiSegmented` | Actions, status pills, segmented choice. |
-| `UiField`, `UiTextInput`, `UiNumberInput`, `UiSelect`, `UiSwitch` | Form controls. |
+| `UiField`, `UiTextInput`, `UiNumberInput`, `UiQuantityInput`, `UiSelect`, `UiSwitch` | Form controls. |
 | `UiEmpty`, `UiSkeleton` | Empty and loading states. |
 | `UiIcon` | AtmosOS nav icon set (`Icons/NavIcons.cs`), shared SVG assets (`shared/x`) and n12d aliases. |
 | `UiFormat` | Number, byte, duration, percent and time formatting. |
+| `UiUnit` | The way back: units per metric, and reading typed values such as `1.5 GiB`. |

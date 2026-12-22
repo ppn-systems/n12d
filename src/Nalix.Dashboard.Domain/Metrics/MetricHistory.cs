@@ -34,6 +34,9 @@ public sealed class MetricHistory
     /// <summary>Gets the number of tracked series.</summary>
     public int Count => _series.Count;
 
+    /// <summary>Gets the time of the most recent snapshot in Unix milliseconds, or 0 before the first.</summary>
+    public long LatestTime { get; private set; }
+
     /// <summary>Gets all series keyed by path.</summary>
     public IReadOnlyDictionary<string, MetricSeries> Series => _series;
 
@@ -52,6 +55,7 @@ public sealed class MetricHistory
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         long t = snapshot.SampledAt;
+        LatestTime = t;
 
         foreach (ReportNode section in snapshot.Root.Children)
         {

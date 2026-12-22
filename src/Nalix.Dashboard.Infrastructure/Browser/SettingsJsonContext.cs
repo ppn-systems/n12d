@@ -9,6 +9,6 @@ namespace Nalix.Dashboard.Infrastructure.Browser;
 /// <summary>
 /// Source-generated JSON metadata for persisted settings (trim-safe, no reflection).
 /// </summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, Converters = [typeof(MetricRulesJsonConverter)])]
 [JsonSerializable(typeof(DashboardSettings))]
 internal sealed partial class SettingsJsonContext : JsonSerializerContext;

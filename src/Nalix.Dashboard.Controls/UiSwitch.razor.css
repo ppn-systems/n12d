@@ -58,6 +58,13 @@
     font-size: 0.875rem;
 }
 
+@media (pointer: coarse) {
+    .ui-switch {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .ui-switch-track,
     .ui-switch-knob {

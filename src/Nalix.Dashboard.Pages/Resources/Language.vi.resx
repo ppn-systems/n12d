@@ -241,6 +241,32 @@
   <data name="Notice_RangeReversed" xml:space="preserve"><value>Thời điểm kết thúc phải sau thời điểm bắt đầu.</value></data>
   <data name="Notice_Spike" xml:space="preserve"><value>Đột biến: {0} so với mức nền {1} ± {2} (z = {3})</value></data>
   <data name="Notice_Rising" xml:space="preserve"><value>Tăng {0}/phút trong {1} phút (R² {2}, p {3})</value></data>
+  <data name="Notice_AboveLimit" xml:space="preserve"><value>{0}, vượt ngưỡng {1} suốt {2} qua</value></data>
+  <data name="Notice_BelowLimit" xml:space="preserve"><value>{0}, dưới ngưỡng {1} suốt {2} qua</value></data>
+  <data name="Notice_WasAboveLimit" xml:space="preserve"><value>Đã vượt ngưỡng {1} trong {2}, cao nhất {0}</value></data>
+  <data name="Notice_WasBelowLimit" xml:space="preserve"><value>Đã xuống dưới ngưỡng {1} trong {2}, thấp nhất {0}</value></data>
+
+  <data name="Limit_Title" xml:space="preserve"><value>Ngưỡng cảnh báo</value></data>
+  <data name="Limit_Hint" xml:space="preserve"><value>Dashboard sẽ báo khi chỉ số vượt mức bạn đặt. Muốn đặt cho chỉ số khác, mở trang của chỉ số đó.</value></data>
+  <data name="Limit_HintMetric" xml:space="preserve"><value>Khi vượt ngưỡng, trang Tổng quan và Chẩn đoán sẽ báo.</value></data>
+  <data name="Limit_Set" xml:space="preserve"><value>Đặt ngưỡng</value></data>
+  <data name="Limit_Full" xml:space="preserve"><value>Đã đủ {0} ngưỡng. Xoá bớt để thêm mới.</value></data>
+  <data name="Limit_Suggestions" xml:space="preserve"><value>Gợi ý</value></data>
+  <data name="Limit_Suggestion" xml:space="preserve"><value>{0} vượt {1}</value></data>
+  <data name="Limit_When" xml:space="preserve"><value>Báo khi giá trị</value></data>
+  <data name="Limit_Above" xml:space="preserve"><value>Cao hơn</value></data>
+  <data name="Limit_Below" xml:space="preserve"><value>Thấp hơn</value></data>
+  <data name="Limit_Value" xml:space="preserve"><value>Ngưỡng</value></data>
+  <data name="Limit_ValueError" xml:space="preserve"><value>Nhập một con số, ví dụ {0}.</value></data>
+  <data name="Limit_Hold" xml:space="preserve"><value>Kéo dài ít nhất</value></data>
+  <data name="Limit_Severity" xml:space="preserve"><value>Mức độ</value></data>
+  <data name="Limit_AboveFor" xml:space="preserve"><value>Trên {0} trong {1}</value></data>
+  <data name="Limit_BelowFor" xml:space="preserve"><value>Dưới {0} trong {1}</value></data>
+  <data name="Limit_Seconds" xml:space="preserve"><value>{0} giây</value></data>
+  <data name="Limit_Minutes" xml:space="preserve"><value>{0} phút</value></data>
+  <data name="Limit_Cancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="Limit_Edit" xml:space="preserve"><value>Sửa</value></data>
+  <data name="Limit_Delete" xml:space="preserve"><value>Xoá</value></data>
 
   <data name="Section_Process" xml:space="preserve"><value>Tiến trình</value></data>
   <data name="Section_Process_Hint" xml:space="preserve"><value>CPU, bộ nhớ, garbage collector và thread pool.</value></data>

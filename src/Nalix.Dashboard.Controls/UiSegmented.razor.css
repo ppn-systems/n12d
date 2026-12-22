@@ -62,6 +62,6 @@
 
 @media (pointer: coarse) {
     .ui-segmented__btn {
-        min-height: 2.5rem;
+        min-height: 2.75rem;
     }
 }

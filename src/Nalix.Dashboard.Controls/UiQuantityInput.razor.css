@@ -1,0 +1,24 @@
+/* UiQuantityInput: a number with its unit beside it. The unit is a choice when the metric has several. */
+
+.uiqty {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.uiqty__number {
+    flex: 1 1 6rem;
+    width: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.uiqty ::deep .uiqty__unit {
+    flex: 0 0 6rem;
+    width: 6rem;
+}
+
+.uiqty__symbol {
+    flex: none;
+    color: var(--text-secondary);
+}

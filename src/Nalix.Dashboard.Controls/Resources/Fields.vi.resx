@@ -61,6 +61,7 @@
   <data name="ThreadPoolCompletedItems" xml:space="preserve"><value>Việc đã xong</value></data>
   <data name="LockContentions" xml:space="preserve"><value>Tranh chấp khoá</value></data>
   <data name="ActiveTimers" xml:space="preserve"><value>Timer đang chạy</value></data>
+  <data name="RoundTripMs" xml:space="preserve"><value>Độ trễ</value></data>
   <data name="CpuPercent" xml:space="preserve"><value>CPU</value></data>
   <data name="RentCount" xml:space="preserve"><value>Lượt mượn</value></data>
   <data name="ReturnCount" xml:space="preserve"><value>Lượt trả</value></data>

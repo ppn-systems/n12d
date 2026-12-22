@@ -52,6 +52,12 @@
     border-radius: 2px;
 }
 
+.uilc__swatch--limit {
+    height: 0;
+    border-top: 2px dashed currentColor;
+    border-radius: 0;
+}
+
 .uilc__plot {
     display: flex;
     gap: 0.5rem;
@@ -90,6 +96,11 @@
     stroke-width: 2;
     stroke-linejoin: round;
     stroke-linecap: round;
+}
+
+.uilc__limit {
+    stroke-width: 1.5;
+    stroke-dasharray: 6 5;
 }
 
 .uilc__guide {

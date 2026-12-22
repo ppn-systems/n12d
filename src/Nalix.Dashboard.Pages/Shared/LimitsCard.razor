@@ -1,0 +1,135 @@
+@inherits StoreComponent
+@inject FieldNames Fields
+
+@* The user's limits: of one metric on its own page, of every metric on the Diagnostics page. *@
+<UiCard Title="@L["Limit_Title"]" Subtitle="@(Metric is null ? L["Limit_Hint"] : L["Limit_HintMetric"])">
+    <div class="limits">
+        @if (Shown.Any())
+        {
+            <ul class="limits__list">
+                @foreach (MetricRule rule in Shown)
+                {
+                    <li class="limit" @key="rule with { Enabled = true }">
+                        @if (rule == _edited)
+                        {
+                            <div class="limit__form">
+                                @if (Metric is null)
+                                {
+                                    <span class="ui-mono limit__metric">@rule.Metric</span>
+                                }
+                                <LimitForm Rule="@rule" OnSave="next => ReplaceAsync(rule, next)" OnCancel="Close" />
+                            </div>
+                        }
+                        else
+                        {
+                            <UiSwitch AriaLabel="@(rule.Metric + ": " + Describe(rule))" Value="@rule.Enabled" ValueChanged="on => ReplaceAsync(rule, rule with { Enabled = on })" />
+                            <div class="limit__body @(rule.Enabled ? null : "is-off")">
+                                @if (Metric is null)
+                                {
+                                    <a class="ui-mono limit__metric" href="@MetricUrl(rule.Metric)">@rule.Metric</a>
+                                }
+                                <span>@Describe(rule) · @L["Severity_" + rule.Severity]</span>
+                            </div>
+                            <div class="limit__acts">
+                                <UiButton Variant="UiButtonVariant.Ghost" Size="icon" Title="@L["Limit_Edit"]" OnClick="() => Edit(rule)"><UiIcon Name="edit" /><span class="sr-only">@L["Limit_Edit"]</span></UiButton>
+                                <UiButton Variant="UiButtonVariant.Ghost" Size="icon" Title="@L["Limit_Delete"]" OnClick="() => ReplaceAsync(rule, null)"><UiIcon Name="delete" /><span class="sr-only">@L["Limit_Delete"]</span></UiButton>
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (Store.Settings.Rules.Count >= MetricRule.MaxRules)
+        {
+            <p class="ui-muted">@L["Limit_Full", MetricRule.MaxRules]</p>
+        }
+        else if (Metric is { } metric)
+        {
+            @if (_adding)
+            {
+                <LimitForm Rule="@Draft(metric)" IsNew="true" OnSave="AddAsync" OnCancel="Close" />
+            }
+            else
+            {
+                <div>
+                    <UiButton Variant="UiButtonVariant.Secondary" OnClick="Add"><UiIcon Name="add" /> @L["Limit_Set"]</UiButton>
+                </div>
+            }
+        }
+        else if (Suggested.Any())
+        {
+            <div class="limits__suggestions" role="group" aria-label="@L["Limit_Suggestions"]">
+                <span class="ui-muted">@L["Limit_Suggestions"]</span>
+                @foreach (MetricRule rule in Suggested)
+                {
+                    <UiButton @key="rule" Variant="UiButtonVariant.Secondary" OnClick="() => AddAsync(rule)">
+                        <UiIcon Name="add" /> @L["Limit_Suggestion", Fields.Of(NameOf(rule.Metric)), UiUnit.Write(NameOf(rule.Metric), rule.Limit)]
+                    </UiButton>
+                }
+            </div>
+        }
+    </div>
+</UiCard>
+
+@code {
+    private MetricRule? _edited;
+    private bool _adding;
+
+    /// <summary>Gets or sets the metric whose limits are shown and set; every metric when null.</summary>
+    [Parameter]
+    public string? Metric { get; set; }
+
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Settings;
+
+    private IEnumerable<MetricRule> Shown => Store.Settings.Rules.Where(rule => Metric is null || rule.Metric == Metric);
+
+    private IEnumerable<MetricRule> Suggested
+        => MetricRule.Suggestions.Where(suggestion => !Store.Settings.Rules.Any(rule => rule.Metric == suggestion.Metric));
+
+    // A form left open belongs to the metric it was opened for.
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        Close();
+    }
+
+    private static string NameOf(string metric) => metric[(metric.LastIndexOf('.') + 1)..];
+
+    private static MetricRule Draft(string metric)
+        => MetricRule.Suggestions.FirstOrDefault(rule => rule.Metric == metric) ?? new MetricRule(metric, RuleDirection.Above, double.NaN);
+
+    private string Describe(MetricRule rule)
+        => L[rule.Direction == RuleDirection.Above ? "Limit_AboveFor" : "Limit_BelowFor", UiUnit.Write(NameOf(rule.Metric), rule.Limit), L.Hold(rule.HoldSeconds)];
+
+    private void Add()
+    {
+        Close();
+        _adding = true;
+    }
+
+    private void Edit(MetricRule rule)
+    {
+        Close();
+        _edited = rule;
+    }
+
+    private void Close()
+    {
+        _edited = null;
+        _adding = false;
+    }
+
+    private Task AddAsync(MetricRule rule)
+    {
+        Close();
+        return Store.SetRulesAsync([.. Store.Settings.Rules, rule]);
+    }
+
+    private Task ReplaceAsync(MetricRule rule, MetricRule? next)
+    {
+        Close();
+        return Store.SetRulesAsync([.. Store.Settings.Rules.Select(other => other == rule ? next : other).OfType<MetricRule>()]);
+    }
+}
