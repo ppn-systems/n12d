@@ -5,7 +5,7 @@
 <header class="nx-top">
     <a class="nx-top__home" href="" aria-label="@L["Nav_Overview"]">
         <img src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="36" height="36" alt="" />
-        <span class="nx-top__server" title="@Store.Settings.Endpoint">@Store.Settings.Endpoint.Host<small>@L["Top_Port", Store.Settings.Endpoint.Port]</small></span>
+        <span class="nx-top__server" title="@Endpoint">@Store.Server?.Label<small>@Address</small></span>
     </a>
     <div class="nx-top__tools">
         <StatusPill />
@@ -24,10 +24,7 @@
             {
                 <div class="nx-menu__backdrop" @onclick="CloseMenu"></div>
                 <div class="nx-menu" role="menu">
-                    <div class="nx-menu__head">
-                        <span class="nx-menu__label">@L["Top_ConnectedTo"]</span>
-                        <span class="nx-menu__endpoint">@Store.Settings.Endpoint</span>
-                    </div>
+                    <ServerMenu OnClose="CloseMenu" OnManage="Manage" />
                     <button class="nx-menu__item nx-narrow" role="menuitem" type="button" @onclick="ToggleRecording">
                         <UiIcon Name="@(Store.Recorder.IsRecording ? "stop" : "record")" Size="18" />@RecordText
                     </button>
@@ -53,6 +50,11 @@
 
 @code {
     private bool _menuOpen;
+
+    /// <summary>Gets or sets the callback that opens the list of servers, with the identity of one to connect to, if any.</summary>
+    [Parameter]
+    public EventCallback<string?> OnManage { get; set; }
+
     private bool _isDark;
 
     /// <inheritdoc/>
@@ -71,6 +73,22 @@
         }
 
         _menuOpen = !_menuOpen;
+    }
+
+    private ServerEndpoint? Endpoint => Store.Server?.Endpoint;
+
+    // A server with a name of its own shows the host in the second line.
+    private string Address => Store.Server switch
+    {
+        { Name.Length: > 0 } server => $"{server.Endpoint.Host}:{server.Endpoint.Port}",
+        { } server => L["Top_Port", server.Endpoint.Port],
+        _ => string.Empty,
+    };
+
+    private Task Manage(string? serverId)
+    {
+        _menuOpen = false;
+        return OnManage.InvokeAsync(serverId);
     }
 
     private void CloseMenu() => _menuOpen = false;

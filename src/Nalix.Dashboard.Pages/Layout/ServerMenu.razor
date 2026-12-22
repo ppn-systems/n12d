@@ -1,0 +1,105 @@
+@inherits StoreComponent
+
+@* The top of the header's menu: which server this is and, with several, one tap to another. *@
+@if (_asking is { } target)
+{
+    <div class="server-ask" role="group" aria-label="@L["Srv_SwitchTo", target.Label]" tabindex="-1" @ref="_ask">
+        <p><strong>@L["Srv_SwitchTo", target.Label]</strong></p>
+        <p>@L["Srv_Recording"]</p>
+        <div class="server-ask__acts">
+            <UiButton OnClick="() => OpenAsync(target)">@L["Srv_Switch"]</UiButton>
+            <UiButton Variant="UiButtonVariant.Ghost" OnClick="() => _asking = null">@L["Srv_Cancel"]</UiButton>
+        </div>
+    </div>
+}
+else if (Store.Servers.Count > 1)
+{
+    <div class="server-menu" role="group" aria-label="@L["Srv_Saved"]">
+        @foreach (SavedServer server in Store.Servers)
+        {
+            bool current = server.Id == Store.Server?.Id;
+            <button @key="server.Id" class="nx-menu__item server-menu__item" role="menuitemradio" type="button" aria-checked="@(current ? "true" : "false")" @onclick="() => PickAsync(server)">
+                <span class="server-menu__check">@if (current) {<UiIcon Name="check" Size="18" />}</span>
+                <span class="server-menu__text">
+                    <span class="server-menu__name">@server.Label</span>
+                    <small>@server.Endpoint</small>
+                    @if (!current && !Store.HasKey(server))
+                    {
+                        <small>@L["Srv_NeedsKey"]</small>
+                    }
+                </span>
+            </button>
+        }
+    </div>
+}
+else
+{
+    <div class="server-menu__head">
+        <span class="server-menu__label">@L["Top_ConnectedTo"]</span>
+        <span class="server-menu__endpoint">@Store.Server?.Endpoint</span>
+    </div>
+}
+
+<button class="nx-menu__item" role="menuitem" type="button" @onclick="() => OnManage.InvokeAsync(null)">
+    <UiIcon Name="@(Store.Servers.Count > 1 ? "instances" : "plus")" Size="18" />@(Store.Servers.Count > 1 ? L["Srv_Manage"] : L["Srv_Add"])
+</button>
+<div class="server-menu__sep"></div>
+
+@code {
+    private SavedServer? _asking;
+    private ElementReference _ask;
+    private bool _focus;
+
+    /// <summary>Gets or sets the callback that closes the menu.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    /// <summary>Gets or sets the callback that opens the list of servers, with the identity of one whose key has to be typed.</summary>
+    [Parameter]
+    public EventCallback<string?> OnManage { get; set; }
+
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Settings | StoreChange.Connection;
+
+    /// <inheritdoc/>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focus)
+        {
+            _focus = false;
+            await _ask.FocusAsync();
+        }
+    }
+
+    private Task PickAsync(SavedServer server)
+    {
+        if (server.Id == Store.Server?.Id)
+        {
+            return OnClose.InvokeAsync();
+        }
+
+        if (!Store.HasKey(server))
+        {
+            return OnManage.InvokeAsync(server.Id);
+        }
+
+        if (Store.Recorder.IsRecording)
+        {
+            _asking = server;
+            _focus = true;
+            return Task.CompletedTask;
+        }
+
+        return OpenAsync(server);
+    }
+
+    private async Task OpenAsync(SavedServer server)
+    {
+        await OnClose.InvokeAsync();
+        if (!await Store.SwitchAsync(server.Id) && !Store.HasKey(server))
+        {
+            // Another tab has forgotten the key since the list was read.
+            await OnManage.InvokeAsync(server.Id);
+        }
+    }
+}

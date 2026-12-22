@@ -15,7 +15,7 @@ public enum StoreChange
     /// <summary>A new sample arrived, or the metric history was cleared.</summary>
     Samples = 1,
 
-    /// <summary>The connection status, error or reconnect state.</summary>
+    /// <summary>The connection status, error or reconnect state, or the saved servers.</summary>
     Connection = 2,
 
     /// <summary>The preferences, or whether sampling is paused.</summary>

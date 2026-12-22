@@ -42,7 +42,7 @@
 
     <UiCard Title="@L["Set_Connection"]">
         <div class="ui-stack">
-            <p class="ui-muted">@L["Top_ConnectedTo"] <span class="ui-mono">@Store.Settings.Endpoint</span>. @L["Set_DisconnectHint"]</p>
+            <p class="ui-muted">@L["Top_ConnectedTo"] <span class="ui-mono">@Store.Server?.Endpoint</span>. @L["Set_DisconnectHint"]</p>
             <div class="ui-row">
                 <UiButton Variant="UiButtonVariant.Danger" OnClick="Store.DisconnectAsync"><UiIcon Name="unplug" /> @L["Disconnect"]</UiButton>
             </div>

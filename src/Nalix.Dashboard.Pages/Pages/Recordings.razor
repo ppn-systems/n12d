@@ -21,6 +21,11 @@
         <UiStat Label="@L["Rec_Duration"]" Value="@Duration" />
     </UiStatGroup>
 
+    @if (Store.RecordedServer is { } source && source.Id != Store.Server?.Id)
+    {
+        <p class="ui-muted">@L["Rec_From", source.Label]</p>
+    }
+
     <div class="ui-row">
         @if (Recorder.IsRecording)
         {
@@ -48,7 +53,7 @@
         _exporting = true;
         try
         {
-            string name = $"nalix-{Store.Settings.Endpoint.Host}-{DateTimeOffset.Now:yyyyMMdd-HHmmss}{Exporter.FileExtension}";
+            string name = $"nalix-{Store.RecordedServer?.Endpoint.Host}-{DateTimeOffset.Now:yyyyMMdd-HHmmss}{Exporter.FileExtension}";
             await Files.SaveAsync(name, Exporter.ContentType, Exporter.Export(Recorder.ToTable()));
         }
         finally

@@ -1,48 +1,80 @@
 @inherits StoreComponent
 @inject UiLanguage Language
 
-<div class="connect">
+<div class="connect @(Managing ? "connect--managing" : null)">
     <header class="connect-brand">
         <img src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="72" height="72" alt="" />
         <SignalField Busy="@Busy" Failed="@(Store.Error is not null)" />
         <h1><span>@L["Connect_Title1"]</span> <span>@L["Connect_Title2"]</span></h1>
         <p>@L["Connect_Lead"]</p>
     </header>
-    <div class="connect-language">
-        <UiSegmented Options="@UiLanguage.Supported" Value="@Language.Code" ValueChanged="SetLanguage" />
-    </div>
-    <form class="connect-form" @onsubmit="ConnectAsync" @onsubmit:preventDefault>
-        <div class="connect-grid">
-            <UiField Label="@L["Connect_Host"]" For="host" Class="span-2">
-                <UiTextInput Id="host" @bind-Value="_host" Placeholder="localhost" AutoComplete="url" />
-            </UiField>
-            <UiField Label="@L["Connect_Port"]" For="port">
-                <UiNumberInput Id="port" @bind-Value="_port" Min="1" Max="65535" />
-            </UiField>
-            <UiField Label="@L["Connect_Path"]" For="path" Class="span-2">
-                <UiTextInput Id="path" @bind-Value="_path" Monospace="true" />
-            </UiField>
-            <UiField Label="@L["Connect_Secure"]" For="tls">
-                <UiSwitch Value="_tls" ValueChanged="SetTls" Label="wss://" />
-            </UiField>
-            <UiField Label="@L["Connect_Key"]" For="key" Class="span-3" Hint="@L["Connect_KeyHint"]" Error="@KeyError">
-                <UiTextInput Id="key" @bind-Value="_key" Type="password" Monospace="true" AutoComplete="off" Placeholder="0123…cdef" />
-            </UiField>
+    @if (!Managing)
+    {
+        <div class="connect-language">
+            <UiSegmented Options="@UiLanguage.Supported" Value="@Language.Code" ValueChanged="SetLanguage" />
         </div>
+    }
+    @if (ShowList)
+    {
+        <div class="connect-servers">
+            @if (CanGoBack)
+            {
+                <button type="button" class="connect-back" disabled="@Busy" @onclick="OnClose"><UiIcon Name="chevron-left" Size="18" />@L["Srv_Back"]</button>
+            }
+            @if (Managing && Store.Recorder.IsRecording)
+            {
+                <p class="connect-recording">@L["Srv_Recording"]</p>
+            }
+            <SavedServers SelectedId="@Picked?.Id" Adding="@(ShowForm && Picked is null)" Busy="@Busy" OnPick="PickAsync" OnAdd="Add" />
+        </div>
+    }
+    @if (ShowForm)
+    {
+        <form class="connect-form @(ShowList ? "connect-form--below" : null)" @onsubmit="ConnectAsync" @onsubmit:preventDefault>
+            <div class="connect-grid">
+                @if (Picked is null)
+                {
+                    @if (ShowList)
+                    {
+                        <UiField Label="@L["Srv_Name"]" For="name" Class="span-3" Hint="@L["Srv_NameHint"]">
+                            <UiTextInput Id="name" @bind-Value="_name" MaxLength="SavedServer.MaxNameLength" AutoComplete="off" />
+                        </UiField>
+                    }
+                    <UiField Label="@L["Connect_Host"]" For="host" Class="span-2">
+                        <UiTextInput Id="host" @ref="_hostInput" @bind-Value="_host" Placeholder="localhost" AutoComplete="url" />
+                    </UiField>
+                    <UiField Label="@L["Connect_Port"]" For="port">
+                        <UiNumberInput Id="port" @bind-Value="_port" Min="1" Max="65535" />
+                    </UiField>
+                    <UiField Label="@L["Connect_Path"]" For="path" Class="span-2">
+                        <UiTextInput Id="path" @bind-Value="_path" Monospace="true" />
+                    </UiField>
+                    <UiField Label="@L["Connect_Secure"]" For="tls">
+                        <UiSwitch Value="_tls" ValueChanged="SetTls" Label="wss://" />
+                    </UiField>
+                }
+                <UiField Label="@L["Connect_Key"]" For="key" Class="span-3" Hint="@L["Connect_KeyHint"]" Error="@KeyError">
+                    <UiTextInput Id="key" @ref="_keyInput" @bind-Value="_key" Type="password" Monospace="true" AutoComplete="off" Placeholder="@(IsKeyStored ? L["Srv_KeyStored"].Value : "0123…cdef")" />
+                </UiField>
+            </div>
 
-        <p class="connect-url" aria-live="polite"><UiIcon Name="plug" Size="14" /> <span>@PreviewUrl</span></p>
+            <p class="connect-url" aria-live="polite"><UiIcon Name="plug" Size="14" /> <span>@PreviewUrl</span></p>
 
-        <UiSwitch @bind-Value="_remember" Label="@L["Connect_Remember"]" />
+            @if (!UsesStoredKey)
+            {
+                <UiSwitch @bind-Value="_remember" Label="@L["Connect_Remember"]" />
+            }
 
-        @if (Store.Error is { } error && !Busy)
-        {
-            <div class="connect-error" role="alert"><UiIcon Name="alert" /> @L.Text(error)</div>
-        }
+            @if (Store.Error is { } error && !Busy)
+            {
+                <div class="connect-error" role="alert"><UiIcon Name="alert" /> @L.Text(error)</div>
+            }
 
-        <UiButton Type="submit" Variant="UiButtonVariant.Primary" Busy="@Busy" Class="connect-submit">
-            @(Busy ? StatusText : L["Connect"].Value)
-        </UiButton>
-    </form>
+            <UiButton Type="submit" Variant="UiButtonVariant.Primary" Busy="@Busy" Class="connect-submit">
+                @(Busy ? StatusText : L["Connect"].Value)
+            </UiButton>
+        </form>
+    }
     <details class="connect-setup">
         <summary><UiIcon Name="chevron-right" Size="16" />@L["Setup_Title"]</summary>
         <p>@L["Setup_Add"]</p>
@@ -71,33 +103,155 @@
     private bool _tls = true;
     private string _key = string.Empty;
     private bool _remember;
+    private string _name = string.Empty;
     private bool _touched;
-    private bool _loaded;
+    private bool _adding;
+    private string? _pickedId;
+    private string? _filledId;
+    private UiTextInput? _hostInput;
+    private UiTextInput? _keyInput;
+    private bool _focus;
+
+    /// <summary>Gets or sets a value indicating whether the panel was opened from the shell, over a live connection.</summary>
+    [Parameter]
+    public bool Managing { get; set; }
+
+    /// <summary>Gets or sets the identity of a saved server whose key has to be typed.</summary>
+    [Parameter]
+    public string? PickId { get; set; }
+
+    /// <summary>Gets or sets the callback that returns to the shell.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    // One saved server needs no list: the form holds it, as before there could be several.
+    private bool ShowList => Store.Servers.Count > 1 || (Managing && Store.Servers.Count > 0);
+
+    private bool ShowForm => !ShowList || _adding || Picked is not null;
+
+    private SavedServer? Picked => ShowList && !_adding ? Store.Servers.FirstOrDefault(s => s.Id == _pickedId) : null;
+
+    private bool CanGoBack => Managing && (Store.Status == ConnectionStatus.Connected || Store.IsReconnecting);
+
+    private SavedServer? Saved => Picked ?? Store.Servers.FirstOrDefault(s => s.Endpoint.IsSameAddress(Typed));
+
+    private bool IsKeyStored => Saved is { } saved && Store.HasKey(saved);
+
+    private bool UsesStoredKey => IsKeyStored && string.IsNullOrWhiteSpace(_key);
+
+    private ServerEndpoint Typed => new()
+    {
+        Host = string.IsNullOrWhiteSpace(_host) ? "localhost" : _host.Trim(),
+        Port = (ushort)Math.Clamp(_port, 1, 65535),
+        Path = string.IsNullOrWhiteSpace(_path) ? "/" : _path.Trim(),
+        UseTls = _tls,
+    };
 
     private bool Busy => Store.Status is ConnectionStatus.Connecting or ConnectionStatus.Authorizing;
 
     private string StatusText => Store.Status == ConnectionStatus.Authorizing ? L["Status_Authorizing"] + "…" : L["Status_Connecting"] + "…";
 
-    private string? KeyError => _touched && !IsKeyValid ? L["Connect_KeyError"].Value : null;
+    private string? KeyError => _touched && !IsKeyValid && !UsesStoredKey ? L["Connect_KeyError"].Value : null;
 
     private bool IsKeyValid => _key.Trim().Length == 64 && Convert.FromHexString(_key.Trim(), stackalloc byte[32], out _, out _) == System.Buffers.OperationStatus.Done;
 
-    protected override void OnParametersSet()
+    /// <inheritdoc/>
+    protected override void OnInitialized()
     {
-        base.OnParametersSet();
-        if (!_loaded)
+        base.OnInitialized();
+        if (Managing)
         {
-            _loaded = true;
-            ServerEndpoint endpoint = Store.Settings.Endpoint;
-            _host = endpoint.Host;
-            _port = endpoint.Port;
-            _path = endpoint.Path;
-            _tls = endpoint.UseTls;
-            _remember = Store.Settings.RememberKey;
+            _pickedId = PickId;
+            _adding = PickId is null && Store.Servers.Count == 1;
+            _focus = _adding || PickId is not null;
+            _host = string.Empty;
+            Fill(Picked);
         }
     }
 
-    private string PreviewUrl => $"{(_tls ? "wss" : "ws")}://{(string.IsNullOrWhiteSpace(_host) ? "localhost" : _host.Trim())}:{_port}{(string.IsNullOrWhiteSpace(_path) ? "/" : _path.Trim())}";
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        FillOnce();
+    }
+
+    /// <inheritdoc/>
+    protected override bool ShouldRender()
+    {
+        FillOnce();
+        return true;
+    }
+
+    // The saved servers arrive after the first render. Each one is filled in only once, or it would undo what is typed.
+    private void FillOnce()
+    {
+        SavedServer? last = Store.Servers.FirstOrDefault(s => s.Id == Store.Server?.Id) ?? (Store.Servers.Count == 1 ? Store.Servers[0] : null);
+        if (!Managing && last is not null && last.Id != _filledId)
+        {
+            _pickedId = last.Id;
+            Fill(last);
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focus && (Picked is null ? _hostInput : _keyInput) is { } input)
+        {
+            _focus = false;
+            await input.FocusAsync();
+        }
+    }
+
+    private string PreviewUrl => (Picked?.Endpoint ?? Typed).ToString();
+
+    private void Fill(SavedServer? server)
+    {
+        _key = string.Empty;
+        _touched = false;
+        if (server is not null)
+        {
+            _filledId = server.Id;
+            (_host, _port, _path, _tls) = (server.Endpoint.Host, server.Endpoint.Port, server.Endpoint.Path, server.Endpoint.UseTls);
+            _remember = server.RememberKey;
+        }
+    }
+
+    private void Add()
+    {
+        _adding = true;
+        _focus = true;
+        (_name, _host, _port, _path, _tls, _remember) = (string.Empty, string.Empty, 443, "/ws/", true, false);
+        Fill(null);
+    }
+
+    private async Task PickAsync(SavedServer server)
+    {
+        if (CanGoBack && server.Id == Store.Server?.Id)
+        {
+            await OnClose.InvokeAsync();
+            return;
+        }
+
+        _adding = false;
+        _pickedId = server.Id;
+        Fill(server);
+        if (Store.HasKey(server))
+        {
+            await OpenAsync(Store.SwitchAsync(server.Id));
+        }
+
+        _focus = !Store.HasKey(server);
+    }
+
+    private async Task OpenAsync(Task<bool> opening)
+    {
+        if (await opening)
+        {
+            await OnClose.InvokeAsync();
+        }
+    }
 
     // Flipping Secure moves the port between the standard 443 and 80 when it is still on the other standard one.
     private void SetTls(bool value)
@@ -116,19 +270,13 @@
     private async Task ConnectAsync()
     {
         _touched = true;
-        if (!IsKeyValid || Busy)
+        if (Busy || !(IsKeyValid || UsesStoredKey))
         {
             return;
         }
 
-        ServerEndpoint endpoint = Store.Settings.Endpoint with
-        {
-            Host = _host.Trim(),
-            Port = (ushort)Math.Clamp(_port, 1, 65535),
-            Path = string.IsNullOrWhiteSpace(_path) ? "/" : _path.Trim(),
-            UseTls = _tls,
-        };
-
-        await Store.ConnectAsync(endpoint, _key.Trim(), _remember);
+        await OpenAsync(UsesStoredKey && Saved is { } saved
+            ? Store.SwitchAsync(saved.Id)
+            : Store.ConnectAsync(Picked?.Endpoint ?? Typed, _key.Trim(), _remember, _name));
     }
 }

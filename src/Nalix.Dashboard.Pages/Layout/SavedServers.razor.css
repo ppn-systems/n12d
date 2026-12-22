@@ -1,0 +1,121 @@
+/* The saved servers on the connect screen. */
+
+.servers h2 {
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+
+.servers li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+}
+
+.servers li + li {
+  margin-top: 8px;
+}
+
+.servers li.is-selected {
+  border-color: var(--control-border-hover);
+  background: var(--state-hover);
+}
+
+.servers__pick {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 56px;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.servers__pick:hover:not(:disabled),
+.servers__tool:hover:not(:disabled),
+.servers__add:hover:not(:disabled) {
+  background: var(--state-hover);
+}
+
+.servers button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.servers__name,
+.servers__address {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.servers__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.servers__address,
+.servers__state {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.servers__address {
+  font-family: var(--mono);
+}
+
+.servers__tool {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.servers__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.servers__ask {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 8px 12px 12px;
+  overflow-wrap: anywhere;
+}
+
+.servers__ask:focus {
+  outline: none;
+}
+
+.servers__acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}

@@ -13,38 +13,48 @@
             <UpdateNotice />
             <ConnectionNotice />
         </div>
-        <Topbar />
+        <Topbar OnManage="ManageServers" />
         <AreaTabs Page="_page" Current="_area" />
         <PageStrip Area="_area" Page="_page" />
         @* Keyed: a new page gets a new scroller, so it starts at the top and fades in. *@
-        <main class="nx-main" @key="_path">
+        <main class="nx-main" @key="(_path, Store.Server?.Id)">
             <div class="nx-page">
-                @* A page that fails takes only itself down; the next page is a new boundary (keyed above). *@
-                <ErrorBoundary @ref="_boundary">
-                    <ChildContent>@Body</ChildContent>
-                    <ErrorContent>
-                        <UiEmpty Title="@L["PageError_Title"]" Message="@L["PageError_Text"]">
-                            <UiButton OnClick="() => _boundary?.Recover()">@L["Retry"]</UiButton>
-                        </UiEmpty>
-                    </ErrorContent>
-                </ErrorBoundary>
+                @if (Store.IsSwitching)
+                {
+                    @* No page is open meanwhile, so none can carry what it read from one server over to the next. *@
+                    <UiEmpty Title="@L["Srv_Opening", Store.Server?.Label ?? string.Empty]" />
+                }
+                else
+                {
+                    @* A page that fails takes only itself down; the next page is a new boundary (keyed above). *@
+                    <ErrorBoundary @ref="_boundary">
+                        <ChildContent>@Body</ChildContent>
+                        <ErrorContent>
+                            <UiEmpty Title="@L["PageError_Title"]" Message="@L["PageError_Text"]">
+                                <UiButton OnClick="() => _boundary?.Recover()">@L["Retry"]</UiButton>
+                            </UiEmpty>
+                        </ErrorContent>
+                    </ErrorBoundary>
+                }
             </div>
         </main>
     </div>
 }
 else
 {
-    <ConnectPanel />
+    <ConnectPanel @key="_managing" Managing="_managing" PickId="@_pickId" OnClose="CloseServers" />
 }
 
 @code {
     private ErrorBoundary? _boundary;
     private bool _guarded;
+    private bool _managing;
+    private string? _pickId;
     private string _path = string.Empty;
     private NavPage? _page;
     private NavArea? _area;
 
-    private bool ShowApp => Store.Status == ConnectionStatus.Connected || Store.IsReconnecting;
+    private bool ShowApp => !_managing && (Store.Status == ConnectionStatus.Connected || Store.IsReconnecting || Store.IsSwitching);
 
     /// <inheritdoc/>
     public void Dispose()
@@ -61,6 +71,11 @@ else
         SyncLocation();
         await Store.InitializeAsync();
     }
+
+    // The list of servers covers the shell; the connection and its samples go on behind it.
+    private void ManageServers(string? pickId) => (_managing, _pickId) = (true, pickId);
+
+    private void CloseServers() => (_managing, _pickId) = (false, null);
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {

@@ -1,13 +1,17 @@
-<input id="@Id"
+<input @ref="_input"
+       id="@Id"
        class="ui-input @(Monospace ? "ui-input--mono" : null) @Class"
        type="@Type"
        value="@Value"
        placeholder="@Placeholder"
        disabled="@Disabled"
        autocomplete="@AutoComplete"
+       maxlength="@MaxLength"
        @oninput="OnInput" />
 
 @code {
+    private ElementReference _input;
+
     /// <summary>Gets or sets the element id.</summary>
     [Parameter] public string? Id { get; set; }
 
@@ -32,8 +36,15 @@
     /// <summary>Gets or sets the autocomplete attribute.</summary>
     [Parameter] public string? AutoComplete { get; set; }
 
+    /// <summary>Gets or sets the most characters accepted.</summary>
+    [Parameter] public int? MaxLength { get; set; }
+
     /// <summary>Gets or sets extra CSS classes for the root element.</summary>
     [Parameter] public string? Class { get; set; }
+
+    /// <summary>Moves the keyboard focus here.</summary>
+    /// <returns>A task completing when focused.</returns>
+    public ValueTask FocusAsync() => _input.FocusAsync();
 
     private Task OnInput(ChangeEventArgs args)
     {

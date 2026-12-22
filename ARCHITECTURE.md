@@ -70,6 +70,21 @@ ports; the host's `Program.cs` is the only place that names their adapters:
    `RenderOn`: a sample never re-renders the shell. Charts draw at most 240 points per line, keeping each bucket's
    minimum and maximum so spikes survive.
 
+## Several servers
+
+`DashboardStore` has one connection and holds the samples of one server, `Store.Server`. `ServerList` is the saved ones.
+
+- **Identity.** A server is saved once it has accepted a key. Connecting to an address that is saved already updates that
+  entry; any other address adds one. The name is optional and the id never changes.
+- **Switching** (`SwitchAsync`) sets the new server, drops every sample, stops a recording and only then connects. Its rows
+  stay for export under `RecordedServer`. Answers still on their way from the server that was left are ignored, and
+  `MainLayout` closes the page while `IsSwitching`, so no page carries over what it had read.
+- **Storage.** `n12d.servers` (local storage) has the list, `n12d.server` (session storage) the server of this tab, and
+  `n12d.key.<id>` the key of one server: in session storage, or in local storage if the user asked to remember it. Keys are
+  never part of the JSON. Every edit reads the stored list first, because another tab may have changed it.
+- **Upgrade.** `BrowserSettingsStore` turns the single endpoint in `n12d.settings` and `n12d.key` into the first saved server.
+- With one server the connect screen is just the form, and the menu only offers to add another.
+
 ## User interface
 
 - **Shell** (`Pages/Layout`): a grid exactly as tall as the screen whose only scroller is `.nx-main`. `NavModel` has
