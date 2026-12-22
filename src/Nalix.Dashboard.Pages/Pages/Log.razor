@@ -1,22 +1,21 @@
 @page "/log"
 @inherits StoreComponent
 
-<PageTitle>Event log · Nalix</PageTitle>
+<PageTitle>@L["Nav_Log"] · Nalix</PageTitle>
 
 <div class="ui-stack">
     <div class="ad-page__head">
         <div>
-            <h1 class="ad-page__title">Event log</h1>
-            <p class="ad-page__hint">Connection and sampling events of this dashboard session.</p>
+            <h1 class="ad-page__title">@L["Nav_Log"]</h1>
+            <p class="ad-page__hint">@L["Log_Hint"]</p>
         </div>
-        <span class="ui-spacer"></span>
-        <UiButton Variant="UiButtonVariant.Ghost" OnClick="Store.Log.Clear">Clear</UiButton>
+        <UiButton Variant="UiButtonVariant.Ghost" OnClick="Store.Log.Clear">@L["Log_Clear"]</UiButton>
     </div>
 
     <UiCard>
         @if (Store.Log.Entries.Count == 0)
         {
-            <UiEmpty Title="Empty" Message="Nothing has happened yet." />
+            <UiEmpty Title="@L["Log_Empty"]" Message="@L["Log_EmptyText"]" />
         }
         else
         {
@@ -25,8 +24,8 @@
                 {
                     <li>
                         <span class="ui-mono ui-muted">@entry.At.ToString("HH:mm:ss", CultureInfo.InvariantCulture)</span>
-                        <UiBadge Tone="@ToneOf(entry.Level)">@entry.Level</UiBadge>
-                        <span>@entry.Message</span>
+                        <UiBadge Tone="@ToneOf(entry.Level)">@L["Level_" + entry.Level]</UiBadge>
+                        <span>@L.Text(entry.Message)</span>
                     </li>
                 }
             </ul>

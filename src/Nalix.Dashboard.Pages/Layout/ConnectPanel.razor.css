@@ -1,64 +1,73 @@
-/* Connect card, after AtmosOS Login: centred card on the page surface, brand mark, form, full-width primary action. */
+/* The connect screen. Wide: the brand on an ink field, the form beside it. Phones: the field becomes a band. */
 
 .connect {
-  min-height: 100vh;
   display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  padding: 24px 16px;
-  background: var(--surface-page);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas:
+    "brand ."
+    "brand form"
+    "brand setup"
+    "brand install"
+    "brand .";
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--surface-1);
 }
 
-.connect-card {
-  box-sizing: border-box;
-  width: min(480px, 100%);
+.connect-brand {
+  grid-area: brand;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 32px 28px 28px;
-  background: var(--surface-1);
-  border: 1px solid var(--border-subtle);
-  border-radius: calc(var(--radius) * 1.5);
-  box-shadow: var(--shadow);
+  align-items: flex-start;
+  min-height: 0;
+  overflow: hidden;
+  padding: 64px;
+  background: #0b0d0e;
+  color: #eceff0;
 }
 
-.connect-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.connect-head h1 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
-}
-
-.connect-mark {
-  display: block;
+.connect-brand img {
   flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 9px;
 }
 
-.connect-hint {
-  margin: -4px 0 4px;
-  font-size: 13px;
-  color: var(--text-muted);
+.connect-brand h1 {
+  margin: 48px 0 0;
+  color: inherit;
+  font-size: clamp(2.25rem, 1rem + 3.6vw, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
 }
 
-.connect-code {
-  font-family: var(--mono);
-  color: var(--text-secondary);
+.connect-brand p {
+  margin-top: 16px;
+  color: #a7b1b6;
+  font-size: 18px;
+}
+
+.connect-form,
+.connect-setup {
+  box-sizing: border-box;
+  width: min(100%, 30rem);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.connect-form {
+  grid-area: form;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 40px;
 }
 
 .connect-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 12px;
 }
 
 ::deep .span-2 {
@@ -69,47 +78,166 @@
   grid-column: span 3;
 }
 
-.connect-error {
+.connect-url {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  color: var(--text-secondary);
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.connect-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
   background: var(--danger-soft);
   color: var(--danger);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 ::deep .connect-submit {
   width: 100%;
-  min-height: 38px;
-  justify-content: center;
+  height: 48px;
+  font-size: 16px;
 }
 
-@media (max-width: 520px) {
-  .connect-card {
-    padding: 26px 20px 22px;
-  }
-
-  .connect-grid {
-    grid-template-columns: 1fr;
-  }
-
-  ::deep .span-2,
-  ::deep .span-3 {
-    grid-column: auto;
-  }
+.connect-setup {
+  grid-area: setup;
+  padding-block: 28px 40px;
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
-.connect-url {
+.connect-setup summary {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: -4px 0 0;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--text-primary);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.connect-setup summary::-webkit-details-marker {
+  display: none;
+}
+
+.connect-setup summary ::deep .ui-icon {
+  transition: transform 150ms ease;
+}
+
+.connect-setup[open] summary ::deep .ui-icon {
+  transform: rotate(90deg);
+}
+
+.connect-snippet {
+  margin: 12px 0;
+  padding: 16px;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: #0b0d0e;
+  color: #eceff0;
   font-family: var(--mono);
   font-size: 12.5px;
-  color: var(--text-secondary);
-  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+
+.connect-code {
+  color: var(--text-primary);
+  font-family: var(--mono);
+}
+
+.connect-brand h1 span {
+  display: block;
+  animation: connect-rise 700ms cubic-bezier(.2, .7, .2, 1) 150ms both;
+}
+
+.connect-brand h1 span + span {
+  animation-delay: 240ms;
+}
+
+.connect-brand p {
+  animation: connect-rise 700ms cubic-bezier(.2, .7, .2, 1) 340ms both;
+}
+
+.connect-language {
+  position: absolute;
+  top: calc(20px + env(safe-area-inset-top));
+  right: 24px;
+  z-index: 1;
+}
+
+.connect-install {
+  grid-area: install;
+  box-sizing: border-box;
+  width: min(100%, 30rem);
+  margin: 0 auto;
+  padding: 0 24px 40px;
+}
+
+@keyframes connect-rise {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connect-brand h1 span,
+  .connect-brand p {
+    animation: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .connect {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "brand" "form" "setup" "install";
+  }
+
+  .connect-brand {
+    min-height: auto;
+    overflow: visible;
+    padding: calc(28px + env(safe-area-inset-top)) 24px 28px;
+  }
+
+  .connect-brand img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .connect-brand h1 {
+    margin-top: 24px;
+  }
+
+  .connect-brand p {
+    margin-top: 8px;
+    font-size: 16px;
+  }
+
+  .connect-form {
+    padding-top: 28px;
+  }
+
+  .connect-setup {
+    padding-bottom: 12px;
+  }
+
+  /* On the dark band the switch takes the band's colours. */
+  .connect-language {
+    top: calc(28px + env(safe-area-inset-top));
+    --surface-2: #1a1e20;
+    --text-secondary: #a7b1b6;
+    --text-primary: #eceff0;
+    --accent: #eceff0;
+    --accent-contrast: #0b0d0e;
+  }
+
+  .connect-install {
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
 }

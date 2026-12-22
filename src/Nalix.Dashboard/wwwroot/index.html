@@ -2,14 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef0f1" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0d0e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Nalix" />
+  <meta name="description" content="Live measurements of a Nalix server, straight from the process." />
   <title>Nalix observability</title>
   <base href="/" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="brand/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="brand/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="preload" as="font" type="font/woff2" crossorigin href="_content/Nalix.Dashboard.Controls/fonts/ibm-plex-sans-400.woff2" />
   <link rel="stylesheet" href="_content/Nalix.Dashboard.Controls/fonts.css" />
   <link rel="stylesheet" href="_content/Nalix.Dashboard.Controls/tokens.css" />
@@ -18,27 +23,40 @@
   <link rel="stylesheet" href="Nalix.Dashboard.styles.css" />
   <script type="importmap"></script>
   <script>
+    // The service worker controls this page: the app is already on the device, so the splash skips the first-visit note.
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) document.documentElement.dataset.cached = "";
+
     // Apply the stored theme before first paint to avoid a light flash in dark mode.
     try {
       var s = JSON.parse(localStorage.getItem("n12d.settings") || "{}");
       if (s.theme === "light" || s.theme === "dark") document.documentElement.dataset.theme = s.theme;
+      if (s.language === "vi") document.documentElement.lang = "vi";
     } catch (e) { }
   </script>
 </head>
 <body>
   <div id="app">
-    <div class="boot" role="status" aria-label="Loading">
-      <img class="boot-mark" src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="56" height="56" alt="" />
+    <div class="boot" role="status">
+      <img class="boot-mark" src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="80" height="80" alt="" />
       <div class="boot-bar" aria-hidden="true"><span></span></div>
+      <p class="boot-text"><span data-vi="Đang tải">Loading</span></p>
+      <p class="boot-first" data-vi="Chỉ lần đầu mới phải tải. Từ lần sau, ứng dụng mở ngay từ máy này.">Only this first visit downloads the app. After that it opens from this device.</p>
     </div>
   </div>
   <div id="blazor-error-ui" role="alert">
-    Something went wrong.<a href="." class="reload">Reload</a>
+    <span data-vi="Đã xảy ra lỗi.">Something went wrong.</span><a href="." class="reload" data-vi="Tải lại">Reload</a>
     <button type="button" class="dismiss" aria-label="Dismiss">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
+  <noscript>This dashboard needs JavaScript and WebAssembly.</noscript>
+  <script>
+    // The few words shown before the app itself runs; everything after that comes from the resx files.
+    if (document.documentElement.lang === "vi") document.querySelectorAll("[data-vi]").forEach(e => { e.textContent = e.dataset.vi; });
+  </script>
   <script src="js/n12d.js"></script>
+  <script src="js/install.js"></script>
+  <script src="js/app-update.js"></script>
   <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
 </html>

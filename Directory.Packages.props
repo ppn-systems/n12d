@@ -3,12 +3,20 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
-  <!-- The whole dependency surface: the Blazor WebAssembly runtime and the first-party Nalix SDK.
+  <!-- Everything the dashboard ships: the Blazor WebAssembly runtime with its IStringLocalizer interface and the first-party Nalix SDK.
        UI controls, charts, styling and statistics are written in this repository. -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.14" />
-    <PackageVersion Include="Nalix.SDK" Version="14.3.9" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Localization.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Nalix.SDK" Version="14.4.5" />
+  </ItemGroup>
+
+  <!-- Tests only, with the xUnit version Nalix uses. Nothing here reaches the published site. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
   </ItemGroup>
 </Project>

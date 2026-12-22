@@ -3,20 +3,39 @@
 
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.Extensions.Localization;
 using Nalix.Dashboard;
-using Nalix.Dashboard.Abstractions.Connection;
-using Nalix.Dashboard.Abstractions.Settings;
+using Nalix.Dashboard.Application;
+using Nalix.Dashboard.Application.Ports;
+using Nalix.Dashboard.Application.Settings;
+using Nalix.Dashboard.Controls.Localization;
 using Nalix.Dashboard.Infrastructure.Browser;
-using Nalix.Dashboard.State;
+using Nalix.Dashboard.Infrastructure.Export;
 using Nalix.Dashboard.Transport;
 
 WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-_ = builder.Services.AddSingleton<IObservabilityClient, NalixObservabilityClient>();
+// Composition root: the only place that knows which adapter implements which port.
+_ = builder.Services.AddSingleton<NalixObservabilityConnection>();
+_ = builder.Services.AddSingleton<IObservabilityConnection>(static s => s.GetRequiredService<NalixObservabilityConnection>());
+_ = builder.Services.AddSingleton<ISnapshotSource, NalixSnapshotSource>();
+_ = builder.Services.AddSingleton<IHistoryReader, NalixHistoryReader>();
+_ = builder.Services.AddSingleton<IRecordingExporter, CsvRecordingExporter>();
 _ = builder.Services.AddSingleton<ISettingsStore, BrowserSettingsStore>();
 _ = builder.Services.AddSingleton<IFileSaver, BrowserFileSaver>();
 _ = builder.Services.AddSingleton<DashboardStore>();
 
-await builder.Build().RunAsync();
+// One language for the whole app; every text comes from the resx files beside the components.
+_ = builder.Services.AddSingleton<UiLanguage>();
+_ = builder.Services.AddSingleton<FieldNames>();
+_ = builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxStringLocalizer<>));
+
+WebAssemblyHost host = builder.Build();
+
+// Before the first render, so that the connect screen does not flash in English.
+DashboardSettings settings = await host.Services.GetRequiredService<ISettingsStore>().LoadAsync();
+_ = host.Services.GetRequiredService<UiLanguage>().Set(settings.Language);
+
+await host.RunAsync();

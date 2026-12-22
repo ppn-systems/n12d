@@ -1,7 +1,7 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
-using Nalix.Dashboard.Abstractions.Reports;
+using Nalix.Dashboard.Domain.Reports;
 
 namespace Nalix.Dashboard.Pages.Shared;
 

@@ -2,34 +2,35 @@
 
 .ui-segmented {
     display: inline-flex;
-    align-items: stretch;
-    flex-shrink: 0;
+    min-width: 0;
     max-width: 100%;
     overflow-x: auto;
+    scrollbar-width: none;
+    padding: 3px;
+    border-radius: 999px;
     background: var(--surface-2);
-    border: 1px solid var(--control-border);
-    border-radius: var(--radius);
+}
+
+.ui-segmented::-webkit-scrollbar {
+    display: none;
 }
 
 .ui-segmented__btn {
-    padding: 0.3125rem 0.875rem;
+    min-height: 1.875rem;
+    padding: 0 0.875rem;
     border: 0;
+    border-radius: 999px;
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 100ms ease, color 100ms ease;
-}
-
-.ui-segmented__btn + .ui-segmented__btn {
-    border-left: 1px solid var(--border-subtle);
+    transition: background-color 120ms ease, color 120ms ease;
 }
 
 .ui-segmented__btn:hover:not(:disabled) {
-    background: var(--state-hover);
     color: var(--text-primary);
 }
 
@@ -39,11 +40,28 @@
 }
 
 .ui-segmented__btn.is-active:hover {
-    background: var(--accent-hover);
     color: var(--accent-contrast);
 }
 
 .ui-segmented__btn:focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: -2px;
+}
+
+@media (max-width: 520px) {
+    .ui-segmented__btn {
+        padding: 0 0.6875rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .ui-segmented__btn {
+        padding: 0 0.5rem;
+    }
+}
+
+@media (pointer: coarse) {
+    .ui-segmented__btn {
+        min-height: 2.5rem;
+    }
 }

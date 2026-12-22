@@ -1,4 +1,5 @@
 .metric-title {
-  font-size: 18px;
+  font-size: 1.25rem;
+  letter-spacing: 0;
   overflow-wrap: anywhere;
 }

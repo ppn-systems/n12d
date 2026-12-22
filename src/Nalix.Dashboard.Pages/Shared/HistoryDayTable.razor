@@ -1,0 +1,48 @@
+@using Nalix.Dashboard.Domain.History
+
+<UiCard Title="@L["Day_Title"]" Subtitle="@L["Day_Hint"]">
+    @if (Days is null)
+    {
+        <UiSkeleton Height="6rem" />
+    }
+    else if (Days.Count == 0)
+    {
+        <UiEmpty Title="@L["Day_None"]" Message="@L["Day_NoneText"]" />
+    }
+    else
+    {
+        <div class="history-table-wrap">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@L["Day_Date"]</th>
+                        <th scope="col">@L["Day_Recorded"]</th>
+                        <th scope="col" class="history-num">@L["Rec_Samples"]</th>
+                        <th scope="col" class="history-num">@L["Day_Size"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (HistoryDay day in Days.Reverse())
+                    {
+                        <tr>
+                            <td><button type="button" class="history-day ui-mono" @onclick="() => OnPick.InvokeAsync(day)">@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</button></td>
+                            <td class="ui-mono">@UiFormat.Time(day.From) – @UiFormat.Time(day.To)</td>
+                            <td class="history-num">@UiFormat.Number(day.Samples)</td>
+                            <td class="history-num">@UiFormat.Bytes(day.Bytes)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</UiCard>
+
+@code {
+    /// <summary>Gets or sets the recorded days, oldest first, or <see langword="null"/> while loading.</summary>
+    [Parameter]
+    public IReadOnlyList<HistoryDay>? Days { get; set; }
+
+    /// <summary>Raised with the day the user picked.</summary>
+    [Parameter]
+    public EventCallback<HistoryDay> OnPick { get; set; }
+}

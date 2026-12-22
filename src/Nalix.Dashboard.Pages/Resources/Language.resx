@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+
+  <data name="Nav_Areas" xml:space="preserve"><value>Areas</value></data>
+  <data name="Nav_PagesOf" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="Nav_Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Nav_Runtime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="Nav_Network" xml:space="preserve"><value>Network</value></data>
+  <data name="Nav_Protection" xml:space="preserve"><value>Protection</value></data>
+  <data name="Nav_Analysis" xml:space="preserve"><value>Analysis</value></data>
+  <data name="Nav_History" xml:space="preserve"><value>History</value></data>
+  <data name="Nav_Diagnostics" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="Nav_Recordings" xml:space="preserve"><value>Recordings</value></data>
+  <data name="Nav_Log" xml:space="preserve"><value>Event log</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
+
+  <data name="Status_Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Status_Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Status_Connecting" xml:space="preserve"><value>Connecting</value></data>
+  <data name="Status_Authorizing" xml:space="preserve"><value>Authorizing</value></data>
+  <data name="Status_Reconnecting" xml:space="preserve"><value>Reconnecting</value></data>
+  <data name="Status_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Status_Disconnected" xml:space="preserve"><value>Disconnected</value></data>
+
+  <data name="Top_Port" xml:space="preserve"><value>port {0}</value></data>
+  <data name="Top_More" xml:space="preserve"><value>More</value></data>
+  <data name="Top_ConnectedTo" xml:space="preserve"><value>Connected to</value></data>
+  <data name="Top_LightTheme" xml:space="preserve"><value>Light theme</value></data>
+  <data name="Top_DarkTheme" xml:space="preserve"><value>Dark theme</value></data>
+  <data name="Top_Pause" xml:space="preserve"><value>Pause sampling</value></data>
+  <data name="Top_Resume" xml:space="preserve"><value>Resume sampling</value></data>
+  <data name="Top_StartRecording" xml:space="preserve"><value>Start recording</value></data>
+  <data name="Top_StopRecording" xml:space="preserve"><value>Stop recording</value></data>
+
+  <data name="Update_Ready" xml:space="preserve"><value>A new version is ready. Reloading clears the samples kept so far.</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Later</value></data>
+
+  <data name="Install_Button" xml:space="preserve"><value>Install app</value></data>
+  <data name="Install_Ios" xml:space="preserve"><value>In Safari, tap Share, then Add to Home Screen.</value></data>
+  <data name="Install_Menu" xml:space="preserve"><value>To install the dashboard as an app, open the browser menu and choose Install or Add to Home screen. Some browsers cannot install apps.</value></data>
+  <data name="Install_Done" xml:space="preserve"><value>The dashboard is installed on this device.</value></data>
+
+  <data name="Connect_Title1" xml:space="preserve"><value>See inside your</value></data>
+  <data name="Connect_Title2" xml:space="preserve"><value>Nalix server</value></data>
+  <data name="Connect_Lead" xml:space="preserve"><value>Live measurements, straight from the process.</value></data>
+  <data name="Connect_Host" xml:space="preserve"><value>Host</value></data>
+  <data name="Connect_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Connect_Path" xml:space="preserve"><value>WebSocket path</value></data>
+  <data name="Connect_Secure" xml:space="preserve"><value>Secure</value></data>
+  <data name="Connect_Key" xml:space="preserve"><value>Access key</value></data>
+  <data name="Connect_KeyHint" xml:space="preserve"><value>The 64-character hex key from the server's observability.private file.</value></data>
+  <data name="Connect_KeyError" xml:space="preserve"><value>Expected 64 hexadecimal characters.</value></data>
+  <data name="Connect_Remember" xml:space="preserve"><value>Remember the key on this device</value></data>
+
+  <data name="Setup_Title" xml:space="preserve"><value>Set up the server</value></data>
+  <data name="Setup_Add" xml:space="preserve"><value>Add the Nalix.Observability extension and expose a WebSocket listener.</value></data>
+  <data name="Setup_Key" xml:space="preserve"><value>On first start the server writes its access key to observability.private in the configuration directory. The key opens reports only, nothing else.</value></data>
+
+  <data name="PageError_Title" xml:space="preserve"><value>This page could not be shown</value></data>
+  <data name="PageError_Text" xml:space="preserve"><value>The connection and the samples are not affected.</value></data>
+
+  <data name="NotFound_Title" xml:space="preserve"><value>Page not found</value></data>
+  <data name="NotFound_Text" xml:space="preserve"><value>This address does not exist in the dashboard.</value></data>
+  <data name="NotFound_Home" xml:space="preserve"><value>Back to the overview</value></data>
+
+  <data name="Over_Measurements" xml:space="preserve"><value>Server measurements</value></data>
+  <data name="Over_Cpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="Over_Cores" xml:space="preserve"><value>{0} cores</value></data>
+  <data name="Over_Memory" xml:space="preserve"><value>Memory</value></data>
+  <data name="Over_Heap" xml:space="preserve"><value>managed heap</value></data>
+  <data name="Over_Allocation" xml:space="preserve"><value>Allocation</value></data>
+  <data name="Over_Gc" xml:space="preserve"><value>{0} GC/s, {1} paused</value></data>
+  <data name="Over_ThreadPool" xml:space="preserve"><value>Thread pool</value></data>
+  <data name="Over_Queued" xml:space="preserve"><value>queued</value></data>
+  <data name="Over_Connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="Over_TrafficOut" xml:space="preserve"><value>Traffic out</value></data>
+  <data name="Over_TrafficIn" xml:space="preserve"><value>in</value></data>
+  <data name="Over_Dispatch" xml:space="preserve"><value>Dispatch queue</value></data>
+  <data name="Over_Running" xml:space="preserve"><value>running</value></data>
+  <data name="Over_DispatchNote" xml:space="preserve"><value>avg {0}, {1} errors</value></data>
+
+  <data name="Hea_Label" xml:space="preserve"><value>Server health</value></data>
+  <data name="Hea_All" xml:space="preserve"><value>See all findings</value></data>
+  <data name="Hea_Uptime" xml:space="preserve"><value>Uptime</value></data>
+  <data name="Hea_RoundTrip" xml:space="preserve"><value>Round-trip</value></data>
+  <data name="Hea_Runtime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="Hea_System" xml:space="preserve"><value>System</value></data>
+  <data name="Hea_Healthy" xml:space="preserve"><value>Healthy</value></data>
+  <data name="Hea_HealthyText" xml:space="preserve"><value>No spikes or leaks in the samples kept so far.</value></data>
+  <data name="Hea_Warning" xml:space="preserve"><value>1 warning</value></data>
+  <data name="Hea_Warnings" xml:space="preserve"><value>{0} warnings</value></data>
+  <data name="Hea_Critical" xml:space="preserve"><value>1 critical finding</value></data>
+  <data name="Hea_Criticals" xml:space="preserve"><value>{0} critical findings</value></data>
+  <data name="Hea_Collecting" xml:space="preserve"><value>Collecting samples</value></data>
+  <data name="Hea_CollectingText" xml:space="preserve"><value>A verdict appears after a few samples.</value></data>
+
+  <data name="Win_Every" xml:space="preserve"><value>Every {0}</value></data>
+  <data name="Win_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Win_All" xml:space="preserve"><value>All</value></data>
+
+  <data name="Severity_Info" xml:space="preserve"><value>Info</value></data>
+  <data name="Severity_Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Severity_Critical" xml:space="preserve"><value>Critical</value></data>
+
+  <data name="Level_Info" xml:space="preserve"><value>Info</value></data>
+  <data name="Level_Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Level_Error" xml:space="preserve"><value>Error</value></data>
+
+  <data name="Log_Hint" xml:space="preserve"><value>Connection and sampling events of this dashboard session.</value></data>
+  <data name="Log_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Log_Empty" xml:space="preserve"><value>Empty</value></data>
+  <data name="Log_EmptyText" xml:space="preserve"><value>Nothing has happened yet.</value></data>
+
+  <data name="Rec_Hint" xml:space="preserve"><value>While recording, every tick samples all sections and keeps every metric value (up to {0} samples). Export as a wide CSV: one row per sample, one column per metric.</value></data>
+  <data name="Rec_State" xml:space="preserve"><value>State</value></data>
+  <data name="Rec_Recording" xml:space="preserve"><value>Recording</value></data>
+  <data name="Rec_Idle" xml:space="preserve"><value>Idle</value></data>
+  <data name="Rec_Samples" xml:space="preserve"><value>Samples</value></data>
+  <data name="Rec_Metrics" xml:space="preserve"><value>Metrics</value></data>
+  <data name="Rec_Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Rec_Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Rec_Start" xml:space="preserve"><value>Start new recording</value></data>
+  <data name="Rec_Export" xml:space="preserve"><value>Export CSV</value></data>
+
+  <data name="Set_Hint" xml:space="preserve"><value>Stored in this browser only.</value></data>
+  <data name="Set_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Set_Interval" xml:space="preserve"><value>Interval (ms)</value></data>
+  <data name="Set_IntervalHint" xml:space="preserve"><value>One request per tick; 250 ms – 60 s.</value></data>
+  <data name="Set_History" xml:space="preserve"><value>History (samples)</value></data>
+  <data name="Set_HistoryHint" xml:space="preserve"><value>Points kept per metric; changing it clears the history.</value></data>
+  <data name="Set_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Set_Theme" xml:space="preserve"><value>Theme</value></data>
+
+  <data name="Theme_System" xml:space="preserve"><value>System</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+
+  <data name="Set_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Set_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Set_Clear" xml:space="preserve"><value>Clear history</value></data>
+  <data name="Set_App" xml:space="preserve"><value>App</value></data>
+  <data name="Set_Connection" xml:space="preserve"><value>Connection</value></data>
+  <data name="Set_DisconnectHint" xml:space="preserve"><value>Disconnecting forgets the stored access key.</value></data>
+
+  <data name="Sec_Unknown" xml:space="preserve"><value>Unknown section</value></data>
+  <data name="Sec_UnknownText" xml:space="preserve"><value>There is no report called '{0}'.</value></data>
+  <data name="Sec_Formatted" xml:space="preserve"><value>Formatted</value></data>
+  <data name="Sec_Raw" xml:space="preserve"><value>Raw JSON</value></data>
+  <data name="Sec_NoData" xml:space="preserve"><value>No data</value></data>
+  <data name="Sec_Waiting" xml:space="preserve"><value>Waiting for the first sample…</value></data>
+  <data name="Sec_Unregistered" xml:space="preserve"><value>The server does not register this component, or it has not reported yet.</value></data>
+  <data name="Sec_Measurements" xml:space="preserve"><value>{0} measurements</value></data>
+  <data name="Sec_Truncated" xml:space="preserve"><value>Long lists were shortened to fit one response. Totals above are exact; open Raw JSON for what was sent.</value></data>
+
+  <data name="Diag_Hint" xml:space="preserve"><value>Spikes and leaks in key runtime metrics, found in your browser from the kept samples.</value></data>
+  <data name="Diag_Analyze" xml:space="preserve"><value>Analyze now</value></data>
+  <data name="Diag_Window" xml:space="preserve"><value>Window</value></data>
+  <data name="Diag_Tracked" xml:space="preserve"><value>{0} metrics tracked</value></data>
+  <data name="Diag_Findings" xml:space="preserve"><value>Findings</value></data>
+  <data name="Diag_Analyzed" xml:space="preserve"><value>Analyzed at {0}; refreshes every 10 s while this page is open.</value></data>
+  <data name="Diag_Clear" xml:space="preserve"><value>All clear</value></data>
+  <data name="Diag_ClearText" xml:space="preserve"><value>No anomalies in the kept history. Spikes need about 30 samples, leaks two minutes.</value></data>
+
+  <data name="Met_None" xml:space="preserve"><value>No metric selected</value></data>
+  <data name="Met_NoneText" xml:space="preserve"><value>Click any number on a report to chart it here.</value></data>
+  <data name="Met_Kept" xml:space="preserve"><value>{0} samples kept · last at {1}</value></data>
+  <data name="Met_Latest" xml:space="preserve"><value>Latest</value></data>
+  <data name="Met_Min" xml:space="preserve"><value>Minimum</value></data>
+  <data name="Met_Max" xml:space="preserve"><value>Maximum</value></data>
+  <data name="Met_Average" xml:space="preserve"><value>Average</value></data>
+  <data name="Met_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Met_ChangeHint" xml:space="preserve"><value>over the kept window</value></data>
+  <data name="Met_Anomalies" xml:space="preserve"><value>Anomalies</value></data>
+  <data name="Met_AnomaliesHint" xml:space="preserve"><value>Rolling z-score spikes and least-squares trend on this series.</value></data>
+  <data name="Met_Clear" xml:space="preserve"><value>Nothing unusual in the kept window.</value></data>
+
+  <data name="His_Hint" xml:space="preserve"><value>Metrics recorded on the server, kept for the last days. Read straight from disk on demand.</value></data>
+  <data name="His_Range" xml:space="preserve"><value>History range</value></data>
+  <data name="His_Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="His_Days" xml:space="preserve"><value>{0} d</value></data>
+  <data name="His_Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="His_From" xml:space="preserve"><value>From</value></data>
+  <data name="His_To" xml:space="preserve"><value>To</value></data>
+  <data name="His_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="His_Unavailable" xml:space="preserve"><value>History unavailable</value></data>
+  <data name="His_Unreadable" xml:space="preserve"><value>Could not read history</value></data>
+  <data name="His_NonePicked" xml:space="preserve"><value>No metrics selected</value></data>
+  <data name="His_NonePickedText" xml:space="preserve"><value>Pick up to {0} metrics above to chart them.</value></data>
+  <data name="His_Meta" xml:space="preserve"><value>recorded every {0} · {1} days on disk</value></data>
+  <data name="His_MetaOne" xml:space="preserve"><value>recorded every {0} · {1} day on disk</value></data>
+  <data name="His_PerStep" xml:space="preserve"><value>avg / max per {0}</value></data>
+  <data name="His_Avg" xml:space="preserve"><value>avg</value></data>
+  <data name="His_Max" xml:space="preserve"><value>max</value></data>
+  <data name="His_MaxAt" xml:space="preserve"><value>Maximum at</value></data>
+  <data name="His_NoneInRange" xml:space="preserve"><value>Nothing recorded for this metric in the range.</value></data>
+
+  <data name="Day_Title" xml:space="preserve"><value>Days</value></data>
+  <data name="Day_Hint" xml:space="preserve"><value>Newest first. Click a day to chart all of it.</value></data>
+  <data name="Day_None" xml:space="preserve"><value>No days on disk</value></data>
+  <data name="Day_NoneText" xml:space="preserve"><value>The server has not recorded any samples in the last 30 days.</value></data>
+  <data name="Day_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Day_Recorded" xml:space="preserve"><value>Recorded</value></data>
+  <data name="Day_Size" xml:space="preserve"><value>Size</value></data>
+
+  <data name="Pick_Hint" xml:space="preserve"><value>Pick up to {0}</value></data>
+  <data name="Pick_Remove" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Pick_Choose" xml:space="preserve"><value>Choose metrics</value></data>
+  <data name="Pick_Filter" xml:space="preserve"><value>Filter metrics</value></data>
+  <data name="Pick_None" xml:space="preserve"><value>No metrics recorded</value></data>
+  <data name="Pick_NoMatch" xml:space="preserve"><value>No metric matches the filter.</value></data>
+
+  <data name="Notice_Raw" xml:space="preserve"><value>{0}</value></data>
+  <data name="Notice_TimedOut" xml:space="preserve"><value>The server did not answer in time.</value></data>
+  <data name="Notice_Unreachable" xml:space="preserve"><value>The server could not be reached.</value></data>
+  <data name="Notice_KeyMalformed" xml:space="preserve"><value>The access key must be {0} hexadecimal characters.</value></data>
+  <data name="Notice_KeyRejected" xml:space="preserve"><value>The access key was rejected.</value></data>
+  <data name="Notice_AccessDenied" xml:space="preserve"><value>Access denied ({0}).</value></data>
+  <data name="Notice_NotConnected" xml:space="preserve"><value>Not connected.</value></data>
+  <data name="Notice_Connected" xml:space="preserve"><value>Connected to {0}.</value></data>
+  <data name="Notice_Disconnected" xml:space="preserve"><value>Disconnected.</value></data>
+  <data name="Notice_ConnectFailed" xml:space="preserve"><value>Connecting to {0} failed: {1}</value></data>
+  <data name="Notice_ConnectionLost" xml:space="preserve"><value>Connection lost, reconnecting: {0}</value></data>
+  <data name="Notice_SampleFailed" xml:space="preserve"><value>Sample failed: {0}</value></data>
+  <data name="Notice_SamplingRefused" xml:space="preserve"><value>Sampling failed ({0}).</value></data>
+  <data name="Notice_SamplingPaused" xml:space="preserve"><value>Sampling paused.</value></data>
+  <data name="Notice_SamplingResumed" xml:space="preserve"><value>Sampling resumed.</value></data>
+  <data name="Notice_RecordingStarted" xml:space="preserve"><value>Recording started.</value></data>
+  <data name="Notice_RecordingStopped" xml:space="preserve"><value>Recording stopped: {0} samples, {1} metrics.</value></data>
+  <data name="Notice_HistoryDisabled" xml:space="preserve"><value>History recording is disabled on this server.</value></data>
+  <data name="Notice_HistoryRefused" xml:space="preserve"><value>History query failed ({0}).</value></data>
+  <data name="Notice_RangeIncomplete" xml:space="preserve"><value>Enter both a start and an end time.</value></data>
+  <data name="Notice_RangeReversed" xml:space="preserve"><value>The end must be after the start.</value></data>
+  <data name="Notice_Spike" xml:space="preserve"><value>Spike: {0} vs baseline {1} ± {2} (z = {3})</value></data>
+  <data name="Notice_Rising" xml:space="preserve"><value>Rising by {0}/min over {1} min (R² {2}, p {3})</value></data>
+
+  <data name="Section_Process" xml:space="preserve"><value>Process</value></data>
+  <data name="Section_Process_Hint" xml:space="preserve"><value>CPU, memory, garbage collector and thread pool.</value></data>
+  <data name="Section_Dispatch" xml:space="preserve"><value>Dispatch</value></data>
+  <data name="Section_Dispatch_Hint" xml:space="preserve"><value>Packet queues, pipeline timings and middleware.</value></data>
+  <data name="Section_Tasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="Section_Tasks_Hint" xml:space="preserve"><value>Workers, recurring jobs and concurrency limits.</value></data>
+  <data name="Section_Buffers" xml:space="preserve"><value>Buffers</value></data>
+  <data name="Section_Buffers_Hint" xml:space="preserve"><value>Buffer pool usage and allocation.</value></data>
+  <data name="Section_Connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="Section_Connections_Hint" xml:space="preserve"><value>Connection hub traffic, callbacks and timing wheel.</value></data>
+  <data name="Section_Sessions" xml:space="preserve"><value>Sessions</value></data>
+  <data name="Section_Sessions_Hint" xml:space="preserve"><value>Session store and resume statistics.</value></data>
+  <data name="Section_Instances" xml:space="preserve"><value>Instances</value></data>
+  <data name="Section_Instances_Hint" xml:space="preserve"><value>Registered singletons and services.</value></data>
+  <data name="Section_ObjectPools" xml:space="preserve"><value>Object pools</value></data>
+  <data name="Section_ObjectPools_Hint" xml:space="preserve"><value>Pooled object usage and lifecycle.</value></data>
+  <data name="Section_ConnectionGuard" xml:space="preserve"><value>Connection guard</value></data>
+  <data name="Section_ConnectionGuard_Hint" xml:space="preserve"><value>Per-address throttling and bans.</value></data>
+  <data name="Section_ConcurrencyGate" xml:space="preserve"><value>Concurrency gate</value></data>
+  <data name="Section_ConcurrencyGate_Hint" xml:space="preserve"><value>Concurrency limits and queueing.</value></data>
+  <data name="Section_PolicyRateLimiter" xml:space="preserve"><value>Policy limiter</value></data>
+  <data name="Section_PolicyRateLimiter_Hint" xml:space="preserve"><value>Policy-based rate limiting.</value></data>
+  <data name="Section_TokenBucketLimiter" xml:space="preserve"><value>Token bucket</value></data>
+  <data name="Section_TokenBucketLimiter_Hint" xml:space="preserve"><value>Token bucket rate limiting.</value></data>
+  <data name="Section_Listeners" xml:space="preserve"><value>Listeners</value></data>
+  <data name="Section_Listeners_Hint" xml:space="preserve"><value>TCP, datagram and WebSocket listeners.</value></data>
+  <data name="Section_Protocols" xml:space="preserve"><value>Protocols</value></data>
+  <data name="Section_Protocols_Hint" xml:space="preserve"><value>Per-transport protocol metrics.</value></data>
+
+  <data name="Lane_Process.CpuPercent" xml:space="preserve"><value>CPU</value></data>
+  <data name="Lane_Process.WorkingSetBytes" xml:space="preserve"><value>Working set</value></data>
+  <data name="Lane_Process.ManagedHeapBytes" xml:space="preserve"><value>Managed heap</value></data>
+  <data name="Lane_Process.AllocationBytesPerSecond" xml:space="preserve"><value>Allocation rate</value></data>
+  <data name="Lane_Process.ThreadPoolThreads" xml:space="preserve"><value>Thread pool threads</value></data>
+  <data name="Lane_Process.LockContentions" xml:space="preserve"><value>Lock contentions</value></data>
+  <data name="Lane_Dispatch.TotalPackets" xml:space="preserve"><value>Packets</value></data>
+  <data name="Lane_Dispatch.ReadyConnections" xml:space="preserve"><value>Ready connections</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.ActiveExecutions" xml:space="preserve"><value>Running</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.AverageTimeMs" xml:space="preserve"><value>Avg time</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.TotalErrors" xml:space="preserve"><value>Errors</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.TotalDropped" xml:space="preserve"><value>Dropped</value></data>
+  <data name="Lane_Connections.TotalConnections" xml:space="preserve"><value>Connections</value></data>
+  <data name="Lane_Connections.IngressBytesPerSecond" xml:space="preserve"><value>Ingress</value></data>
+  <data name="Lane_Connections.EgressBytesPerSecond" xml:space="preserve"><value>Egress</value></data>
+  <data name="Lane_Connections.TotalPacketsDropped" xml:space="preserve"><value>Packets dropped</value></data>
+  <data name="Lane_Connections.AsyncCallback.PendingProcess" xml:space="preserve"><value>Pending callbacks</value></data>
+  <data name="Lane_Connections.TimingWheel.RegisteredCount" xml:space="preserve"><value>Timers registered</value></data>
+  <data name="Lane_Tasks.WorkersRunning" xml:space="preserve"><value>Workers running</value></data>
+  <data name="Lane_Tasks.WorkersTotal" xml:space="preserve"><value>Workers</value></data>
+  <data name="Lane_Tasks.RecurringCount" xml:space="preserve"><value>Recurring jobs</value></data>
+  <data name="Lane_Tasks.Memory.WorkingSetMB" xml:space="preserve"><value>Working set</value></data>
+  <data name="Lane_Tasks.Process.Threads" xml:space="preserve"><value>Threads</value></data>
+  <data name="Lane_Tasks.Process.Handles" xml:space="preserve"><value>Handles</value></data>
+  <data name="Lane_Sessions.TotalStoresAttempted" xml:space="preserve"><value>Stores attempted</value></data>
+  <data name="Lane_Sessions.TotalStoresSucceeded" xml:space="preserve"><value>Stores succeeded</value></data>
+  <data name="Lane_Sessions.TotalStoresFailed" xml:space="preserve"><value>Stores failed</value></data>
+  <data name="Lane_Sessions.TotalStoresRejectedByPolicy" xml:space="preserve"><value>Stores rejected</value></data>
+  <data name="Lane_Sessions.TotalConsumesAttempted" xml:space="preserve"><value>Consumes attempted</value></data>
+  <data name="Lane_Sessions.TotalConsumesFailed" xml:space="preserve"><value>Consumes failed</value></data>
+  <data name="Lane_Buffers.RentCount" xml:space="preserve"><value>Rented</value></data>
+  <data name="Lane_Buffers.ReturnCount" xml:space="preserve"><value>Returned</value></data>
+  <data name="Lane_Buffers.OutstandingCount" xml:space="preserve"><value>Outstanding</value></data>
+  <data name="Lane_Buffers.TotalBytesRented" xml:space="preserve"><value>Bytes rented</value></data>
+  <data name="Lane_Buffers.ThroughputMBps" xml:space="preserve"><value>Throughput</value></data>
+  <data name="Lane_ObjectPools.PoolCount" xml:space="preserve"><value>Pools</value></data>
+  <data name="Lane_ObjectPools.TotalGetOperations" xml:space="preserve"><value>Gets</value></data>
+  <data name="Lane_ObjectPools.CacheHitRate" xml:space="preserve"><value>Cache hit rate</value></data>
+  <data name="Lane_ObjectPools.NetObjects" xml:space="preserve"><value>Net objects</value></data>
+  <data name="Lane_ObjectPools.TotalLeaked" xml:space="preserve"><value>Leaked</value></data>
+  <data name="Lane_Listeners.WEBSOCKET.Metrics.TotalAccepted" xml:space="preserve"><value>WebSocket accepted</value></data>
+  <data name="Lane_Listeners.WEBSOCKET.WebSocket.LiveConnections" xml:space="preserve"><value>WebSocket live</value></data>
+  <data name="Lane_Listeners.WEBSOCKET.Metrics.TotalErrors" xml:space="preserve"><value>WebSocket errors</value></data>
+  <data name="Lane_Listeners.TCP.Metrics.TotalAccepted" xml:space="preserve"><value>TCP accepted</value></data>
+  <data name="Lane_Listeners.TCP.Metrics.TotalRejected" xml:space="preserve"><value>TCP rejected</value></data>
+  <data name="Lane_Listeners.TCP.Metrics.TotalErrors" xml:space="preserve"><value>TCP errors</value></data>
+  <data name="Lane_Listeners.DATAGRAM.Sessions" xml:space="preserve"><value>Datagram sessions</value></data>
+  <data name="Lane_Listeners.DATAGRAM.Metrics.DatagramsReceived" xml:space="preserve"><value>Datagrams received</value></data>
+  <data name="Lane_Listeners.DATAGRAM.Metrics.TotalDropped" xml:space="preserve"><value>Datagrams dropped</value></data>
+  <data name="Lane_Listeners.DATAGRAM.Metrics.TotalErrors" xml:space="preserve"><value>Datagram errors</value></data>
+  <data name="Lane_Protocols.WEBSOCKET.TotalMessages" xml:space="preserve"><value>WebSocket messages</value></data>
+  <data name="Lane_Protocols.WEBSOCKET.TotalErrors" xml:space="preserve"><value>WebSocket errors</value></data>
+  <data name="Lane_Protocols.TCP.TotalMessages" xml:space="preserve"><value>TCP messages</value></data>
+  <data name="Lane_Protocols.TCP.TotalErrors" xml:space="preserve"><value>TCP errors</value></data>
+  <data name="Lane_Protocols.DATAGRAM.TotalMessages" xml:space="preserve"><value>Datagram messages</value></data>
+  <data name="Lane_Protocols.DATAGRAM.TotalErrors" xml:space="preserve"><value>Datagram errors</value></data>
+  <data name="Lane_ConnectionGuard.TrackedEndpoints" xml:space="preserve"><value>Tracked endpoints</value></data>
+  <data name="Lane_ConnectionGuard.TotalAttempts" xml:space="preserve"><value>Attempts</value></data>
+  <data name="Lane_ConnectionGuard.TotalRejections" xml:space="preserve"><value>Rejections</value></data>
+  <data name="Lane_ConnectionGuard.RejectionRate" xml:space="preserve"><value>Rejection rate</value></data>
+  <data name="Lane_ConnectionGuard.GlobalConnections" xml:space="preserve"><value>Global connections</value></data>
+  <data name="Lane_PolicyRateLimiter.CheckCounter" xml:space="preserve"><value>Checks</value></data>
+  <data name="Lane_PolicyRateLimiter.SharedEngine.HardBlockedCount" xml:space="preserve"><value>Hard blocked</value></data>
+  <data name="Lane_PolicyRateLimiter.SharedEngine.SoftWarningCount" xml:space="preserve"><value>Soft warnings</value></data>
+  <data name="Lane_PolicyRateLimiter.SharedEngine.TrackedEndpoints" xml:space="preserve"><value>Tracked endpoints</value></data>
+  <data name="Lane_TokenBucketLimiter.TrackedEndpoints" xml:space="preserve"><value>Tracked endpoints</value></data>
+  <data name="Lane_TokenBucketLimiter.PeakTrackedEndpoints" xml:space="preserve"><value>Peak endpoints</value></data>
+  <data name="Lane_TokenBucketLimiter.HardBlockedCount" xml:space="preserve"><value>Hard blocked</value></data>
+  <data name="Lane_TokenBucketLimiter.SoftWarningCount" xml:space="preserve"><value>Soft warnings</value></data>
+  <data name="Lane_TokenBucketLimiter.TotalCleaned" xml:space="preserve"><value>Cleaned</value></data>
+  <data name="Lane_Instances.CachedInstanceCount" xml:space="preserve"><value>Cached instances</value></data>
+  <data name="Lane_Instances.InstanceCreationCount" xml:space="preserve"><value>Created</value></data>
+  <data name="Lane_Instances.InstanceCacheHitCount" xml:space="preserve"><value>Cache hits</value></data>
+  <data name="Lane_Instances.DisposableCount" xml:space="preserve"><value>Disposables</value></data>
+</root>

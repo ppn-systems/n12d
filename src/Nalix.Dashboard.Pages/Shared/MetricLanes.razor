@@ -1,0 +1,89 @@
+@inherits StoreComponent
+
+@if (_lanes.Count > 0)
+{
+    <section class="ui-card metric-lanes" aria-label="@Label">
+        <header class="metric-lanes__head">
+            <p class="metric-lanes__live">
+                <span class="nx-live-dot @(Store.IsPaused ? "is-paused" : null)" aria-hidden="true"></span>
+                @(Store.IsPaused ? L["Status_Paused"] : L["Win_Every", UiFormat.Duration(Store.Settings.IntervalMs)])
+            </p>
+            <UiSegmented Options="@WindowOptions" Value="@_window" ValueChanged="SetWindow" />
+        </header>
+        <UiLanes Lanes="@_lanes" Start="@_start" End="@_end" AriaLabel="@Label" />
+    </section>
+}
+
+@code {
+    // Shared by every strip, so moving between pages keeps the chosen window.
+    private static string s_window = "300";
+
+    private readonly List<UiLane> _lanes = [];
+    private string _window = s_window;
+    private long _start;
+    private long _end;
+
+    /// <summary>Gets or sets the lanes, top to bottom. Metrics the server does not report are left out.</summary>
+    [EditorRequired]
+    [Parameter]
+    public IReadOnlyList<LaneSpec> Specs { get; set; } = [];
+
+    /// <summary>Gets or sets the accessible name.</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Samples | StoreChange.Settings;
+
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        Measure();
+    }
+
+    /// <inheritdoc/>
+    protected override bool ShouldRender()
+    {
+        Measure();
+        return true;
+    }
+
+    private IReadOnlyList<KeyValuePair<string, string>> WindowOptions =>
+    [
+        new("60", L["Win_Minutes", 1]),
+        new("300", L["Win_Minutes", 5]),
+        new("900", L["Win_Minutes", 15]),
+        new("0", L["Win_All"]),
+    ];
+
+    private void SetWindow(string value) => s_window = _window = value;
+
+    private void Measure()
+    {
+        _lanes.Clear();
+        int window = int.Parse(_window, CultureInfo.InvariantCulture);
+        _start = long.MaxValue;
+        _end = 0;
+        foreach (LaneSpec spec in Specs)
+        {
+            if (ChartWindow.Slice(Series(spec.Path), spec.Label, 1, window) is not { } first)
+            {
+                continue;
+            }
+
+            string name = spec.Path[(spec.Path.LastIndexOf('.') + 1)..];
+            UiChartSeries? second = spec.SecondPath is null ? null : ChartWindow.Slice(Series(spec.SecondPath), spec.SecondName ?? string.Empty, 2, window);
+            _start = Math.Min(_start, first.Times.Span[0]);
+            _end = Math.Max(_end, first.Times.Span[^1]);
+            _lanes.Add(new UiLane(
+                spec.Label,
+                second is null ? [first] : [first, second],
+                spec.Formatter ?? (value => UiFormat.Auto(name, value)),
+                UiFormat.IsBytes(name),
+                spec.Note?.Invoke(),
+                spec.Tone?.Invoke() ?? UiTone.Neutral,
+                MetricUrl(spec.Path)));
+        }
+    }
+}

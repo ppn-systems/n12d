@@ -1,65 +1,144 @@
 # Architecture
 
+## Commands
+
+```bash
+dotnet run --project src/Nalix.Dashboard                               # run
+dotnet test src/Nalix.Dashboard.slnx                                   # test; add --filter <part of a name>
+dotnet publish src/Nalix.Dashboard -c Release                          # static site
+```
+
+Pull requests and pushes to `master` run `.github/workflows/deploy.yml`, which tests and deploys to Cloudflare Pages.
+
 ## Layout
 
 ```text
 n12d/
 ├── src/                                   # Nalix.Dashboard.slnx
-│   ├── Nalix.Dashboard/                   # Blazor WebAssembly host: Program.cs, App.razor, wwwroot (index.html, css, 1 small js)
-│   ├── Nalix.Dashboard.Pages/             # Razor pages and layout (Overview, Section, Metric, Diagnostics, Recordings, Log, Settings)
-│   ├── Nalix.Dashboard.Controls/          # Design system: tokens.css, ui.css, Ui* components, SVG sparkline/line chart, UiFormat
-│   ├── Nalix.Dashboard.State/             # DashboardStore (connection, sampling loop, reconnect), MetricHistory, MetricRecorder, DiagnosticsAnalyzer
-│   ├── Nalix.Dashboard.Transport/         # NalixObservabilityClient (Nalix.SDK WebSocketSession), ReportJsonReader
-│   ├── Nalix.Dashboard.Infrastructure/    # Statistics (z-score, OLS, Student-t), CSV export, browser storage and download
-│   └── Nalix.Dashboard.Abstractions/      # ReportNode, SectionInfo catalog, ObservationSnapshot, client/settings interfaces
-├── tests/Nalix.Dashboard.Tests/           # Dependency-free test runner (dotnet run)
+│   ├── Nalix.Dashboard/                   # Blazor WebAssembly host: Program.cs, App.razor, wwwroot (index.html, css, js, service worker, manifest.json)
+│   ├── Nalix.Dashboard.Pages/             # Razor pages and layout (Overview, Section, Metric, History, Diagnostics, Recordings, Log, Settings)
+│   ├── Nalix.Dashboard.Controls/          # Design system: tokens.css, ui.css, Ui* components, SVG lanes and line chart, UiFormat
+│   ├── Nalix.Dashboard.Application/       # Use cases: DashboardStore facade, connection supervisor, sampling, history explorer, ports
+│   ├── Nalix.Dashboard.Transport/         # Adapter: Nalix.SDK WebSocketSession behind the connection, snapshot and history ports
+│   ├── Nalix.Dashboard.Infrastructure/    # Adapter: CSV export, browser storage and download
+│   └── Nalix.Dashboard.Domain/            # Reports, metrics, history, diagnostics, statistics, recording, notices; no I/O, no UI
+├── tests/                                 # xUnit v3, one Nalix.Dashboard.<Project>.Tests per project under src
+│   └── Nalix.Dashboard.TestKit/           # What several test projects share
+├── docs/images/                           # Screenshots of the README
 ├── library/                               # Vendored Nalix.Observability.Contracts.dll (not on NuGet)
 └── Directory.Build.props · Directory.Packages.props · Version.props · global.json
 ```
 
-Dependencies point downward only:
+Dependencies point inward (`LayeringTests` in `Application.Tests` checks the two inner layers):
 
 ```text
-Nalix.Dashboard (host)
- ├── Pages ──► Controls ──► Abstractions
- │     └────► State ──► Infrastructure ──► Abstractions
- └── Transport ──► Abstractions ──► Nalix.SDK, Nalix.Observability.Contracts
+Nalix.Dashboard (host, composition root)
+ ├── Pages ───────────► Controls ──► Domain
+ │     └──────────────► Application ──► Domain
+ ├── Transport ───────► Application
+ └── Infrastructure ──► Application
 ```
 
-`State` knows the transport only through `IObservabilityClient`; the host wires `NalixObservabilityClient`.
-Pages never touch the socket.
+`Domain` references only the Nalix contracts, which are its shared kernel with the server. `Application` owns the
+ports; the host's `Program.cs` is the only place that names their adapters:
+
+| Port | Adapter |
+| :--- | :--- |
+| `IObservabilityConnection` | `NalixObservabilityConnection` |
+| `ISnapshotSource` | `NalixSnapshotSource` |
+| `IHistoryReader` | `NalixHistoryReader` |
+| `IRecordingExporter` | `CsvRecordingExporter` |
+| `ISettingsStore`, `IFileSaver` | `BrowserSettingsStore`, `BrowserFileSaver` |
+
+`DashboardStore` is a facade. The work is in `ConnectionSupervisor` (status, reconnect), `SamplingLoop` (timer),
+`SectionWatchList` (which sections the open views need) and `MetricRecorder`.
 
 ## Data flow
 
-1. `DashboardStore` runs one `PeriodicTimer`. Each tick it builds a target mask: the overview basics
+1. `SamplingLoop` runs one `PeriodicTimer`. Each tick `DashboardStore` builds a target mask: the overview basics
    (`PROCESS | CONNECTIONS | DISPATCH`), plus whatever the open views registered with `Watch(...)`, or `ALL`
    while recording.
-2. `NalixObservabilityClient` sends one encrypted `RuntimeObservation` request. The server
+2. `NalixSnapshotSource` sends one encrypted `RuntimeObservation` request. The server
    (`Nalix.Observability`) writes every requested section into one JSON object and replies; the Nalix frame
    pipeline compresses it when worthwhile.
 3. `ReportJsonReader` parses the payload into an immutable `ReportNode` tree, decoding property names on the
    stack and reusing cached strings, since the same names arrive every tick.
 4. `MetricHistory` appends every numeric leaf to a fixed-size ring buffer keyed by path
    (`Dispatch.MiddlewareMetrics[Auth].TotalExecutions`) and derives rates from cumulative counters
-   (CPU %, allocation rate, GC/s). Charts bind to the ring buffers' allocation-free views.
-5. Views re-render on `DashboardStore.Changed`.
+   (CPU %, allocation rate, GC/s) through `ProcessRates`.
+5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
+   `RenderOn`: a sample never re-renders the shell. Charts draw at most 240 points per line, keeping each bucket's
+   minimum and maximum so spikes survive.
 
-On a dropped connection or three consecutive failed samples the store reconnects with exponential backoff
-(1 s → 30 s) using the in-memory key.
+## User interface
+
+- **Shell** (`Pages/Layout`): a grid exactly as tall as the screen whose only scroller is `.nx-main`. `NavModel` has
+  five areas; `AreaTabs` is one element that is a tab bar at the bottom of a phone and a row in the header above
+  860 px, and `PageStrip` lists the pages of the current area.
+- **Measurements** (`Controls/UiLanes`, `Pages/Shared/MetricLanes`): one lane per measurement over a shared time axis.
+  Pointing, touching or using the arrow keys reads every lane at that moment. `js/plot.js` moves the guide line;
+  .NET only supplies the values.
+- **Connect screen** (`SignalField`): five looping traces that swing wider while connecting and go flat after a failure.
+  Only transforms are animated, and nothing moves under `prefers-reduced-motion`.
+- **Cost.** `UiTracer` writes integer SVG coordinates by hand, because number formatting dominated a tick in the WASM
+  interpreter. Keep `string.Format`, `ToString("…")` and per-point allocations out of anything drawn per sample.
+- **Colour.** The interface is ink on grey; saturated colours are data (`--chart-*`) or state. The dark values stand
+  twice in `tokens.css`, once for the OS preference and once for the explicit theme.
+
+## Languages
+
+English is the default, Vietnamese the second language. As in AtmosOS, each assembly has a marker class `Resources/Language`
+with `Language.resx` and `Language.vi.resx`, and components read `L["Key"]` from an `IStringLocalizer<Language>`.
+
+- Both languages are embedded in the main assembly, because the app runs with invariant globalization and switches without
+  a reload: `MainLayout` rebuilds the shell under a new key while the store keeps every sample. Numbers and dates look the
+  same in both.
+- Domain, application and transport contain no sentences. They return a `Notice` (a `NoticeCode` and its values), and
+  `NoticeText` puts it into words: `NoticeCode.Spike` is the text `Notice_Spike`. Texts for sections, lanes, severities and log
+  levels are found by name in the same way.
+- Server fields go through `FieldNames`: `Fields.vi.resx` where it has the name, otherwise the English words of the name itself.
+- To add a language, add it to `UiLanguage.Supported`, add its `.xx.resx` files and list them in the two project files.
+  `LocalizationTests` fails on a missing key or a different placeholder.
+
+## Installing, offline and updates
+
+`manifest.json` makes the dashboard installable. `js/install.js` catches the browser's prompt before Blazor starts, and
+`InstallApp` offers it, or shows the steps where the browser has no prompt (Safari).
+
+
+`dotnet publish` swaps `wwwroot/service-worker.js` (development, caches nothing) for `service-worker.published.js` and
+writes `service-worker-assets.js`, the list of every file with its SHA-256.
+
+1. The first visit downloads the app while the splash shows Blazor's own percentage. After `load` the worker stores
+   the whole build in Cache Storage, all or nothing.
+2. Later visits are answered from that cache, so nothing is downloaded and the app opens without a network. Live data
+   still needs the server.
+3. `js/app-update.js` checks for a new version on return to the tab and every hour. Unchanged files are copied from the
+   old cache. If the dashboard is open, `UpdateNotice` asks before reloading, since a reload drops the kept samples;
+   otherwise the new version takes over at once.
+
+The Vietnamese font is not part of the first download; it is stored once a page asks for it.
+
+`_headers` keeps the worker, its asset list and `index.html` out of HTTP caches. Files may be removed from the bundle
+after publish only if the worker excludes them (`.br`, `.gz`); changing one breaks its hash and the install, except
+`index.html`, which is not hash-checked.
+
+On a dropped connection or three consecutive failed samples `ConnectionSupervisor` reconnects with exponential backoff
+(1 s → 30 s) using the in-memory key. The banner's button, a return to the tab or a returning network skip the wait.
 
 ## Protocol
 
 | Opcode | Packet | Permission |
 | :--- | :--- | :--- |
-| `0x00FF` | `ObservabilityAccess` — presents the 32-byte key, grants `SUPERVISOR` | `NONE` |
-| `0x00FE` | `RuntimeObservation` — `Targets` mask in, one JSON object keyed by section out | `SUPERVISOR` |
+| `0x00FF` | `ObservabilityAccess` — presents the 32-byte key, grants `OBSERVER` | `NONE` |
+| `0x00FE` | `RuntimeObservation` — `Targets` mask in, one JSON object keyed by section out | `OBSERVER` (exact match) |
 
-The contracts live in `nalix/extensions/Nalix.Observability.Contracts`; refresh `library/` after a change
+The contracts live in `nalix/extensions/observability/src/Nalix.Observability.Contracts`; refresh `library/` after a change
 (see `library/README.md`).
 
 ## Conventions
 
 - C# preview on .NET 10, nullable enabled, warnings are errors, code style enforced in build (`.editorconfig`).
-- No third-party packages: `Directory.Packages.props` lists the whole dependency surface.
+- No third-party packages: `Directory.Packages.props` lists everything the dashboard ships. xUnit is for tests only.
 - Hot paths (parsing, history) avoid LINQ and per-sample allocations where it is cheap to do so.
 - Release publish strips symbols and XML docs from the downloadable output.

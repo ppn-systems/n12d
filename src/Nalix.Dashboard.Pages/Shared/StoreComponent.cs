@@ -2,10 +2,10 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Microsoft.AspNetCore.Components;
-using Nalix.Dashboard.Abstractions.Reports;
+using Nalix.Dashboard.Domain.Reports;
 using Nalix.Dashboard.Controls;
-using Nalix.Dashboard.State;
-using Nalix.Dashboard.State.Metrics;
+using Nalix.Dashboard.Application;
+using Nalix.Dashboard.Domain.Metrics;
 using Nalix.Observability.Contracts;
 
 namespace Nalix.Dashboard.Pages.Shared;
@@ -26,6 +26,9 @@ public abstract class StoreComponent : ComponentBase, IDisposable
 
     /// <summary>Gets the sections this view needs sampled; override to request more than the basics.</summary>
     protected virtual RuntimeObservationTargets WatchedTargets => RuntimeObservationTargets.NONE;
+
+    /// <summary>Gets the changes this view shows; override to skip re-rendering for the others.</summary>
+    protected virtual StoreChange RenderOn => StoreChange.All;
 
     /// <summary>Releases the store subscription.</summary>
     public void Dispose()
@@ -113,5 +116,11 @@ public abstract class StoreComponent : ComponentBase, IDisposable
         return null;
     }
 
-    private void ON_CHANGED() => _ = InvokeAsync(StateHasChanged);
+    private void ON_CHANGED(StoreChange change)
+    {
+        if ((change & RenderOn) != 0)
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
 }

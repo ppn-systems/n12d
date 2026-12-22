@@ -2,24 +2,15 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Controls;
-using Nalix.Dashboard.State.Metrics;
+using Nalix.Dashboard.Domain.Metrics;
 
 namespace Nalix.Dashboard.Pages.Shared;
 
 /// <summary>
-/// The time window a page charts, and helpers that cut metric series down to it.
+/// Cuts metric series down to the time window a page charts.
 /// </summary>
 public static class ChartWindow
 {
-    /// <summary>The selectable windows, value in seconds (0 = everything kept).</summary>
-    public static IReadOnlyList<KeyValuePair<string, string>> Options { get; } =
-    [
-        new("60", "1 min"),
-        new("300", "5 min"),
-        new("900", "15 min"),
-        new("0", "All"),
-    ];
-
     /// <summary>
     /// Builds a chart series holding only the samples newer than <paramref name="windowSeconds"/>.
     /// </summary>
@@ -36,21 +27,7 @@ public static class ChartWindow
         }
 
         long cutoff = windowSeconds <= 0 ? long.MinValue : series.LatestTime - (windowSeconds * 1000L);
-        int start = 0;
-        while (start < series.Count && series.Times[start] < cutoff)
-        {
-            start++;
-        }
-
-        int count = series.Count - start;
-        long[] times = new long[count];
-        double[] values = new double[count];
-        for (int i = 0; i < count; i++)
-        {
-            times[i] = series.Times[start + i];
-            values[i] = series.Values[start + i];
-        }
-
+        (long[] times, double[] values) = series.Since(cutoff);
         return new UiChartSeries(name, times, values, UiTone.Accent, slot);
     }
 }

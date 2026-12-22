@@ -1,0 +1,118 @@
+@using Nalix.Dashboard.Application.History
+
+<UiCard Title="@L["Rec_Metrics"]" Subtitle="@L["Pick_Hint", HistoryExplorer.MaxSelected]">
+    @if (Metrics is null)
+    {
+        <UiSkeleton Height="7rem" />
+    }
+    else
+    {
+        @if (Selected.Count > 0)
+        {
+            <ul class="history-chips">
+                @for (int c = 0; c < Selected.Count; c++)
+                {
+                    string chip = Selected[c];
+                    <li>
+                        <button type="button" class="history-chip" title="@L["Pick_Remove", chip]" @onclick="() => OnToggle.InvokeAsync(chip)">
+                            <span class="history-swatch" style="background: var(--chart-@(c + 1))" aria-hidden="true"></span>
+                            <span class="ui-mono">@chip</span>
+                            <UiIcon Name="close" Size="12" />
+                        </button>
+                    </li>
+                }
+            </ul>
+        }
+
+        @* Closed once something is picked, so the charts come first. *@
+        <details class="history-more" open="@_openAtFirst">
+            <summary><UiIcon Name="chevron-right" Size="16" />@L["Pick_Choose"]</summary>
+            <div class="history-filter">
+                <UiTextInput Value="@_filter" ValueChanged="OnFilter" Placeholder="@L["Pick_Filter"]" Monospace="true" AutoComplete="off" />
+            </div>
+
+            <div class="history-list">
+                @if (Metrics.Count == 0)
+                {
+                    <UiEmpty Title="@L["Pick_None"]" Message="@L["Day_NoneText"]" />
+                }
+                else if (_groups.Count == 0)
+                {
+                    <p class="ui-muted">@L["Pick_NoMatch"]</p>
+                }
+                else
+                {
+                    <div class="history-groups">
+                        @foreach (IGrouping<string, string> group in _groups)
+                        {
+                            <section>
+                                <h4 class="history-group__title">@SectionName(group.Key)</h4>
+                                @foreach (string path in group)
+                                {
+                                    bool selected = Selected.Contains(path);
+                                    <button type="button"
+                                            class="history-metric @(selected ? "is-selected" : null)"
+                                            title="@path"
+                                            aria-pressed="@(selected ? "true" : "false")"
+                                            disabled="@(!selected && Selected.Count >= HistoryExplorer.MaxSelected)"
+                                            @onclick="() => OnToggle.InvokeAsync(path)">
+                                        <span class="history-metric__box" aria-hidden="true">
+                                            @if (selected)
+                                            {
+                                                <UiIcon Name="check" Size="12" />
+                                            }
+                                        </span>
+                                        <span class="history-metric__name ui-mono">@(path.Length > group.Key.Length ? path[(group.Key.Length + 1)..] : path)</span>
+                                    </button>
+                                }
+                            </section>
+                        }
+                    </div>
+                }
+            </div>
+        </details>
+    }
+</UiCard>
+
+@code {
+    private string _filter = string.Empty;
+    private bool _openAtFirst;
+    private IReadOnlyList<string>? _grouped;
+    private List<IGrouping<string, string>> _groups = [];
+
+    /// <summary>Gets or sets the recorded metric paths, or <see langword="null"/> while loading.</summary>
+    [Parameter]
+    public IReadOnlyList<string>? Metrics { get; set; }
+
+    /// <summary>Gets or sets the picked paths, in chart order.</summary>
+    [EditorRequired]
+    [Parameter]
+    public IReadOnlyList<string> Selected { get; set; } = [];
+
+    /// <summary>Raised with a path to pick or remove.</summary>
+    [Parameter]
+    public EventCallback<string> OnToggle { get; set; }
+
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_grouped, Metrics))
+        {
+            _grouped = Metrics;
+            _openAtFirst = Selected.Count == 0;
+            Group();
+        }
+    }
+
+    private string SectionName(string key) => L["Section_" + key] is { ResourceNotFound: false } name ? name : UiFormat.Humanize(key);
+
+    private void OnFilter(string value)
+    {
+        _filter = value;
+        Group();
+    }
+
+    private void Group() => _groups = [.. (Metrics ?? [])
+        .Where(m => m.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+        .GroupBy(static m => m.Split('.', 2)[0])];
+}

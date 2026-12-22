@@ -1,10 +1,12 @@
+@inject IStringLocalizer<Resources.Language> L
+@inject FieldNames Names
 @if (Depth > MaxDepth)
 {
     <span class="ui-report__muted">{…}</span>
 }
 else
 {
-    <div class="ui-report @Class">
+    <div class="ui-report @(Depth == 0 ? "ui-report--root" : "ui-report--nested") @Class">
         @if (_tileCount > 0)
         {
             <dl class="ui-report__defs">
@@ -15,7 +17,7 @@ else
                     {
                         string path = JoinPath(PathPrefix, child.Name);
                         <div class="ui-report__def">
-                            <dt class="ui-report__term">@UiFormat.Humanize(child.Name)</dt>
+                            <dt class="ui-report__term">@Names.Of(child.Name)</dt>
                             <dd class="ui-report__value">
                                 @if (child.Kind == ReportNodeKind.Number && OnMetricClick.HasDelegate)
                                 {
@@ -23,11 +25,11 @@ else
                                 }
                                 else if (child.Kind == ReportNodeKind.Boolean)
                                 {
-                                    <UiBadge Tone="@(child.Number != 0 ? UiTone.Ok : UiTone.Neutral)">@(child.Number != 0 ? "yes" : "no")</UiBadge>
+                                    <span class="ui-report__flag @(child.Number != 0 ? "is-on" : null)">@(child.Number != 0 ? L["Yes"] : L["No"])</span>
                                 }
                                 else if (child.Kind == ReportNodeKind.String)
                                 {
-                                    <span class="ui-report__text">@child.Text</span>
+                                    <span class="ui-report__text">@UiFormat.Text(child.Text)</span>
                                 }
                                 else if (child.Kind == ReportNodeKind.Number)
                                 {
@@ -47,23 +49,35 @@ else
         @for (int i = 0; i < Node.Children.Count; i++)
         {
             ReportNode child = Node.Children[i];
-            if (child.Kind == ReportNodeKind.Object && !IsHidden(child))
+            if (IsHidden(child))
             {
-                <details class="ui-report__section" open>
+                continue;
+            }
+
+            if (IsUniformGroup(child))
+            {
+                <div class="ui-report__array">
+                    <h4 class="ui-report__array-title">@Names.Of(child.Name)</h4>
+                    <UiTable Rows="child.Children" Named="true" PathPrefix="@JoinPath(PathPrefix, child.Name)" OnMetricClick="OnMetricClick" />
+                </div>
+            }
+            else if (child.Kind == ReportNodeKind.Object)
+            {
+                <details class="ui-report__section @(Depth == 0 && HasArray(child) ? "ui-report__section--wide" : null)" open>
                     <summary class="ui-report__summary">
                         <span class="ui-report__chevron" aria-hidden="true"><UiIcon Name="chevron-right" Size="14" /></span>
-                        <span>@UiFormat.Humanize(child.Name)</span>
+                        <span>@Names.Of(child.Name)</span>
                     </summary>
                     <UiReportView Node="child" PathPrefix="@JoinPath(PathPrefix, child.Name)" Depth="Depth + 1" OnMetricClick="OnMetricClick" />
                 </details>
             }
-            else if (child.Kind == ReportNodeKind.Array && !IsHidden(child))
+            else if (child.Kind == ReportNodeKind.Array)
             {
                 <div class="ui-report__array">
-                    <h4 class="ui-report__array-title">@UiFormat.Humanize(child.Name)</h4>
+                    <h4 class="ui-report__array-title">@Names.Of(child.Name)</h4>
                     @if (child.Children.Count == 0)
                     {
-                        <p class="ui-report__muted">empty</p>
+                        <p class="ui-report__muted">@L["Empty"]</p>
                     }
                     else if (HasContainerItems(child))
                     {
@@ -119,6 +133,36 @@ else
     // Names starting with an underscore are metadata (for example "_truncated"), not report content.
     private static bool IsHidden(ReportNode child) => child.Name.StartsWith('_');
 
+    // "WorkersByGroup": { "cleanup": { "Running": 1 }, "net": { "Running": 2 } } reads better as one table with a row per
+    // property than as a stack of near-empty cards.
+    private static bool IsUniformGroup(ReportNode node)
+    {
+        if (node.Kind != ReportNodeKind.Object || node.Children.Count < 2)
+        {
+            return false;
+        }
+
+        IReadOnlyList<ReportNode> first = node.Children[0].Children;
+        for (int i = 0; i < node.Children.Count; i++)
+        {
+            ReportNode row = node.Children[i];
+            if (row.Kind != ReportNodeKind.Object || row.Children.Count == 0 || row.Children.Count != first.Count)
+            {
+                return false;
+            }
+
+            for (int c = 0; c < first.Count; c++)
+            {
+                if (row.Children[c].IsContainer || !string.Equals(row.Children[c].Name, first[c].Name, StringComparison.Ordinal))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     private static string JoinPath(string prefix, string name)
     {
         return prefix.Length == 0 ? name : prefix + "." + name;
@@ -137,7 +181,22 @@ else
         return false;
     }
 
-    private static string ListText(ReportNode array)
+    // Tables need the full page width; everything else can sit side by side.
+    private static bool HasArray(ReportNode node)
+    {
+        for (int i = 0; i < node.Children.Count; i++)
+        {
+            ReportNode child = node.Children[i];
+            if ((child.Kind == ReportNodeKind.Array && HasContainerItems(child)) || (child.Kind == ReportNodeKind.Object && (IsUniformGroup(child) || HasArray(child))))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private string ListText(ReportNode array)
     {
         StringBuilder text = new();
         for (int i = 0; i < array.Children.Count; i++)
@@ -153,10 +212,10 @@ else
         return text.ToString();
     }
 
-    private static string ScalarText(ReportNode node, string name) => node.Kind switch
+    private string ScalarText(ReportNode node, string name) => node.Kind switch
     {
         ReportNodeKind.Number => UiFormat.Auto(name, node.Number),
-        ReportNodeKind.Boolean => node.Number != 0 ? "yes" : "no",
+        ReportNodeKind.Boolean => node.Number != 0 ? L["Yes"] : L["No"],
         ReportNodeKind.String => node.Text ?? string.Empty,
         ReportNodeKind.Null => UiFormat.Dash,
         _ => "{…}",

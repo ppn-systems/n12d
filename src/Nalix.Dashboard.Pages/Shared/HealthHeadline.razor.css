@@ -1,0 +1,97 @@
+/* HealthHeadline: the overview's title is the answer to "is the server all right?". */
+
+.health {
+  --health-c: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  margin: 8px 0 24px;
+}
+
+.health.is-ok { --health-c: var(--success); }
+.health.is-warn { --health-c: var(--warning); }
+.health.is-danger { --health-c: var(--danger); }
+
+.health__verdict {
+  display: flex;
+  flex: 1 1 24rem;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.health__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--health-c);
+  color: var(--surface-page);
+}
+
+.health__words {
+  min-width: 0;
+}
+
+.health__title {
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.health__detail {
+  margin-top: 4px;
+  max-width: 60ch;
+  color: var(--text-secondary);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.health__detail a {
+  font-weight: 600;
+}
+
+.health__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 0;
+}
+
+.health__facts dt {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.health__facts dd {
+  margin: 0;
+  max-width: 16rem;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .health {
+    margin: 4px 0 20px;
+  }
+
+  .health__mark {
+    width: 48px;
+    height: 48px;
+  }
+
+  .health__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}

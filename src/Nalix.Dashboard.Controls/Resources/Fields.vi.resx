@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="UtcNow" xml:space="preserve"><value>Giờ server</value></data>
+  <data name="UptimeSeconds" xml:space="preserve"><value>Thời gian chạy</value></data>
+  <data name="PoolCount" xml:space="preserve"><value>Số pool</value></data>
+  <data name="PeakPoolCount" xml:space="preserve"><value>Số pool cao nhất</value></data>
+  <data name="UnhealthyPoolCount" xml:space="preserve"><value>Pool có vấn đề</value></data>
+  <data name="DefaultMaxPoolSize" xml:space="preserve"><value>Cỡ pool tối đa mặc định</value></data>
+  <data name="StartTime" xml:space="preserve"><value>Bắt đầu lúc</value></data>
+  <data name="LastHealthCheckTicks" xml:space="preserve"><value>Kiểm tra gần nhất</value></data>
+  <data name="TotalGetOperations" xml:space="preserve"><value>Tổng lượt lấy</value></data>
+  <data name="TotalReturnOperations" xml:space="preserve"><value>Tổng lượt trả</value></data>
+  <data name="TotalCacheHits" xml:space="preserve"><value>Tổng lượt trúng cache</value></data>
+  <data name="TotalCacheMisses" xml:space="preserve"><value>Tổng lượt trượt cache</value></data>
+  <data name="TotalCreated" xml:space="preserve"><value>Tổng đã tạo</value></data>
+  <data name="TotalDisposed" xml:space="preserve"><value>Tổng đã huỷ</value></data>
+  <data name="TotalLeaked" xml:space="preserve"><value>Tổng rò rỉ</value></data>
+  <data name="CacheHitRate" xml:space="preserve"><value>Tỉ lệ trúng cache</value></data>
+  <data name="Throughput" xml:space="preserve"><value>Thông lượng</value></data>
+  <data name="CreationRate" xml:space="preserve"><value>Tốc độ tạo</value></data>
+  <data name="NetObjects" xml:space="preserve"><value>Object đang tồn tại</value></data>
+  <data name="Pools" xml:space="preserve"><value>Các pool</value></data>
+  <data name="Type" xml:space="preserve"><value>Kiểu</value></data>
+  <data name="Available" xml:space="preserve"><value>Sẵn có</value></data>
+  <data name="MaxCapacity" xml:space="preserve"><value>Sức chứa tối đa</value></data>
+  <data name="IsActive" xml:space="preserve"><value>Đang hoạt động</value></data>
+  <data name="Gets" xml:space="preserve"><value>Lượt lấy</value></data>
+  <data name="Hits" xml:space="preserve"><value>Trúng</value></data>
+  <data name="Misses" xml:space="preserve"><value>Trượt</value></data>
+  <data name="Trimmed" xml:space="preserve"><value>Đã cắt bớt</value></data>
+  <data name="Dropped" xml:space="preserve"><value>Bị bỏ</value></data>
+  <data name="HitRate" xml:space="preserve"><value>Tỉ lệ trúng</value></data>
+  <data name="LastAccessUtc" xml:space="preserve"><value>Truy cập gần nhất</value></data>
+  <data name="LastAccessType" xml:space="preserve"><value>Loại truy cập gần nhất</value></data>
+  <data name="Outstanding" xml:space="preserve"><value>Chưa trả</value></data>
+  <data name="PeakOutstanding" xml:space="preserve"><value>Chưa trả cao nhất</value></data>
+  <data name="ConsecutiveFailures" xml:space="preserve"><value>Lỗi liên tiếp</value></data>
+  <data name="Status" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="Runtime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="Os" xml:space="preserve"><value>Hệ điều hành</value></data>
+  <data name="ProcessorCount" xml:space="preserve"><value>Số nhân CPU</value></data>
+  <data name="UptimeMs" xml:space="preserve"><value>Thời gian chạy</value></data>
+  <data name="CpuTimeMs" xml:space="preserve"><value>Thời gian CPU</value></data>
+  <data name="WorkingSetBytes" xml:space="preserve"><value>Working set</value></data>
+  <data name="ManagedHeapBytes" xml:space="preserve"><value>Managed heap</value></data>
+  <data name="HeapSizeBytes" xml:space="preserve"><value>Kích thước heap</value></data>
+  <data name="CommittedBytes" xml:space="preserve"><value>Bộ nhớ commit</value></data>
+  <data name="FragmentedBytes" xml:space="preserve"><value>Phân mảnh</value></data>
+  <data name="TotalAllocatedBytes" xml:space="preserve"><value>Tổng đã cấp phát</value></data>
+  <data name="GcPauseTimePercent" xml:space="preserve"><value>Tỉ lệ dừng vì GC</value></data>
+  <data name="GcTotalPauseMs" xml:space="preserve"><value>Tổng thời gian dừng GC</value></data>
+  <data name="Gen0Collections" xml:space="preserve"><value>Số lần GC gen 0</value></data>
+  <data name="Gen1Collections" xml:space="preserve"><value>Số lần GC gen 1</value></data>
+  <data name="Gen2Collections" xml:space="preserve"><value>Số lần GC gen 2</value></data>
+  <data name="ThreadPoolThreads" xml:space="preserve"><value>Luồng thread pool</value></data>
+  <data name="ThreadPoolPendingItems" xml:space="preserve"><value>Việc đang chờ</value></data>
+  <data name="ThreadPoolCompletedItems" xml:space="preserve"><value>Việc đã xong</value></data>
+  <data name="LockContentions" xml:space="preserve"><value>Tranh chấp khoá</value></data>
+  <data name="ActiveTimers" xml:space="preserve"><value>Timer đang chạy</value></data>
+  <data name="CpuPercent" xml:space="preserve"><value>CPU</value></data>
+  <data name="RentCount" xml:space="preserve"><value>Lượt mượn</value></data>
+  <data name="ReturnCount" xml:space="preserve"><value>Lượt trả</value></data>
+  <data name="TotalBytesRented" xml:space="preserve"><value>Dung lượng đã mượn</value></data>
+  <data name="OutstandingCount" xml:space="preserve"><value>Chưa trả</value></data>
+  <data name="ThroughputMBps" xml:space="preserve"><value>Thông lượng</value></data>
+  <data name="MinAttributesForPersistence" xml:space="preserve"><value>Số thuộc tính tối thiểu để lưu</value></data>
+  <data name="SessionTtl" xml:space="preserve"><value>Thời hạn phiên</value></data>
+  <data name="TotalStoresAttempted" xml:space="preserve"><value>Lần lưu</value></data>
+  <data name="TotalStoresSucceeded" xml:space="preserve"><value>Lưu thành công</value></data>
+  <data name="TotalStoresFailed" xml:space="preserve"><value>Lưu thất bại</value></data>
+  <data name="TotalStoresRejectedByPolicy" xml:space="preserve"><value>Lưu bị chính sách từ chối</value></data>
+  <data name="TotalConsumesAttempted" xml:space="preserve"><value>Lần khôi phục</value></data>
+  <data name="TotalConsumesSucceeded" xml:space="preserve"><value>Khôi phục thành công</value></data>
+  <data name="TotalConsumesFailed" xml:space="preserve"><value>Khôi phục thất bại</value></data>
+  <data name="Store" xml:space="preserve"><value>Kho phiên</value></data>
+  <data name="ActiveSessions" xml:space="preserve"><value>Phiên đang hoạt động</value></data>
+  <data name="TotalStored" xml:space="preserve"><value>Tổng đã lưu</value></data>
+  <data name="TotalConsumed" xml:space="preserve"><value>Tổng đã khôi phục</value></data>
+  <data name="TotalExpired" xml:space="preserve"><value>Tổng hết hạn</value></data>
+  <data name="RecurringCount" xml:space="preserve"><value>Công việc định kỳ</value></data>
+  <data name="WorkersTotal" xml:space="preserve"><value>Tổng worker</value></data>
+  <data name="WorkersRunning" xml:space="preserve"><value>Worker đang chạy</value></data>
+  <data name="DynamicAdjustmentEnabled" xml:space="preserve"><value>Tự điều chỉnh</value></data>
+  <data name="CurrentConcurrencyLimit" xml:space="preserve"><value>Giới hạn song song hiện tại</value></data>
+  <data name="MaxWorkers" xml:space="preserve"><value>Số worker tối đa</value></data>
+  <data name="HighCpuThreshold" xml:space="preserve"><value>Ngưỡng CPU cao</value></data>
+  <data name="LowCpuThreshold" xml:space="preserve"><value>Ngưỡng CPU thấp</value></data>
+  <data name="ObservingIntervalSeconds" xml:space="preserve"><value>Chu kỳ quan sát</value></data>
+  <data name="WarmupDurationSeconds" xml:space="preserve"><value>Thời gian khởi động</value></data>
+  <data name="AdjustmentStreakRequired" xml:space="preserve"><value>Số lần liên tiếp để điều chỉnh</value></data>
+  <data name="Memory" xml:space="preserve"><value>Bộ nhớ</value></data>
+  <data name="WorkingSetMB" xml:space="preserve"><value>Working set</value></data>
+  <data name="PrivateMB" xml:space="preserve"><value>Bộ nhớ riêng</value></data>
+  <data name="VirtualMB" xml:space="preserve"><value>Bộ nhớ ảo</value></data>
+  <data name="Process" xml:space="preserve"><value>Tiến trình</value></data>
+  <data name="Threads" xml:space="preserve"><value>Luồng</value></data>
+  <data name="CompletedWorkItems" xml:space="preserve"><value>Việc đã xong</value></data>
+  <data name="ThreadsRunning" xml:space="preserve"><value>Luồng đang chạy</value></data>
+  <data name="Handles" xml:space="preserve"><value>Handle</value></data>
+  <data name="GCGen0" xml:space="preserve"><value>GC gen 0</value></data>
+  <data name="GCGen1" xml:space="preserve"><value>GC gen 1</value></data>
+  <data name="GCGen2" xml:space="preserve"><value>GC gen 2</value></data>
+  <data name="ManagedHeapMB" xml:space="preserve"><value>Managed heap</value></data>
+  <data name="UptimeDays" xml:space="preserve"><value>Thời gian chạy</value></data>
+  <data name="StartTimeUtc" xml:space="preserve"><value>Bắt đầu lúc</value></data>
+  <data name="WorkerCompletionCount" xml:space="preserve"><value>Worker đã xong</value></data>
+  <data name="AverageWorkerUptimeMs" xml:space="preserve"><value>Thời gian chạy TB của worker</value></data>
+  <data name="P95WorkerUptimeMs" xml:space="preserve"><value>Thời gian chạy P95 của worker</value></data>
+  <data name="P99WorkerUptimeMs" xml:space="preserve"><value>Thời gian chạy P99 của worker</value></data>
+  <data name="AverageWorkerWaitTimeMs" xml:space="preserve"><value>Thời gian chờ TB của worker</value></data>
+  <data name="PeakRunningWorkerCount" xml:space="preserve"><value>Worker chạy cùng lúc cao nhất</value></data>
+  <data name="WorkerErrorCount" xml:space="preserve"><value>Lỗi worker</value></data>
+  <data name="RecurringExecutionCount" xml:space="preserve"><value>Lượt chạy định kỳ</value></data>
+  <data name="AverageRecurringExecutionTimeMs" xml:space="preserve"><value>Thời gian chạy định kỳ TB</value></data>
+  <data name="RecurringErrorCount" xml:space="preserve"><value>Lỗi định kỳ</value></data>
+  <data name="Recurring" xml:space="preserve"><value>Định kỳ</value></data>
+  <data name="Name" xml:space="preserve"><value>Tên</value></data>
+  <data name="TotalRuns" xml:space="preserve"><value>Tổng lượt chạy</value></data>
+  <data name="IsRunning" xml:space="preserve"><value>Đang chạy</value></data>
+  <data name="LastRunUtc" xml:space="preserve"><value>Chạy gần nhất</value></data>
+  <data name="NextRunUtc" xml:space="preserve"><value>Lần chạy tới</value></data>
+  <data name="IntervalMs" xml:space="preserve"><value>Chu kỳ</value></data>
+  <data name="Tag" xml:space="preserve"><value>Nhãn</value></data>
+  <data name="TopRecurringByFailures" xml:space="preserve"><value>Công việc định kỳ lỗi nhiều nhất</value></data>
+  <data name="WorkersByGroup" xml:space="preserve"><value>Worker theo nhóm</value></data>
+  <data name="Running" xml:space="preserve"><value>Đang chạy</value></data>
+  <data name="Total" xml:space="preserve"><value>Tổng</value></data>
+  <data name="Concurrency" xml:space="preserve"><value>Song song</value></data>
+  <data name="TopRunningWorkers" xml:space="preserve"><value>Worker chạy lâu nhất</value></data>
+  <data name="Id" xml:space="preserve"><value>ID</value></data>
+  <data name="Group" xml:space="preserve"><value>Nhóm</value></data>
+  <data name="StartedUtc" xml:space="preserve"><value>Bắt đầu lúc</value></data>
+  <data name="Progress" xml:space="preserve"><value>Tiến độ</value></data>
+  <data name="LastHeartbeatUtc" xml:space="preserve"><value>Heartbeat gần nhất</value></data>
+  <data name="TotalConnections" xml:space="preserve"><value>Tổng kết nối</value></data>
+  <data name="ShardCount" xml:space="preserve"><value>Số shard</value></data>
+  <data name="TotalBytesSent" xml:space="preserve"><value>Đã gửi</value></data>
+  <data name="TotalBytesReceived" xml:space="preserve"><value>Đã nhận</value></data>
+  <data name="TotalPacketsDropped" xml:space="preserve"><value>Gói tin bị bỏ</value></data>
+  <data name="IngressBytesPerSecond" xml:space="preserve"><value>Nhận vào</value></data>
+  <data name="EgressBytesPerSecond" xml:space="preserve"><value>Gửi ra</value></data>
+  <data name="AverageUptimeSeconds" xml:space="preserve"><value>Thời gian kết nối TB</value></data>
+  <data name="MaxUptimeSeconds" xml:space="preserve"><value>Kết nối lâu nhất</value></data>
+  <data name="MinUptimeSeconds" xml:space="preserve"><value>Kết nối ngắn nhất</value></data>
+  <data name="AsyncCallback" xml:space="preserve"><value>Callback bất đồng bộ</value></data>
+  <data name="PendingProcess" xml:space="preserve"><value>Đang chờ xử lý</value></data>
+  <data name="PendingPost" xml:space="preserve"><value>Đang chờ gửi</value></data>
+  <data name="TotalInvoked" xml:space="preserve"><value>Tổng lượt gọi</value></data>
+  <data name="SlowCallbacks" xml:space="preserve"><value>Callback chậm</value></data>
+  <data name="FairnessCollisions" xml:space="preserve"><value>Trùng khoá phân phối</value></data>
+  <data name="FairnessEvictions" xml:space="preserve"><value>Bị loại để chia đều</value></data>
+  <data name="TimingWheel" xml:space="preserve"><value>Timing wheel</value></data>
+  <data name="RegisteredCount" xml:space="preserve"><value>Đã đăng ký</value></data>
+  <data name="PeakRegistered" xml:space="preserve"><value>Đăng ký cao nhất</value></data>
+  <data name="TotalRegistrations" xml:space="preserve"><value>Tổng lượt đăng ký</value></data>
+  <data name="TotalUnregistrations" xml:space="preserve"><value>Tổng lượt huỷ đăng ký</value></data>
+  <data name="TotalTimeouts" xml:space="preserve"><value>Tổng lượt hết giờ</value></data>
+  <data name="TotalStaleSkips" xml:space="preserve"><value>Tổng lượt bỏ qua vì cũ</value></data>
+  <data name="MaxTickDrift" xml:space="preserve"><value>Độ lệch tick lớn nhất</value></data>
+  <data name="Port" xml:space="preserve"><value>Cổng</value></data>
+  <data name="State" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="Disposed" xml:space="preserve"><value>Đã huỷ</value></data>
+  <data name="Configuration" xml:space="preserve"><value>Cấu hình</value></data>
+  <data name="EnableTimeout" xml:space="preserve"><value>Bật hết giờ</value></data>
+  <data name="MaxParallelAccepts" xml:space="preserve"><value>Số accept song song tối đa</value></data>
+  <data name="BufferSize" xml:space="preserve"><value>Cỡ buffer</value></data>
+  <data name="KeepAlive" xml:space="preserve"><value>Keep-alive</value></data>
+  <data name="ReuseAddress" xml:space="preserve"><value>Dùng lại địa chỉ</value></data>
+  <data name="EnableDualStack" xml:space="preserve"><value>Bật IPv4 và IPv6</value></data>
+  <data name="Backlog" xml:space="preserve"><value>Backlog</value></data>
+  <data name="Metrics" xml:space="preserve"><value>Chỉ số</value></data>
+  <data name="TotalAccepted" xml:space="preserve"><value>Tổng đã nhận</value></data>
+  <data name="TotalRejected" xml:space="preserve"><value>Tổng bị từ chối</value></data>
+  <data name="QueueFullRejections" xml:space="preserve"><value>Từ chối vì hàng đợi đầy</value></data>
+  <data name="LimiterRejections" xml:space="preserve"><value>Từ chối vì vượt giới hạn</value></data>
+  <data name="TotalErrors" xml:space="preserve"><value>Tổng lỗi</value></data>
+  <data name="ProxyProtocolErrors" xml:space="preserve"><value>Lỗi proxy protocol</value></data>
+  <data name="PendingProxyConnections" xml:space="preserve"><value>Kết nối proxy đang chờ</value></data>
+  <data name="AcceptQueueDepth" xml:space="preserve"><value>Độ sâu hàng đợi accept</value></data>
+  <data name="Protocol" xml:space="preserve"><value>Giao thức</value></data>
+  <data name="BoundProtocol" xml:space="preserve"><value>Giao thức gắn kèm</value></data>
+  <data name="Connections" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="ActiveConnections" xml:space="preserve"><value>Kết nối đang mở</value></data>
+  <data name="Threading" xml:space="preserve"><value>Luồng</value></data>
+  <data name="ThreadPoolMinWorker" xml:space="preserve"><value>Số worker tối thiểu</value></data>
+  <data name="ThreadPoolMinIOCP" xml:space="preserve"><value>Số IOCP tối thiểu</value></data>
+  <data name="Path" xml:space="preserve"><value>Đường dẫn</value></data>
+  <data name="LiveConnections" xml:space="preserve"><value>Kết nối đang mở</value></data>
+  <data name="PendingUpgrades" xml:space="preserve"><value>Đang chờ nâng cấp</value></data>
+  <data name="HttpRoutes" xml:space="preserve"><value>Route HTTP</value></data>
+  <data name="DevOpsEndpoints" xml:space="preserve"><value>Endpoint DevOps</value></data>
+  <data name="ShuttingDown" xml:space="preserve"><value>Đang tắt</value></data>
+  <data name="Sessions" xml:space="preserve"><value>Phiên</value></data>
+  <data name="DatagramsReceived" xml:space="preserve"><value>Datagram đã nhận</value></data>
+  <data name="TotalDropped" xml:space="preserve"><value>Tổng bị bỏ</value></data>
+  <data name="MaxPerEndpoint" xml:space="preserve"><value>Tối đa mỗi địa chỉ</value></data>
+  <data name="CleanupIntervalSeconds" xml:space="preserve"><value>Chu kỳ dọn dẹp</value></data>
+  <data name="CleanupIntervalSecs" xml:space="preserve"><value>Chu kỳ dọn dẹp (giây)</value></data>
+  <data name="InactivityThresholdSeconds" xml:space="preserve"><value>Ngưỡng không hoạt động</value></data>
+  <data name="TrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi</value></data>
+  <data name="PeakTrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi cao nhất</value></data>
+  <data name="TotalConcurrent" xml:space="preserve"><value>Tổng đồng thời</value></data>
+  <data name="TotalAttempts" xml:space="preserve"><value>Tổng lần thử</value></data>
+  <data name="TotalRejections" xml:space="preserve"><value>Tổng bị từ chối</value></data>
+  <data name="TotalCleaned" xml:space="preserve"><value>Tổng đã dọn</value></data>
+  <data name="RejectionRate" xml:space="preserve"><value>Tỉ lệ từ chối</value></data>
+  <data name="SubnetTrackedV4" xml:space="preserve"><value>Subnet IPv4 theo dõi</value></data>
+  <data name="SubnetTrackedV6" xml:space="preserve"><value>Subnet IPv6 theo dõi</value></data>
+  <data name="GlobalConnections" xml:space="preserve"><value>Kết nối toàn cục</value></data>
+  <data name="PeakGlobalConnections" xml:space="preserve"><value>Kết nối toàn cục cao nhất</value></data>
+  <data name="MaxGlobalConnections" xml:space="preserve"><value>Kết nối toàn cục tối đa</value></data>
+  <data name="CurrentDifficulty" xml:space="preserve"><value>Độ khó hiện tại</value></data>
+  <data name="EWMARate" xml:space="preserve"><value>Tốc độ EWMA</value></data>
+  <data name="AdaptiveActive" xml:space="preserve"><value>Đang thích ứng</value></data>
+  <data name="CachedInstanceCount" xml:space="preserve"><value>Instance trong cache</value></data>
+  <data name="InstanceCreationCount" xml:space="preserve"><value>Đã tạo</value></data>
+  <data name="InstanceCacheHitCount" xml:space="preserve"><value>Lượt trúng cache</value></data>
+  <data name="SignatureInstanceCount" xml:space="preserve"><value>Instance theo chữ ký</value></data>
+  <data name="ActivatorFactoryCount" xml:space="preserve"><value>Số hàm khởi tạo</value></data>
+  <data name="DisposableCount" xml:space="preserve"><value>Số disposable</value></data>
+  <data name="SlotsInvalidated" xml:space="preserve"><value>Slot đã vô hiệu</value></data>
+  <data name="TotalGetOrCreateCalls" xml:space="preserve"><value>Tổng lượt lấy hoặc tạo</value></data>
+  <data name="HitRatePermille" xml:space="preserve"><value>Tỉ lệ trúng (‰)</value></data>
+  <data name="Instances" xml:space="preserve"><value>Các instance</value></data>
+  <data name="IsDisposable" xml:space="preserve"><value>Disposable</value></data>
+  <data name="Source" xml:space="preserve"><value>Nguồn</value></data>
+  <data name="DispatchLoops" xml:space="preserve"><value>Số vòng dispatch</value></data>
+  <data name="TotalPackets" xml:space="preserve"><value>Tổng gói tin</value></data>
+  <data name="PeakPackets" xml:space="preserve"><value>Gói tin cao nhất</value></data>
+  <data name="ReadyConnections" xml:space="preserve"><value>Kết nối sẵn sàng</value></data>
+  <data name="WakeSignals" xml:space="preserve"><value>Số lần đánh thức</value></data>
+  <data name="WakeReads" xml:space="preserve"><value>Số lần đọc khi đánh thức</value></data>
+  <data name="IdleWorkers" xml:space="preserve"><value>Worker rảnh</value></data>
+  <data name="PacketRegistryType" xml:space="preserve"><value>Kiểu packet registry</value></data>
+  <data name="PendingPerPriority" xml:space="preserve"><value>Đang chờ theo độ ưu tiên</value></data>
+  <data name="URGENT" xml:space="preserve"><value>Khẩn</value></data>
+  <data name="HIGH" xml:space="preserve"><value>Cao</value></data>
+  <data name="MEDIUM" xml:space="preserve"><value>Trung bình</value></data>
+  <data name="LOW" xml:space="preserve"><value>Thấp</value></data>
+  <data name="NONE" xml:space="preserve"><value>Không</value></data>
+  <data name="PipelineMetrics" xml:space="preserve"><value>Chỉ số pipeline</value></data>
+  <data name="ActiveExecutions" xml:space="preserve"><value>Đang thực thi</value></data>
+  <data name="TotalExecutions" xml:space="preserve"><value>Tổng lượt thực thi</value></data>
+  <data name="DeserializationErrors" xml:space="preserve"><value>Lỗi giải mã</value></data>
+  <data name="AverageTimeMs" xml:space="preserve"><value>Thời gian TB</value></data>
+  <data name="MaxTimeMs" xml:space="preserve"><value>Thời gian lớn nhất</value></data>
+  <data name="MiddlewareMetrics" xml:space="preserve"><value>Chỉ số middleware</value></data>
+  <data name="IsDisposed" xml:space="preserve"><value>Đã huỷ</value></data>
+  <data name="TotalMessages" xml:space="preserve"><value>Tổng tin</value></data>
+  <data name="IsAccepting" xml:space="preserve"><value>Đang nhận kết nối</value></data>
+  <data name="KeepConnectionOpen" xml:space="preserve"><value>Giữ kết nối mở</value></data>
+  <data name="CheckCounter" xml:space="preserve"><value>Lượt kiểm tra</value></data>
+  <data name="SharedEngine" xml:space="preserve"><value>Dùng chung engine</value></data>
+  <data name="CapacityTokens" xml:space="preserve"><value>Sức chứa token</value></data>
+  <data name="HardBlockedCount" xml:space="preserve"><value>Bị chặn hẳn</value></data>
+  <data name="HardLockoutSeconds" xml:space="preserve"><value>Thời gian khoá</value></data>
+  <data name="MaxTrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi tối đa</value></data>
+  <data name="RefillPerSecond" xml:space="preserve"><value>Nạp lại</value></data>
+  <data name="Shards" xml:space="preserve"><value>Số shard</value></data>
+  <data name="SoftWarningCount" xml:space="preserve"><value>Cảnh báo mềm</value></data>
+  <data name="StaleEntrySeconds" xml:space="preserve"><value>Hạn của mục cũ</value></data>
+  <data name="TokenScale" xml:space="preserve"><value>Hệ số token</value></data>
+  <data name="Value" xml:space="preserve"><value>Giá trị</value></data>
+</root>

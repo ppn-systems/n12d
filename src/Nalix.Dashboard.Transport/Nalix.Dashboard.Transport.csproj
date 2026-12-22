@@ -4,6 +4,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Nalix.Dashboard.Abstractions\Nalix.Dashboard.Abstractions.csproj" />
+    <ProjectReference Include="..\Nalix.Dashboard.Application\Nalix.Dashboard.Application.csproj" />
   </ItemGroup>
 </Project>

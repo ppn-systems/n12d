@@ -7,17 +7,33 @@
     min-width: 0;
 }
 
-/* The scalar values form a compact definition grid on a card-like surface. */
+/* Root: a card per sub-object, two across when there is room. Scalars and tables span the row. */
+.ui-report--root {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr));
+    align-items: start;
+    gap: 1rem;
+}
+
+.ui-report--root > .ui-report__defs,
+.ui-report--root > .ui-report__array,
+.ui-report--root > .ui-report__section--wide {
+    grid-column: 1 / -1;
+}
+
 .ui-report__defs {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
-    gap: 0.875rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+    gap: 0.875rem 1.25rem;
     margin: 0;
-    padding: 0.875rem 1rem;
     min-width: 0;
+}
+
+.ui-report--root > .ui-report__defs,
+.ui-report--root > .ui-report__section {
+    padding: 1.25rem 1.5rem;
     background: var(--surface-1);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
 }
 
 .ui-report__def {
@@ -40,7 +56,7 @@
     gap: 0.375rem;
     min-width: 0;
     margin: 0;
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--text-primary);
@@ -63,7 +79,7 @@
 }
 
 .ui-report__link:hover {
-    color: var(--accent);
+    color: var(--accent-text);
     text-decoration-color: currentColor;
 }
 
@@ -71,6 +87,26 @@
     outline: 2px solid var(--brand);
     outline-offset: 2px;
     border-radius: 2px;
+}
+
+/* A flag is a fact, not a status: a filled or hollow dot, never green or red. */
+.ui-report__flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.ui-report__flag::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 50%;
+}
+
+.ui-report__flag.is-on::before {
+    background: var(--accent-text);
+    border-color: var(--accent-text);
 }
 
 .ui-report__text {
@@ -87,7 +123,11 @@
 
 .ui-report__section {
     min-width: 0;
-    padding-top: 0.5rem;
+}
+
+/* Groups inside a card: a hairline and a smaller, quieter heading. */
+.ui-report--nested .ui-report__section {
+    padding-top: 0.625rem;
     border-top: 1px solid var(--border-subtle);
 }
 
@@ -95,8 +135,8 @@
     display: flex;
     align-items: center;
     gap: 0.375rem;
-    padding: 0.25rem 0 0.5rem;
-    font-size: 0.875rem;
+    padding: 0 0 0.625rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--text-primary);
     cursor: pointer;
@@ -124,10 +164,10 @@
 }
 
 .ui-report__array-title {
-    margin: 0.5rem 0 0.375rem;
-    font-size: 0.8125rem;
+    margin: 0.25rem 0 0.5rem;
+    font-size: 1rem;
     font-weight: 600;
-    color: var(--text-secondary);
+    color: var(--text-primary);
 }
 
 .ui-report__list {
@@ -140,5 +180,45 @@
 @media (prefers-reduced-motion: reduce) {
     .ui-report__chevron {
         transition: none;
+    }
+}
+
+.ui-report--nested .ui-report__summary {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+}
+
+/* Inside a card: one dense row per value, label left and value right, flowing into columns when wide. */
+.ui-report--nested > .ui-report__defs {
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: 0 2rem;
+    overflow: hidden;
+}
+
+.ui-report--nested > .ui-report__defs > .ui-report__def {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: -1px; /* the last row's rule falls outside the clipped grid */
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.ui-report--nested > .ui-report__defs .ui-report__value {
+    font-size: 0.875rem;
+    text-align: right;
+}
+
+@media (max-width: 520px) {
+    .ui-report--root > .ui-report__defs,
+    .ui-report--root > .ui-report__section {
+        padding: 1rem;
+    }
+}
+
+@media (pointer: coarse) {
+    .ui-report--nested > .ui-report__defs > .ui-report__def {
+        padding: 0.625rem 0;
     }
 }

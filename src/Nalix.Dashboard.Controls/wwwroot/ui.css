@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 PPN Corporation. All rights reserved. Licensed under the Apache License, Version 2.0. */
 
-/* Base reset, typography, page header, layout utilities and shared form controls (AtmosOS style).
-   Load after tokens.css and fonts.css. Colours come from tokens only; hairlines use --line. */
+/* Base reset, typography, page header, layout utilities and shared form controls .
+   Load after tokens.css and fonts.css. Colours come from tokens only; hairlines use --border-subtle. */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -37,12 +37,12 @@ ul, ol {
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--accent-hover);
+  color: var(--accent-text);
   text-decoration: underline;
 }
 
@@ -58,7 +58,7 @@ input, select, textarea {
 }
 
 ::selection {
-  background-color: hsl(var(--primary) / 0.28);
+  background-color: color-mix(in srgb, var(--chart-1) 30%, transparent);
   color: var(--text-primary);
 }
 
@@ -97,7 +97,7 @@ input, select, textarea {
 }
 *::-webkit-scrollbar-thumb:hover { background-color: var(--control-border); }
 
-/* Page header: title, hint line and trailing actions. Copied from AtmosOS admin.css. */
+/* Page header: title, hint line and trailing actions. */
 
 .ad-page__head {
   display: flex;
@@ -108,12 +108,16 @@ input, select, textarea {
   flex-wrap: nowrap;
 }
 
-.ad-page__head > *:first-child { min-width: 0; }
+.ad-page__head > *:first-child { flex: 1 1 12rem; min-width: 0; }
+
+/* A stack spaces its children itself. */
+.ui-stack > .ad-page__head { margin-bottom: 4px; }
 
 .ad-page__title {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   color: var(--text-primary);
 }
 
@@ -123,9 +127,10 @@ input, select, textarea {
 }
 
 .ad-page__hint {
-  font-size: 14px;
-  color: var(--text-muted);
-  margin-top: 4px;
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  max-width: 68ch;
 }
 
 .ad-page__hint--warn {
@@ -139,7 +144,7 @@ input, select, textarea {
   flex: 0 0 auto;
 }
 
-/* Phones: the actions drop under the title. Literal 768px, as in AtmosOS (tablet step). */
+/* Phones: the actions drop under the title. Literal 768px. */
 @media (max-width: 768px) {
   .ad-page__head { flex-wrap: wrap; gap: 10px; }
 }
@@ -204,7 +209,14 @@ input, select, textarea {
   color: var(--danger);
 }
 
-/* Form controls (shared by UiTextInput, UiNumberInput and UiSelect). Same treatment as AtmosOS .ad-input. */
+/* Status dots (UiStat, UiLanes). */
+
+.ui-tone--accent { color: var(--accent-text); }
+.ui-tone--success { color: var(--success); }
+.ui-tone--warning { color: var(--warning); }
+.ui-tone--danger { color: var(--danger); }
+
+/* Form controls (shared by UiTextInput, UiNumberInput and UiSelect). */
 
 .ui-input,
 .ui-select {
@@ -215,7 +227,6 @@ input, select, textarea {
   border-radius: var(--radius-sm);
   background: var(--control-bg);
   color: var(--text-primary);
-  box-shadow: inset 0 0 0 1px var(--border-subtle);
   transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
 }
 
@@ -243,9 +254,12 @@ input, select, textarea {
   cursor: not-allowed;
 }
 
-@media (max-width: 360px) {
-  body {
-    font-size: 13px;
+/* Touch: 44px targets, and 16px text because iOS zooms the page into anything smaller. */
+@media (pointer: coarse) {
+  .ui-input,
+  .ui-select {
+    min-height: 44px;
+    font-size: 16px;
   }
 }
 

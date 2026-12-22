@@ -1,0 +1,238 @@
+/* UiLanes: label and value, then the trace, then the top of the scale; the traces line up on one time axis.
+   Narrow containers put the label and value over a full-width trace. */
+
+.uilanes {
+    --lane-head: 15rem;
+    --lane-scale: 5rem;
+    container-type: inline-size;
+    min-width: 0;
+    margin: 0;
+}
+
+.uilanes__lane {
+    display: grid;
+    grid-template-columns: var(--lane-head) minmax(0, 1fr) var(--lane-scale);
+    align-items: stretch;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.uilanes__lane:first-child {
+    border-top: 0;
+}
+
+.uilanes__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label value" "note note";
+    align-content: center;
+    align-items: baseline;
+    gap: 0.125rem 0.75rem;
+    padding: 0.75rem 1.25rem 0.75rem 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.uilanes__head:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
+@media (hover: hover) {
+    .uilanes__head:hover .uilanes__label {
+        color: var(--accent-text);
+    }
+}
+
+.uilanes__label {
+    grid-area: label;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: color 120ms ease;
+}
+
+.uilanes__tone {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.uilanes__value {
+    grid-area: value;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--text-primary);
+}
+
+.uilanes__note {
+    grid-area: note;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 0.625rem;
+    min-height: 1.2em;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+.uilanes__second {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.uilanes__second b {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.uilanes__swatch {
+    width: 0.75rem;
+    height: 3px;
+    border-radius: 2px;
+}
+
+.uilanes__plot {
+    position: relative;
+    min-height: 4.75rem;
+    touch-action: pan-y;
+}
+
+.uilanes__plot:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+}
+
+.uilanes__plot svg {
+    position: absolute;
+    top: 0.75rem;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 0.75rem);
+    overflow: visible;
+}
+
+.uilanes__plot polygon {
+    fill-opacity: 0.1;
+}
+
+.uilanes__plot polyline {
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+/* The guides of all lanes touch, so they read as one line through the strip. */
+.uilanes__guide {
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: calc(var(--guide, 0) * 100%);
+    width: 1px;
+    background: var(--text-primary);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.uilanes[data-pointing] .uilanes__guide {
+    opacity: 0.7;
+}
+
+.uilanes__scale {
+    padding: 0.4rem 0 0 0.625rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--text-muted);
+}
+
+/* Stays in view while the lanes scroll, so a reading always has its time. */
+.uilanes__axis {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--surface-1);
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem var(--lane-scale) 0.5rem var(--lane-head);
+    border-top: 1px solid var(--border-strong);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+.uilanes__now {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Nothing but zeros so far: a thin quiet lane, so the ones with something to show get the room. */
+.uilanes__lane.is-idle .uilanes__plot {
+    min-height: 2.75rem;
+}
+
+.uilanes__lane.is-idle .uilanes__head {
+    padding-block: 0.375rem;
+}
+
+.uilanes__lane.is-idle .uilanes__value {
+    font-size: 1rem;
+    color: var(--text-secondary);
+}
+
+.uilanes__lane.is-idle .uilanes__note:empty {
+    display: none;
+}
+
+.uilanes__lane.is-idle polyline {
+    stroke: var(--chart-muted) !important;
+}
+
+@container (max-width: 44rem) {
+    .uilanes__lane {
+        position: relative;
+        grid-template-columns: minmax(0, 1fr);
+        padding-bottom: 0.25rem;
+    }
+
+    .uilanes__head {
+        padding: 0.75rem 0 0;
+    }
+
+    .uilanes__note {
+        justify-content: flex-start;
+    }
+
+    .uilanes__plot {
+        min-height: 3.75rem;
+    }
+
+    .uilanes__lane.is-idle .uilanes__plot {
+        min-height: 0.75rem;
+    }
+
+    .uilanes__plot svg {
+        top: 0.5rem;
+        height: calc(100% - 0.5rem);
+    }
+
+    .uilanes__scale {
+        display: none;
+    }
+
+    .uilanes__axis {
+        padding-inline: 0;
+    }
+}

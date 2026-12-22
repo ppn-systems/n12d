@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Nalix.Dashboard.Controls\Nalix.Dashboard.Controls.csproj" />
+  </ItemGroup>
+</Project>

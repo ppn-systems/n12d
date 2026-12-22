@@ -2,11 +2,11 @@
 
 .ui-table-wrap {
     max-width: 100%;
-    max-height: 480px;
+    max-height: 560px;
     overflow: auto;
+    overscroll-behavior-x: contain;
     background: var(--surface-1);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-lg);
 }
 
 .ui-table {
@@ -26,11 +26,11 @@
     white-space: nowrap;
 }
 
-.ui-table tbody tr:last-child td {
+.ui-table tbody tr:last-child > * {
     border-bottom: 0;
 }
 
-.ui-table tbody tr:hover td {
+.ui-table tbody tr:hover > * {
     background: var(--state-hover);
 }
 
@@ -70,7 +70,7 @@
 
 .ui-table-mark {
     display: inline-flex;
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .ui-table-mark--asc {
@@ -80,7 +80,7 @@
 .ui-table-text {
     font-family: var(--mono);
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 .ui-table-muted {
@@ -108,7 +108,7 @@
 }
 
 .ui-metric:hover {
-    color: var(--accent);
+    color: var(--accent-text);
     text-decoration-color: currentColor;
 }
 

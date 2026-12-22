@@ -23,6 +23,9 @@ public static class UiFormat
     private const long MinUnixMilliseconds = -62135596800000L + 86400000L;
     private const long MaxUnixMilliseconds = 253402300799999L - 86400000L;
 
+    // 2000-01-01T00:00:00 as DateTime ticks.
+    private const double MinDateTicks = 630822816000000000d;
+
     private static readonly string[] s_byteUnits = ["B", "KiB", "MiB", "GiB", "TiB"];
 
     /// <summary>Formats a number: integers with thousands separators, other values up to two decimals.</summary>
@@ -148,6 +151,16 @@ public static class UiFormat
     /// <returns>The formatted text.</returns>
     public static string Auto(string name, double value)
     {
+        if (name.EndsWith("BytesPerSecond", StringComparison.Ordinal))
+        {
+            return double.IsFinite(value) ? Bytes(value) + "/s" : Dash;
+        }
+
+        if (name.EndsWith("MBps", StringComparison.Ordinal))
+        {
+            return double.IsFinite(value) ? Bytes(value * Kibi * Kibi) + "/s" : Dash;
+        }
+
         if (name.EndsWith("Bytes", StringComparison.Ordinal))
         {
             return Bytes(value);
@@ -173,7 +186,7 @@ public static class UiFormat
             return Duration(value * MillisecondsPerDay);
         }
 
-        if (name.Contains("Percent", StringComparison.Ordinal))
+        if (name.Contains("Percent", StringComparison.Ordinal) || name.EndsWith("HitRate", StringComparison.Ordinal) || name.EndsWith("RejectionRate", StringComparison.Ordinal))
         {
             return Percent(value);
         }
@@ -183,7 +196,48 @@ public static class UiFormat
             return Rate(value);
         }
 
+        // Identifiers, not quantities: no thousands separator.
+        if (double.IsFinite(value) && name.EndsWith("Port", StringComparison.Ordinal))
+        {
+            return value.ToString("0", CultureInfo.InvariantCulture);
+        }
+
+        // DateTime ticks are a point in time; small tick counts stay plain numbers.
+        if (name.EndsWith("Ticks", StringComparison.Ordinal) && value >= MinDateTicks && value < DateTime.MaxValue.Ticks)
+        {
+            return Timestamp(new DateTimeOffset((long)value, TimeSpan.Zero));
+        }
+
         return Number(value);
+    }
+
+    /// <summary>Tells whether a metric is a byte quantity, so that a chart can use binary axis steps.</summary>
+    /// <param name="name">The metric name, for example <c>WorkingSetBytes</c>.</param>
+    /// <returns><see langword="true"/> for byte counts and byte rates.</returns>
+    public static bool IsBytes(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return name.EndsWith("Bytes", StringComparison.Ordinal)
+            || name.EndsWith("BytesPerSecond", StringComparison.Ordinal)
+            || name.EndsWith("MB", StringComparison.Ordinal)
+            || name.EndsWith("MBps", StringComparison.Ordinal);
+    }
+
+    /// <summary>Formats report text: ISO 8601 timestamps become local <c>yyyy-MM-dd HH:mm:ss</c>, anything else is unchanged.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The display text.</returns>
+    public static string Text(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return Dash;
+        }
+
+        return text.Length >= 20 && text[4] == '-' && text[10] == 'T'
+            && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset at)
+            && at.Year is > 1 and < 9999
+                ? Timestamp(at)
+                : text;
     }
 
     /// <summary>Formats a Unix millisecond timestamp as local time <c>HH:mm:ss</c>.</summary>
@@ -212,6 +266,12 @@ public static class UiFormat
         if (string.IsNullOrEmpty(name))
         {
             return string.Empty;
+        }
+
+        // Transport names arrive as enum constants, which the word splitter would leave shouting.
+        if (s_names.TryGetValue(name, out string? known))
+        {
+            return known;
         }
 
         StringBuilder spaced = new(name.Length + 8);
@@ -267,14 +327,22 @@ public static class UiFormat
         return result.ToString();
     }
 
+    private static readonly Dictionary<string, string> s_names = new(StringComparer.Ordinal)
+    {
+        ["WEBSOCKET"] = "WebSocket",
+        ["WebSocket"] = "WebSocket",
+        ["DATAGRAM"] = "Datagram",
+        ["UtcNow"] = "Server time", // shown in local time, like every timestamp
+    };
+
     private static readonly HashSet<string> s_unitSuffixes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Ms", "Bytes", "MB", "Seconds", "Days", "Percent",
+        "Ms", "Bytes", "MB", "Seconds", "Days", "Percent", "MBps", "Utc",
     };
 
     private static readonly HashSet<string> s_acronyms = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Os", "Cpu", "Gc", "Utc", "Id", "Ip", "Tcp", "Udp", "Ttl", "Url", "Io", "Api", "Ws", "P95", "P99",
+        "Os", "Cpu", "Gc", "Utc", "Id", "Ip", "Tcp", "Udp", "Ttl", "Url", "Io", "Api", "Ws", "Http", "Iocp", "Mtu", "Rtt", "Ewma", "P95", "P99",
     };
 
     private static bool IsAcronym(string word)
@@ -294,6 +362,8 @@ public static class UiFormat
 
         return true;
     }
+
+    private static string Timestamp(DateTimeOffset at) => at.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 
     private static double NoNegativeZero(double value) => value == 0 ? 0 : value;
 

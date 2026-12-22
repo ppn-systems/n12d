@@ -1,22 +1,27 @@
-/* UiStatGroup: a surface holding a row of UiStat tiles, divided by hairlines. */
+/* UiStatGroup: figures side by side on one surface, parted by hairlines. */
 
 .uistatgroup {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 45%), 1fr));
+    gap: 1px;
     min-width: 0;
     overflow: hidden;
+    border-radius: var(--radius-lg);
     background: var(--surface-1);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
 }
 
-/* The hairlines are inset shadows on each tile, so a tile's own hover tint still paints over them. */
+/* The hairline is each figure's outline, half of it clipped at the group's edge. */
 .uistatgroup ::deep .uistat {
     padding: 1rem 1.25rem;
-    box-shadow: inset -1px 0 0 var(--border-subtle), inset 0 -1px 0 var(--border-subtle);
+    outline: 1px solid var(--border-subtle);
 }
 
-.uistatgroup ::deep .uistat--link:not(.uistat--slot):hover {
+.uistatgroup ::deep .uistat--link:hover {
     background: var(--state-hover);
+}
+
+@media (max-width: 520px) {
+    .uistatgroup ::deep .uistat {
+        padding: 0.875rem 1rem;
+    }
 }

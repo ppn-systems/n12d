@@ -11,7 +11,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .finding:first-child {
@@ -27,11 +27,27 @@
 }
 
 .finding-body a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .finding-time {
   font-variant-numeric: tabular-nums;
+}
+
+/* Phones: badge and time on one line, the finding below at full width. */
+@media (max-width: 520px) {
+  .finding {
+    flex-wrap: wrap;
+  }
+
+  .finding-body {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .finding-time {
+    margin-left: auto;
+  }
 }

@@ -1,0 +1,43 @@
+@inherits StoreComponent
+
+@* One element, two places: a tab bar along the bottom of a phone, a row of tabs in the header of anything wider
+   (AreaTabs.razor.css). A tab returns to the page last open in its area. *@
+<nav class="nx-areas" aria-label="@L["Nav_Areas"]">
+    @foreach (NavArea area in NavModel.Areas)
+    {
+        bool active = area == Current;
+        <a class="nx-area @(active ? "is-active" : null)" href="@(_last.GetValueOrDefault(area, area.Pages[0]).Href)" aria-current="@(active ? "true" : null)">
+            <span class="nx-area__icon"><UiIcon Name="@area.Icon" Size="22" /></span>
+            <span class="nx-area__label">@L[area.LabelKey]</span>
+            @if (area == NavModel.Analysis && Store.Recorder.IsRecording)
+            {
+                <span class="nx-area__rec" role="img" aria-label="@L["Rec_Recording"]"></span>
+            }
+        </a>
+    }
+</nav>
+
+@code {
+    private readonly Dictionary<NavArea, NavPage> _last = [];
+
+    /// <summary>Gets or sets the page on screen.</summary>
+    [Parameter]
+    public NavPage? Page { get; set; }
+
+    /// <summary>Gets or sets the area that page belongs to.</summary>
+    [Parameter]
+    public NavArea? Current { get; set; }
+
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Recording;
+
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Current is not null && Page is not null)
+        {
+            _last[Current] = Page;
+        }
+    }
+}

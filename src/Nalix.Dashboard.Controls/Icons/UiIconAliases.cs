@@ -48,6 +48,7 @@ internal static class UiIconAliases
         ["pause"] = """<path d='M8 5v14M16 5v14'/>""",
         ["stop"] = """<rect x='6' y='6' width='12' height='12' rx='1.5'/>""",
         ["record"] = """<circle cx='12' cy='12' r='7'/><circle cx='12' cy='12' r='2.5'/>""",
+        ["globe"] = """<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9s.5-6 3.5-9z'/>""",
         ["download"] = """<path d='M12 4v11M7 10l5 5 5-5M5 20h14'/>""",
         // Drawn: plug with a slash (AtmosOS has the plain plug, not the struck-through form).
         ["unplug"] = """<path d='M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0V8z'/><path d='M3 3l18 18'/>""",

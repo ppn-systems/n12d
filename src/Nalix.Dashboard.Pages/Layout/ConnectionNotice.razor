@@ -1,0 +1,50 @@
+@inherits StoreComponent
+@inject IJSRuntime JS
+
+@* Shown while the connection is lost. Coming back to the tab or the network reconnects at once: a phone that slept
+   for an hour should not wait out the longest pause between attempts. *@
+@if (Store.Error is { } error && Store.Status != ConnectionStatus.Connected)
+{
+    <div class="nx-banner" role="status">
+        <UiIcon Name="alert" Size="18" />
+        <span>@L.Text(error)@(Store.IsReconnecting ? " " + L["Status_Reconnecting"] + "…" : null)</span>
+        @if (Store.IsReconnecting)
+        {
+            <button type="button" class="nx-banner__retry" @onclick="Store.RetryNow">@L["Retry"]</button>
+        }
+    </div>
+}
+
+@code {
+    private DotNetObjectReference<ConnectionNotice>? _self;
+
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Connection;
+
+    /// <summary>Called by the script when the tab or the network is back.</summary>
+    [JSInvokable]
+    public void Returned() => Store.RetryNow();
+
+    /// <inheritdoc/>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("n12d.onReturn", _self);
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && _self is not null)
+        {
+            _ = JS.InvokeVoidAsync("n12d.onReturn", (object?)null).AsTask();
+            _self.Dispose();
+            _self = null;
+        }
+
+        base.Dispose(disposing);
+    }
+}

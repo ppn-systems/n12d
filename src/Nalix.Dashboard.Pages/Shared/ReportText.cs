@@ -4,7 +4,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
-using Nalix.Dashboard.Abstractions.Reports;
+using Nalix.Dashboard.Domain.Reports;
 
 namespace Nalix.Dashboard.Pages.Shared;
 

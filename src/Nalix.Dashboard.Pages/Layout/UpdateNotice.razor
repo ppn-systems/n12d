@@ -1,0 +1,45 @@
+@implements IDisposable
+@inject IJSRuntime JS
+
+@* A new version was downloaded in the background (wwwroot/js/app-update.js). Nothing reloads by itself while
+   the dashboard is open: a reload would drop the samples and any recording. *@
+@if (_ready)
+{
+    <div class="nx-update" role="status">
+        <span>@L["Update_Ready"]</span>
+        <button type="button" class="nx-update__apply" @onclick="Apply">@L["Reload"]</button>
+        <button type="button" class="nx-update__later" aria-label="@L["Update_Later"]" @onclick="() => _ready = false"><UiIcon Name="close" Size="16" /></button>
+    </div>
+}
+
+@code {
+    private DotNetObjectReference<UpdateNotice>? _self;
+    private bool _ready;
+
+    /// <summary>Called by the script when a new version is waiting.</summary>
+    [JSInvokable]
+    public void Ready()
+    {
+        _ready = true;
+        StateHasChanged();
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _ = JS.InvokeVoidAsync("n12dUpdate.release").AsTask();
+        _self?.Dispose();
+    }
+
+    /// <inheritdoc/>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("n12dUpdate.hold", _self);
+        }
+    }
+
+    private Task Apply() => JS.InvokeVoidAsync("n12dUpdate.apply").AsTask();
+}

@@ -31,6 +31,15 @@
 # Always revalidate the HTML shell and un-fingerprinted static assets on deploy.
 /index.html
   Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache
+
+# The worker and its asset list decide whether there is a new version: never answer them from a cache.
+/service-worker.js
+  Cache-Control: no-cache
+/service-worker-assets.js
+  Cache-Control: no-cache
+
 /Nalix.Dashboard.styles.css
   Cache-Control: no-cache
 /css/*

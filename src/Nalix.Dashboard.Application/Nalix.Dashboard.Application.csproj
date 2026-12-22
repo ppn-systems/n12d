@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Nalix.Dashboard.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nalix.Dashboard.Domain\Nalix.Dashboard.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,79 @@
+// Copyright (c) 2026 PPN Corporation. All rights reserved.
+// Licensed under the Apache License, Version 2.0.
+
+namespace Nalix.Dashboard.Domain.Notices;
+
+/// <summary>
+/// Everything the inner layers can tell a person. The words live in the user interface, one text per language.
+/// </summary>
+public enum NoticeCode : byte
+{
+    /// <summary>Text from outside the dashboard, shown as it came: {0}.</summary>
+    Raw,
+
+    /// <summary>The server did not answer in time.</summary>
+    TimedOut,
+
+    /// <summary>No connection to the server could be opened.</summary>
+    Unreachable,
+
+    /// <summary>The access key is not {0} hexadecimal characters.</summary>
+    KeyMalformed,
+
+    /// <summary>The server refused the access key.</summary>
+    KeyRejected,
+
+    /// <summary>The server refused access, with reason {0}.</summary>
+    AccessDenied,
+
+    /// <summary>There is no open connection.</summary>
+    NotConnected,
+
+    /// <summary>Connected to {0}.</summary>
+    Connected,
+
+    /// <summary>Disconnected by the user.</summary>
+    Disconnected,
+
+    /// <summary>Connecting to {0} failed because of {1}.</summary>
+    ConnectFailed,
+
+    /// <summary>The connection was lost because of {0}.</summary>
+    ConnectionLost,
+
+    /// <summary>One sample failed because of {0}.</summary>
+    SampleFailed,
+
+    /// <summary>The server could not sample, with reason {0}.</summary>
+    SamplingRefused,
+
+    /// <summary>Sampling was paused.</summary>
+    SamplingPaused,
+
+    /// <summary>Sampling goes on.</summary>
+    SamplingResumed,
+
+    /// <summary>A recording started.</summary>
+    RecordingStarted,
+
+    /// <summary>A recording stopped with {0} samples of {1} metrics.</summary>
+    RecordingStopped,
+
+    /// <summary>The server does not record history.</summary>
+    HistoryDisabled,
+
+    /// <summary>The server could not read its history, with reason {0}.</summary>
+    HistoryRefused,
+
+    /// <summary>A custom range misses an end.</summary>
+    RangeIncomplete,
+
+    /// <summary>A custom range ends before it starts.</summary>
+    RangeReversed,
+
+    /// <summary>A value of {0} against a baseline of {1} ± {2}, z-score {3}.</summary>
+    Spike,
+
+    /// <summary>Growth of {0} per minute over {1} minutes, R² {2}, p-value {3}.</summary>
+    Rising
+}

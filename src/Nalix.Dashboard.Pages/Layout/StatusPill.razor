@@ -1,8 +1,11 @@
 @inherits StoreComponent
 
-<span class="nx-pill @Tone" role="status"><span class="nx-pill__dot" aria-hidden="true"></span>@Text</span>
+<span class="nx-pill @Tone" role="status"><span class="nx-pill__dot" aria-hidden="true"></span><span>@Text@if (Latency is { } ms){<span class="nx-pill__ms">, @ms</span>}</span></span>
 
 @code {
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Samples | StoreChange.Connection | StoreChange.Settings;
+
     private string Tone => Store.Status switch
     {
         ConnectionStatus.Connected when Store.IsPaused => "is-warn",
@@ -12,14 +15,16 @@
         _ => "is-neutral",
     };
 
+    private string? Latency => Store.Status == ConnectionStatus.Connected && !Store.IsPaused && Store.Latest is { } latest ? UiFormat.Duration(latest.RoundTripMs) : null;
+
     private string Text => Store.Status switch
     {
-        ConnectionStatus.Connected when Store.IsPaused => "Paused",
-        ConnectionStatus.Connected => Store.Latest is { } latest ? "Live · " + UiFormat.Duration(latest.RoundTripMs) : "Live",
-        ConnectionStatus.Connecting => "Connecting",
-        ConnectionStatus.Authorizing => "Authorizing",
-        ConnectionStatus.Faulted when Store.IsReconnecting => "Reconnecting",
-        ConnectionStatus.Faulted => "Offline",
-        _ => "Disconnected",
+        ConnectionStatus.Connected when Store.IsPaused => L["Status_Paused"],
+        ConnectionStatus.Connected => L["Status_Live"],
+        ConnectionStatus.Connecting => L["Status_Connecting"],
+        ConnectionStatus.Authorizing => L["Status_Authorizing"],
+        ConnectionStatus.Faulted when Store.IsReconnecting => L["Status_Reconnecting"],
+        ConnectionStatus.Faulted => L["Status_Offline"],
+        _ => L["Status_Disconnected"],
     };
 }

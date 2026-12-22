@@ -1,29 +1,28 @@
 @page "/diagnostics"
 @inherits StoreComponent
 
-<PageTitle>Diagnostics · Nalix</PageTitle>
+<PageTitle>@L["Nav_Diagnostics"] · Nalix</PageTitle>
 
 <div class="ui-stack">
     <div class="ad-page__head">
         <div>
-            <h1 class="ad-page__title">Diagnostics</h1>
-            <p class="ad-page__hint">Spikes (rolling z-score against the preceding window) and leaks (least-squares trend with p &lt; 0.05) across key runtime metrics, computed in your browser from the kept history.</p>
+            <h1 class="ad-page__title">@L["Nav_Diagnostics"]</h1>
+            <p class="ad-page__hint">@L["Diag_Hint"]</p>
         </div>
-        <span class="ui-spacer"></span>
-        <UiButton Variant="UiButtonVariant.Secondary" OnClick="Analyze"><UiIcon Name="refresh" /> Analyze now</UiButton>
+        <UiButton Variant="UiButtonVariant.Secondary" OnClick="Analyze"><UiIcon Name="refresh" /> @L["Diag_Analyze"]</UiButton>
     </div>
 
     <UiStatGroup>
-        <UiStat Label="Critical" Value="@Count(FindingSeverity.Critical)" Tone="@(Count(FindingSeverity.Critical) == "0" ? UiTone.Neutral : UiTone.Danger)" />
-        <UiStat Label="Warnings" Value="@Count(FindingSeverity.Warning)" Tone="@(Count(FindingSeverity.Warning) == "0" ? UiTone.Neutral : UiTone.Warn)" />
-        <UiStat Label="Info" Value="@Count(FindingSeverity.Info)" />
-        <UiStat Label="Window" Value="@UiFormat.Duration(WindowMs)" Hint="@($"{Store.History.Count} metrics tracked")" />
+        <UiStat Label="@L["Severity_Critical"]" Value="@Count(FindingSeverity.Critical)" Tone="@(Count(FindingSeverity.Critical) == "0" ? UiTone.Neutral : UiTone.Danger)" />
+        <UiStat Label="@L["Severity_Warning"]" Value="@Count(FindingSeverity.Warning)" Tone="@(Count(FindingSeverity.Warning) == "0" ? UiTone.Neutral : UiTone.Warn)" />
+        <UiStat Label="@L["Severity_Info"]" Value="@Count(FindingSeverity.Info)" />
+        <UiStat Label="@L["Diag_Window"]" Value="@UiFormat.Duration(WindowMs)" Hint="@L["Diag_Tracked", Store.History.Count]" />
     </UiStatGroup>
 
-    <UiCard Title="Findings" Subtitle="@(_lastRun is null ? null : $"Analyzed at {_lastRun:HH:mm:ss}; refreshes every 10 s while this page is open.")">
+    <UiCard Title="@L["Diag_Findings"]" Subtitle="@(_lastRun is null ? null : L["Diag_Analyzed", $"{_lastRun:HH:mm:ss}"].Value)">
         @if (_findings.Count == 0)
         {
-            <UiEmpty Title="All clear" Message="No anomalies in the kept history. Detectors need about 30 samples before they report." />
+            <UiEmpty Title="@L["Diag_Clear"]" Message="@L["Diag_ClearText"]" />
         }
         else
         {
@@ -33,7 +32,7 @@
 </div>
 
 @code {
-    private readonly Nalix.Dashboard.State.Diagnostics.DiagnosticsAnalyzer _analyzer = new();
+    private readonly DiagnosticsAnalyzer _analyzer = new();
     private List<DiagnosticFinding> _findings = [];
     private DateTimeOffset? _lastRun;
 

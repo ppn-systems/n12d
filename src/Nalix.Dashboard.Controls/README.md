@@ -1,7 +1,7 @@
 # Nalix.Dashboard.Controls
 
-The dashboard's design system, ported from the AtmosOS admin UI (tokens, typography, icons and control
-look) and kept dependency-free: Razor components, scoped CSS, no JavaScript.
+The dashboard's design system, without dependencies: Razor components, scoped CSS and one small script
+(`js/plot.js`, chart pointing). Icons and fonts come from AtmosOS.
 
 ## Assets a host must link (in this order)
 
@@ -11,19 +11,30 @@ look) and kept dependency-free: Razor components, scoped CSS, no JavaScript.
 <link rel="stylesheet" href="_content/Nalix.Dashboard.Controls/ui.css" />
 ```
 
-- `tokens.css` — AtmosOS palette (navy accent, layered surfaces, status and `--chart-1..7` colours), light and
-  dark, switched by `data-theme` on `<html>` or the OS preference. n12d aliases (`--line`, `--text`, …) at the end.
+- `tokens.css` — colours (ink on neutral grey, status and `--chart-1..7`), radii and layers, light and dark, switched by
+  `data-theme` on `<html>` or the OS preference.
 - `fonts.css` — IBM Plex Sans and Be Vietnam Pro (bundled woff2, OFL).
 - `ui.css` — base styles, `.ad-page__head/__title/__hint`, layout utilities.
 - `icons/` — AtmosOS monochrome SVG icons, painted with `currentColor` through a CSS mask.
+
+## Texts
+
+The components use `IStringLocalizer<Resources.Language>` and `FieldNames` (names of report fields). Register them in the host:
+
+```csharp
+builder.Services.AddSingleton<UiLanguage>();
+builder.Services.AddSingleton<FieldNames>();
+builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxStringLocalizer<>));
+```
 
 ## Components
 
 | Component | Purpose |
 | :--- | :--- |
 | `UiCard` | Surface with optional title/subtitle/actions header and footer. |
-| `UiStatGroup`, `UiStat` | KPI strip: label, big value, sub-line, delta, sparkline, palette slot, clickable. |
-| `UiSparkline`, `UiLineChart` | SVG trend line and multi-series chart with hover readout (`UiChartSeries`). |
+| `UiStatGroup`, `UiStat` | Figures side by side: label, big value, sub-line, clickable. |
+| `UiLanes` | One lane per measurement over a shared time axis, read together at the pointer (`UiLane`). |
+| `UiLineChart` | One large multi-series chart with the same pointing (`UiChartSeries`). |
 | `UiTable`, `UiReportView` | Generic rendering of a JSON report (`ReportNode`) with sortable tables. |
 | `UiButton`, `UiBadge`, `UiSegmented` | Actions, status pills, segmented choice. |
 | `UiField`, `UiTextInput`, `UiNumberInput`, `UiSelect`, `UiSwitch` | Form controls. |
