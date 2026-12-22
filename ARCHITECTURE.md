@@ -75,8 +75,8 @@ ports; the host's `Program.cs` is the only place that names their adapters:
    separate limits, so a server with a thousand object pools leaves room for every other section. `MetricRecorder` reads
    long lists from the report itself, up to 4,096 columns, and counts what it left out.
 5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
-   `RenderOn`: a sample never re-renders the shell. Views draw a sample in a browser task of their own, after the one
-   that read it, so scrolling and typing get a turn in between. Charts draw at most 240 points per line, keeping each bucket's
+   `RenderOn`: a sample never re-renders the shell. Views draw a sample after the browser task that read it, and one
+   that takes over 20 ms ends the turn, so scrolling and typing come in between. Charts draw at most 240 points per line, keeping each bucket's
    minimum and maximum so spikes survive.
 
 ## Diagnostics and limits

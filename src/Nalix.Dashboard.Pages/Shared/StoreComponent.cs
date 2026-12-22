@@ -1,6 +1,7 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using System.Diagnostics;
 using Microsoft.AspNetCore.Components;
 using Nalix.Dashboard.Domain.Reports;
 using Nalix.Dashboard.Controls;
@@ -16,6 +17,13 @@ namespace Nalix.Dashboard.Pages.Shared;
 /// </summary>
 public abstract class StoreComponent : ComponentBase, IDisposable
 {
+    // A view that takes longer than this has a browser task to itself.
+    private const double MaxTurnMs = 20;
+
+    // The browser has one thread, and so all views share one queue.
+    private static readonly Queue<StoreComponent> s_due = [];
+    private static bool s_isDrawing;
+
     private IDisposable? _watch;
     private RuntimeObservationTargets _watched;
     private bool _isDue;
@@ -109,7 +117,16 @@ public abstract class StoreComponent : ComponentBase, IDisposable
         change &= RenderOn;
         if (change == StoreChange.Samples)
         {
-            _ = DRAW_SAMPLE();
+            if (!_isDue)
+            {
+                _isDue = true;
+                s_due.Enqueue(this);
+            }
+
+            if (!s_isDrawing)
+            {
+                _ = DRAW_DUE();
+            }
         }
         else if (change != StoreChange.None)
         {
@@ -118,20 +135,35 @@ public abstract class StoreComponent : ComponentBase, IDisposable
     }
 
     // Reading a report and drawing it both take long on the browser's only thread. The delay ends the browser task that
-    // read it, so scrolling and typing get their turn first; Task.Yield would go on in the same task.
-    private async Task DRAW_SAMPLE()
+    // read it, so scrolling and typing get their turn first; Task.Yield would go on in the same task. Every task that
+    // draws costs a layout, so views share one until it has taken long enough.
+    private static async Task DRAW_DUE()
     {
-        if (_isDue)
+        s_isDrawing = true;
+        try
         {
-            return;
-        }
+            while (s_due.Count > 0)
+            {
+                await Task.Delay(1);
+                long started = Stopwatch.GetTimestamp();
+                while (s_due.TryDequeue(out StoreComponent? view))
+                {
+                    view._isDue = false;
+                    if (!view._disposed)
+                    {
+                        view.DRAW();
+                    }
 
-        _isDue = true;
-        await Task.Delay(1);
-        _isDue = false;
-        if (!_disposed)
+                    if (Stopwatch.GetElapsedTime(started).TotalMilliseconds > MaxTurnMs)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+        finally
         {
-            DRAW();
+            s_isDrawing = false;
         }
     }
 
