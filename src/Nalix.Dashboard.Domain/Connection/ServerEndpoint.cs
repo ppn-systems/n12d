@@ -23,6 +23,15 @@ public sealed record ServerEndpoint
     /// <summary>Gets the connect and request timeout in milliseconds.</summary>
     public int TimeoutMs { get; init; } = 5000;
 
+    /// <summary>Compares where two endpoints lead, whatever their timeout.</summary>
+    /// <param name="other">The other endpoint.</param>
+    /// <returns><see langword="true"/> when both reach the same listener.</returns>
+    public bool IsSameAddress(ServerEndpoint? other) => other is not null
+        && string.Equals(Host, other.Host, StringComparison.OrdinalIgnoreCase)
+        && Port == other.Port
+        && string.Equals(Path, other.Path, StringComparison.Ordinal)
+        && UseTls == other.UseTls;
+
     /// <inheritdoc/>
     public override string ToString() => $"{(UseTls ? "wss" : "ws")}://{Host}:{Port}{Path}";
 }

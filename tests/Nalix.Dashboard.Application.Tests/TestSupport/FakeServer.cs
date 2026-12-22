@@ -33,7 +33,16 @@ internal sealed class FakeServer : IObservabilityConnection, ISnapshotSource, IS
 
     public RuntimeObservationTargets LastTargets { get; private set; }
 
-    public string? StoredKey { get; private set; }
+    /// <summary>When set, sampling waits for it.</summary>
+    public TaskCompletionSource? SampleGate { get; set; }
+
+    /// <summary>The address of the last connection.</summary>
+    public ServerEndpoint? ConnectedTo { get; private set; }
+
+    /// <summary>The stored keys by server identity.</summary>
+    public Dictionary<string, string> Keys { get; } = [];
+
+    public ServerList Servers { get; set; } = new();
 
     public void Drop(string reason)
     {
@@ -50,6 +59,7 @@ internal sealed class FakeServer : IObservabilityConnection, ISnapshotSource, IS
             await gate.Task;
         }
 
+        ConnectedTo = endpoint;
         IsConnected = true;
     }
 
@@ -59,23 +69,42 @@ internal sealed class FakeServer : IObservabilityConnection, ISnapshotSource, IS
         return Task.CompletedTask;
     }
 
-    public Task<ObservationSnapshot> SampleAsync(RuntimeObservationTargets targets, CancellationToken ct)
+    public async Task<ObservationSnapshot> SampleAsync(RuntimeObservationTargets targets, CancellationToken ct)
     {
         LastTargets = targets;
+        if (SampleGate is { } gate)
+        {
+            // Ignores ct on purpose: an answer may arrive after nobody waits for it.
+            await gate.Task;
+        }
+
         return SampleError is { } error
-            ? Task.FromException<ObservationSnapshot>(new InvalidOperationException(error))
-            : Task.FromResult(ReportFixtures.Snapshot(_time += 1000, """{"Process":{"UptimeMs":5}}"""));
+            ? throw new InvalidOperationException(error)
+            : ReportFixtures.Snapshot(_time += 1000, """{"Process":{"UptimeMs":5}}""");
     }
 
     public ValueTask<DashboardSettings> LoadAsync() => ValueTask.FromResult(new DashboardSettings { IntervalMs = 60_000 });
 
     public ValueTask SaveAsync(DashboardSettings settings) => ValueTask.CompletedTask;
 
-    public ValueTask<string?> LoadKeyAsync() => ValueTask.FromResult(StoredKey);
+    public ValueTask<ServerList> LoadServersAsync() => ValueTask.FromResult(Servers);
 
-    public ValueTask SaveKeyAsync(string? key, bool remember)
+    public ValueTask SaveServersAsync(ServerList servers)
     {
-        StoredKey = key;
+        Servers = servers;
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask<string?> LoadKeyAsync(string serverId) => ValueTask.FromResult(Keys.GetValueOrDefault(serverId));
+
+    public ValueTask SaveKeyAsync(string serverId, string? key, bool remember)
+    {
+        _ = Keys.Remove(serverId);
+        if (key is not null)
+        {
+            Keys.Add(serverId, key);
+        }
+
         return ValueTask.CompletedTask;
     }
 

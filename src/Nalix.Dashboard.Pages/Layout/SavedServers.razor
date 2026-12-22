@@ -1,0 +1,130 @@
+@inherits StoreComponent
+
+@* The saved servers on the connect screen: tap one to open it; rename and remove beside it. *@
+<section class="servers" aria-label="@L["Srv_Saved"]">
+    <h2>@L["Srv_Saved"]</h2>
+    <ul>
+        @foreach (SavedServer server in Store.Servers)
+        {
+            <li @key="server.Id" class="@(server.Id == SelectedId ? "is-selected" : null)">
+                @if (_removingId == server.Id)
+                {
+                    <div class="servers__ask" role="group" aria-label="@L["Srv_Remove", server.Label]" tabindex="-1" @ref="_ask">
+                        <p>@L["Srv_RemoveAsk", server.Label]</p>
+                        <div class="servers__acts">
+                            <UiButton Variant="UiButtonVariant.Danger" OnClick="() => RemoveAsync(server)">@L["Srv_RemoveYes"]</UiButton>
+                            <UiButton Variant="UiButtonVariant.Ghost" OnClick="Cancel">@L["Srv_Cancel"]</UiButton>
+                        </div>
+                    </div>
+                }
+                else if (_renamingId == server.Id)
+                {
+                    <form class="servers__ask" @onsubmit="() => RenameAsync(server)" @onsubmit:preventDefault>
+                        <UiField Label="@L["Srv_Name"]" For="rename" Hint="@L["Srv_NameHint"]">
+                            <UiTextInput Id="rename" @ref="_input" @bind-Value="_name" Placeholder="@server.Endpoint.Host" MaxLength="SavedServer.MaxNameLength" AutoComplete="off" />
+                        </UiField>
+                        <div class="servers__acts">
+                            <UiButton Type="submit">@L["Set_Save"]</UiButton>
+                            <UiButton Variant="UiButtonVariant.Ghost" OnClick="Cancel">@L["Srv_Cancel"]</UiButton>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <button type="button" class="servers__pick" disabled="@Busy" aria-current="@(IsOpen(server) ? "true" : null)" @onclick="() => OnPick.InvokeAsync(server)">
+                        <span class="servers__name">@server.Label</span>
+                        <span class="servers__address">@server.Endpoint</span>
+                        @if (IsOpen(server))
+                        {
+                            <span class="servers__state">@L["Srv_Current"]</span>
+                        }
+                        else if (!Store.HasKey(server))
+                        {
+                            <span class="servers__state">@L["Srv_NeedsKey"]</span>
+                        }
+                    </button>
+                    <button type="button" class="servers__tool" disabled="@Busy" title="@L["Srv_Rename", server.Label]" aria-label="@L["Srv_Rename", server.Label]" @onclick="() => AskName(server)"><UiIcon Name="pencil" Size="18" /></button>
+                    <button type="button" class="servers__tool" disabled="@Busy" title="@L["Srv_Remove", server.Label]" aria-label="@L["Srv_Remove", server.Label]" @onclick="() => AskRemove(server)"><UiIcon Name="trash" Size="18" /></button>
+                }
+            </li>
+        }
+    </ul>
+    <button type="button" class="servers__add" disabled="@Busy" aria-expanded="@(Adding ? "true" : "false")" @onclick="OnAdd"><UiIcon Name="plus" Size="18" />@L["Srv_Add"]</button>
+</section>
+
+@code {
+    private string? _removingId;
+    private string? _renamingId;
+    private string _name = string.Empty;
+    private ElementReference _ask;
+    private UiTextInput? _input;
+    private bool _focus;
+
+    /// <summary>Gets or sets the identity of the server the form below is for.</summary>
+    [Parameter]
+    public string? SelectedId { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the form below adds a server.</summary>
+    [Parameter]
+    public bool Adding { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether a connection is being opened.</summary>
+    [Parameter]
+    public bool Busy { get; set; }
+
+    /// <summary>Gets or sets the callback invoked with the tapped server.</summary>
+    [Parameter]
+    public EventCallback<SavedServer> OnPick { get; set; }
+
+    /// <summary>Gets or sets the callback invoked to add a server.</summary>
+    [Parameter]
+    public EventCallback OnAdd { get; set; }
+
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Settings | StoreChange.Connection;
+
+    /// <inheritdoc/>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focus)
+        {
+            return;
+        }
+
+        _focus = false;
+        if (_renamingId is not null && _input is not null)
+        {
+            await _input.FocusAsync();
+        }
+        else if (_removingId is not null)
+        {
+            await _ask.FocusAsync();
+        }
+    }
+
+    private bool IsOpen(SavedServer server) => Store.Status == ConnectionStatus.Connected && Store.Server?.Id == server.Id;
+
+    private void AskName(SavedServer server)
+    {
+        (_renamingId, _removingId, _name, _focus) = (server.Id, null, server.Name, true);
+    }
+
+    private void AskRemove(SavedServer server)
+    {
+        (_renamingId, _removingId, _focus) = (null, server.Id, true);
+    }
+
+    private void Cancel() => (_renamingId, _removingId) = (null, null);
+
+    private Task RenameAsync(SavedServer server)
+    {
+        Cancel();
+        return Store.RenameServerAsync(server.Id, _name);
+    }
+
+    private Task RemoveAsync(SavedServer server)
+    {
+        Cancel();
+        return Store.RemoveServerAsync(server.Id);
+    }
+}

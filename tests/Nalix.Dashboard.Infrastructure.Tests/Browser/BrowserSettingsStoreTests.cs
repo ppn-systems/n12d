@@ -1,95 +1,119 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
-using Microsoft.JSInterop;
 using Nalix.Dashboard.Application.Settings;
-using Nalix.Dashboard.Domain.Diagnostics;
+using Nalix.Dashboard.Domain.Connection;
 using Nalix.Dashboard.Infrastructure.Browser;
+using Nalix.Dashboard.Infrastructure.Tests.TestSupport;
 
 namespace Nalix.Dashboard.Infrastructure.Tests.Browser;
 
 /// <summary>
-/// Tests for BrowserSettingsStore: what it stores must come back, also from an older or a newer version.
+/// Tests for BrowserSettingsStore: where keys go, and carrying over the single server of earlier versions.
 /// </summary>
 public sealed class BrowserSettingsStoreTests
 {
-    [Fact]
-    public async Task Rules_ComeBackAsTheyWereSaved()
-    {
-        MetricRule[] rules =
-        [
-            new("Process.WorkingSetBytes", RuleDirection.Above, 1.5 * 1024 * 1024 * 1024, 60, FindingSeverity.Critical),
-            new("Dispatch.MiddlewareMetrics[Auth \"x\"].Rate", RuleDirection.Below, -0.1, 0, FindingSeverity.Warning, Enabled: false),
-        ];
-        FakeStorage storage = new();
-        await new BrowserSettingsStore(storage).SaveAsync(new DashboardSettings { IntervalMs = 2000, Rules = rules });
+    private const string OldSettings = """{"endpoint":{"host":"game.example","port":8443,"path":"/live/","useTls":true,"timeoutMs":5000},"intervalMs":2000,"historySize":600,"rememberKey":true,"theme":"dark","language":"vi"}""";
 
-        DashboardSettings loaded = await new BrowserSettingsStore(storage).LoadAsync();
-        Assert.Equal(rules, loaded.Rules);
-        Assert.Equal(2000, loaded.IntervalMs);
+    private static readonly string s_key = new('c', AccessKey.HexLength);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Load_CarriesTheOldServerAndKeyOver(bool remembered)
+    {
+        FakeBrowser browser = new() { Local = { ["n12d.settings"] = OldSettings } };
+        Dictionary<string, string> area = remembered ? browser.Local : browser.Session;
+        area["n12d.key"] = s_key;
+        BrowserSettingsStore store = new(browser);
+
+        DashboardSettings settings = await store.LoadAsync();
+        ServerList servers = await store.LoadServersAsync();
+
+        Assert.Equal("dark vi 2000", $"{settings.Theme} {settings.Language} {settings.IntervalMs}");
+        SavedServer server = Assert.Single(servers.Items);
+        Assert.Equal("wss://game.example:8443/live/", server.Endpoint.ToString());
+        Assert.True(server.RememberKey, "still remembers");
+        Assert.Equal(server.Id, servers.CurrentId);
+        Assert.Equal(s_key, await store.LoadKeyAsync(server.Id));
+        Assert.Equal(s_key, area["n12d.key." + server.Id]);
+        Assert.False(area.ContainsKey("n12d.key"), "the old entry is gone");
+        Assert.Equal(server.Id, Assert.Single((await store.LoadServersAsync()).Items).Id);
     }
 
     [Fact]
-    public async Task SettingsFromBeforeRulesExisted_LoadWithNone()
+    public async Task Load_ASecondOldTab_BringsItsKeyToTheSameServer()
     {
-        DashboardSettings loaded = await LoadAsync("""{"intervalMs":2000,"theme":"dark"}""");
-        Assert.Equal((2000, "dark"), (loaded.IntervalMs, loaded.Theme));
-        Assert.Empty(loaded.Normalize().Rules);
+        FakeBrowser first = new() { Local = { ["n12d.settings"] = OldSettings } };
+        first.Session["n12d.key"] = s_key;
+        _ = await new BrowserSettingsStore(first).LoadServersAsync();
+
+        FakeBrowser second = new() { Local = first.Local };
+        second.Session["n12d.key"] = s_key;
+        BrowserSettingsStore store = new(second);
+        SavedServer server = Assert.Single((await store.LoadServersAsync()).Items);
+        Assert.Equal(s_key, await store.LoadKeyAsync(server.Id));
+    }
+
+    [Fact]
+    public async Task Load_WithoutAKey_KeepsTheOldAddressButNotTheDefaultOne()
+    {
+        BrowserSettingsStore used = new(new FakeBrowser { Local = { ["n12d.settings"] = OldSettings } });
+        Assert.Equal("game.example", Assert.Single((await used.LoadServersAsync()).Items).Label);
+
+        BrowserSettingsStore untouched = new(new FakeBrowser { Local = { ["n12d.settings"] = """{"endpoint":{"host":"localhost","port":443,"path":"/ws/","useTls":true,"timeoutMs":5000},"theme":"dark"}""" } });
+        Assert.Empty((await untouched.LoadServersAsync()).Items);
+    }
+
+    [Fact]
+    public async Task Load_AfterRemovingTheOldServer_DoesNotBringItBack()
+    {
+        BrowserSettingsStore store = new(new FakeBrowser { Local = { ["n12d.settings"] = OldSettings } });
+        ServerList servers = await store.LoadServersAsync();
+        await store.SaveServersAsync(servers.Remove(servers.Items[0].Id));
+        Assert.Empty((await store.LoadServersAsync()).Items);
     }
 
     [Theory]
-    [InlineData("null")]
-    [InlineData("7")]
-    [InlineData("\"x\"")]
-    [InlineData("{\"metric\":\"a\"}")]
-    public async Task RulesThatAreNoList_DoNotCostTheOtherSettings(string rules)
+    [InlineData("not json")]
+    [InlineData("""{"items":null}""")]
+    [InlineData("""{"items":[null,{"id":""},{"id":"1","endpoint":null}]}""")]
+    public async Task Load_DropsWhatIsNotAServer(string json)
+        => Assert.Empty((await new BrowserSettingsStore(new FakeBrowser { Local = { ["n12d.servers"] = json } }).LoadServersAsync()).Items);
+
+    [Fact]
+    public async Task Keys_AreSeparateAndNeverPartOfTheJson()
     {
-        DashboardSettings loaded = await LoadAsync($$"""{"rules":{{rules}},"intervalMs":2000}""");
-        Assert.Equal(2000, loaded.IntervalMs);
-        Assert.Empty(loaded.Rules);
+        FakeBrowser browser = new();
+        BrowserSettingsStore store = new(browser);
+        SavedServer a = SavedServer.Create(new ServerEndpoint { Host = "a.example" }, "A");
+        SavedServer b = SavedServer.Create(new ServerEndpoint { Host = "b.example" }) with { RememberKey = true };
+        await store.SaveServersAsync(new ServerList { Items = [a, b], CurrentId = b.Id });
+        await store.SaveKeyAsync(a.Id, s_key, remember: false);
+        await store.SaveKeyAsync(b.Id, s_key, remember: true);
+
+        Assert.Equal("n12d.key." + a.Id, Assert.Single(browser.Session, p => p.Value == s_key).Key);
+        Assert.Equal("n12d.key." + b.Id, Assert.Single(browser.Local, p => p.Value == s_key).Key);
+        Assert.DoesNotContain(s_key, browser.Local["n12d.servers"], StringComparison.Ordinal);
+
+        await store.SaveKeyAsync(a.Id, null, remember: false);
+        Assert.Null(await store.LoadKeyAsync(a.Id));
+        Assert.Equal(s_key, await store.LoadKeyAsync(b.Id));
+        Assert.Equal([a, b], (await store.LoadServersAsync()).Items);
     }
 
     [Fact]
-    public async Task DamagedAndUnknownRules_AreSkippedOneByOne()
+    public async Task EachTab_ReturnsToItsOwnServer()
     {
-        DashboardSettings loaded = await LoadAsync("""
-            {"rules":[
-                null, 5, {}, [],
-                {"metric":"a","direction":"Sideways","limit":1},
-                {"metric":"a","direction":"Above","limit":"80"},
-                {"metric":"a","direction":"Above","limit":1e999},
-                {"metric":"a","direction":"Above","limit":80,"holdSeconds":99999},
-                {"metric":"a","direction":"Above","limit":80,"severity":"Info"},
-                {"metric":"b","direction":"Below","limit":3,"addedLater":{"x":1}}
-            ],"intervalMs":2000}
-            """);
+        FakeBrowser first = new();
+        FakeBrowser second = new() { Local = first.Local };
+        SavedServer a = SavedServer.Create(new ServerEndpoint { Host = "a.example" });
+        SavedServer b = SavedServer.Create(new ServerEndpoint { Host = "b.example" });
+        ServerList servers = new() { Items = [a, b] };
+        await new BrowserSettingsStore(first).SaveServersAsync(servers with { CurrentId = a.Id });
+        await new BrowserSettingsStore(second).SaveServersAsync(servers with { CurrentId = b.Id });
 
-        Assert.Equal([new MetricRule("b", RuleDirection.Below, 3)], loaded.Rules);
-        Assert.Equal(2000, loaded.IntervalMs);
-    }
-
-    private static async Task<DashboardSettings> LoadAsync(string json)
-    {
-        FakeStorage storage = new() { Json = json };
-        return await new BrowserSettingsStore(storage).LoadAsync();
-    }
-
-    private sealed class FakeStorage : IJSRuntime
-    {
-        public string? Json { get; set; }
-
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
-        {
-            if (identifier == "n12d.storage.get")
-            {
-                return ValueTask.FromResult((TValue)(object)Json!);
-            }
-
-            Assert.Equal("n12d.storage.set", identifier);
-            Json = (string?)args![2];
-            return ValueTask.FromResult(default(TValue)!);
-        }
-
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => InvokeAsync<TValue>(identifier, args);
+        Assert.Equal(a.Id, (await new BrowserSettingsStore(first).LoadServersAsync()).CurrentId);
+        Assert.Equal(b.Id, (await new BrowserSettingsStore(new FakeBrowser { Local = first.Local }).LoadServersAsync()).CurrentId);
     }
 }

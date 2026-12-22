@@ -23,7 +23,7 @@ public sealed class DashboardStoreTests
         Assert.Equal(ConnectionStatus.Connected, store.Status);
         Assert.Equal(1L, store.SampleCount);
         Assert.Equal(DashboardStore.BaseTargets, server.LastTargets);
-        Assert.Equal(FakeServer.Key, server.StoredKey);
+        Assert.Equal(FakeServer.Key, Assert.Single(server.Keys).Value);
         Assert.NotNull(store.GetSection(Sections.Process));
     }
 
@@ -65,7 +65,7 @@ public sealed class DashboardStoreTests
         DashboardStore store = await ConnectedAsync(server);
         await store.DisconnectAsync();
         Assert.Equal(ConnectionStatus.Disconnected, store.Status);
-        Assert.Null(server.StoredKey);
+        Assert.Empty(server.Keys);
     }
 
     [Fact]

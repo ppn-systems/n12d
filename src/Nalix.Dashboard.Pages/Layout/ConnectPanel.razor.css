@@ -1,11 +1,13 @@
 /* The connect screen. Wide: the brand on an ink field, the form beside it. Phones: the field becomes a band. */
 
 .connect {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-rows: 1fr auto auto auto auto 1fr;
   grid-template-areas:
     "brand ."
+    "brand servers"
     "brand form"
     "brand setup"
     "brand install"
@@ -47,6 +49,7 @@
   font-size: 18px;
 }
 
+.connect-servers,
 .connect-form,
 .connect-setup {
   box-sizing: border-box;
@@ -62,6 +65,44 @@
   flex-direction: column;
   gap: 18px;
   padding-top: 40px;
+}
+
+/* The list of saved servers: only with several, or when opened from the shell. */
+.connect-servers {
+  grid-area: servers;
+  padding-top: 72px;
+}
+
+.connect-form--below {
+  padding-top: 24px;
+}
+
+.connect-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0 0 12px -10px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.connect-back:hover:not(:disabled) {
+  background: var(--state-hover);
+}
+
+.connect-recording {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  font-size: 14px;
 }
 
 .connect-grid {
@@ -195,8 +236,8 @@
 @media (max-width: 860px) {
   .connect {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
-    grid-template-areas: "brand" "form" "setup" "install";
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas: "brand" "servers" "form" "setup" "install";
   }
 
   .connect-brand {
@@ -219,8 +260,22 @@
     font-size: 16px;
   }
 
+  .connect-servers,
   .connect-form {
     padding-top: 28px;
+  }
+
+  .connect-form--below {
+    padding-top: 20px;
+  }
+
+  /* Opened from the shell: the list comes first, not the welcome. */
+  .connect--managing .connect-brand {
+    display: none;
+  }
+
+  .connect--managing .connect-servers {
+    padding-top: calc(12px + env(safe-area-inset-top));
   }
 
   .connect-setup {

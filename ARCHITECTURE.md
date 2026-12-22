@@ -76,7 +76,8 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 `DiagnosticFinding`s: spikes, trends, and breaches of the user's limits. A limit is a `MetricRule` in `DashboardSettings`:
 metric, above or below, value, hold, severity, on or off. There are none by default.
 
-- `LimitDetector` keeps no state; it reads the breach off the history, so a new rule applies to samples already kept.
+- `LimitDetector` keeps no state; it reads the breach off the history, so a new rule applies to samples already kept, and
+  switching servers, which drops the samples, starts every hold again. The rules are the same for every server.
 - **Starting is strict**: every sample of the hold must be past the limit, two at least. **Ending is lenient**: it takes three
   samples in a row within the limit. NaN and missing samples do neither; a pause in sampling ends the run.
 - A rule has at most one finding, dated to its latest breaching sample. An ended breach is reported for five more minutes,
@@ -85,6 +86,21 @@ metric, above or below, value, hold, severity, on or off. There are none by defa
 - `MetricRulesJsonConverter` skips stored rules it cannot read, one by one, so that a rule from another version never costs
   the other settings. `MetricRule.Clean` drops invalid ones and keeps 20 at most.
 - `UiUnit` reads what people type (`1.5 GiB`, `1,5`, `500 ms`) in the units `UiFormat.Auto` writes.
+
+## Several servers
+
+`DashboardStore` has one connection and holds the samples of one server, `Store.Server`. `ServerList` is the saved ones.
+
+- **Identity.** A server is saved once it has accepted a key. Connecting to an address that is saved already updates that
+  entry; any other address adds one. The name is optional and the id never changes.
+- **Switching** (`SwitchAsync`) sets the new server, drops every sample, stops a recording and only then connects. Its rows
+  stay for export under `RecordedServer`. Answers still on their way from the server that was left are ignored, and
+  `MainLayout` closes the page while `IsSwitching`, so no page carries over what it had read.
+- **Storage.** `n12d.servers` (local storage) has the list, `n12d.server` (session storage) the server of this tab, and
+  `n12d.key.<id>` the key of one server: in session storage, or in local storage if the user asked to remember it. Keys are
+  never part of the JSON. Every edit reads the stored list first, because another tab may have changed it.
+- **Upgrade.** `BrowserSettingsStore` turns the single endpoint in `n12d.settings` and `n12d.key` into the first saved server.
+- With one server the connect screen is just the form, and the menu only offers to add another.
 
 ## User interface
 

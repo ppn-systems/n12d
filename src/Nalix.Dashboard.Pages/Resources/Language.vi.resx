@@ -61,6 +61,26 @@
   <data name="Connect_KeyError" xml:space="preserve"><value>Cần đúng 64 ký tự hex (0–9, a–f).</value></data>
   <data name="Connect_Remember" xml:space="preserve"><value>Nhớ khoá trên máy này</value></data>
 
+  <data name="Srv_Saved" xml:space="preserve"><value>Server đã lưu</value></data>
+  <data name="Srv_Add" xml:space="preserve"><value>Thêm server</value></data>
+  <data name="Srv_Manage" xml:space="preserve"><value>Quản lý server</value></data>
+  <data name="Srv_Back" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="Srv_Name" xml:space="preserve"><value>Tên gọi</value></data>
+  <data name="Srv_NameHint" xml:space="preserve"><value>Không bắt buộc, để trống thì hiện địa chỉ.</value></data>
+  <data name="Srv_Current" xml:space="preserve"><value>Đang xem</value></data>
+  <data name="Srv_NeedsKey" xml:space="preserve"><value>Cần nhập khoá</value></data>
+  <data name="Srv_KeyStored" xml:space="preserve"><value>Đã lưu, chỉ nhập khi muốn đổi</value></data>
+  <data name="Srv_Rename" xml:space="preserve"><value>Đổi tên {0}</value></data>
+  <data name="Srv_Remove" xml:space="preserve"><value>Xoá {0}</value></data>
+  <data name="Srv_RemoveAsk" xml:space="preserve"><value>Xoá {0}? Khoá truy cập đã lưu cũng bị xoá theo.</value></data>
+  <data name="Srv_RemoveYes" xml:space="preserve"><value>Xoá</value></data>
+  <data name="Srv_Cancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="Srv_SwitchTo" xml:space="preserve"><value>Chuyển sang {0}?</value></data>
+  <data name="Srv_Recording" xml:space="preserve"><value>Đang ghi dở. Chuyển server sẽ dừng ghi, phần đã ghi vẫn xuất được.</value></data>
+  <data name="Srv_Switch" xml:space="preserve"><value>Chuyển</value></data>
+  <data name="Srv_Opening" xml:space="preserve"><value>Đang kết nối tới {0}…</value></data>
+  <data name="Rec_From" xml:space="preserve"><value>Bản ghi này lấy từ {0}.</value></data>
+
   <data name="Setup_Title" xml:space="preserve"><value>Thiết lập server</value></data>
   <data name="Setup_Add" xml:space="preserve"><value>Thêm extension Nalix.Observability và mở một listener WebSocket.</value></data>
   <data name="Setup_Key" xml:space="preserve"><value>Lần chạy đầu, server ghi khoá truy cập vào file observability.private trong thư mục cấu hình. Khoá này chỉ mở được báo cáo, không mở gì khác.</value></data>
@@ -149,7 +169,7 @@
   <data name="Set_Clear" xml:space="preserve"><value>Xoá lịch sử</value></data>
   <data name="Set_App" xml:space="preserve"><value>Ứng dụng</value></data>
   <data name="Set_Connection" xml:space="preserve"><value>Kết nối</value></data>
-  <data name="Set_DisconnectHint" xml:space="preserve"><value>Khi ngắt kết nối, khoá truy cập đã lưu sẽ bị xoá.</value></data>
+  <data name="Set_DisconnectHint" xml:space="preserve"><value>Khi ngắt kết nối, khoá truy cập của server này sẽ bị xoá.</value></data>
 
   <data name="Sec_Unknown" xml:space="preserve"><value>Không có phần này</value></data>
   <data name="Sec_UnknownText" xml:space="preserve"><value>Không có báo cáo nào tên '{0}'.</value></data>
