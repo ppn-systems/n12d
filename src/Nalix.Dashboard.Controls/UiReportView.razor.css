@@ -7,18 +7,23 @@
     min-width: 0;
 }
 
-/* Root: a card per sub-object, two across when there is room. Scalars and tables span the row. */
+/* Root: a card per sub-object, up to three across. Those of a row share its width, so that no gap is left beside them.
+   Scalars and tables take a row of their own. */
 .ui-report--root {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr));
-    align-items: start;
+    flex-flow: row wrap;
+    align-items: flex-start;
     gap: 1rem;
+}
+
+.ui-report--root > * {
+    flex: 1 1 min(24rem, 100%);
+    min-width: 0;
 }
 
 .ui-report--root > .ui-report__defs,
 .ui-report--root > .ui-report__array,
 .ui-report--root > .ui-report__section--wide {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
 }
 
 .ui-report__defs {

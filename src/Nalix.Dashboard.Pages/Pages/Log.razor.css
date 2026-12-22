@@ -21,3 +21,15 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* On a phone the message gets a line of its own. */
+@media (max-width: 599px) {
+  .log li {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .log li > :last-child {
+    flex-basis: 100%;
+  }
+}

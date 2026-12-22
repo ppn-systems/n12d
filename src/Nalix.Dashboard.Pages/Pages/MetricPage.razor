@@ -1,7 +1,8 @@
 @page "/metric"
 @inherits StoreComponent
+@inject MetricNames Names
 
-<PageTitle>@(Path ?? L["Met_None"]) · Nalix</PageTitle>
+<PageTitle>@(string.IsNullOrEmpty(Path) ? L["Met_None"] : Names.Full(Path)) · Nalix</PageTitle>
 
 @if (string.IsNullOrEmpty(Path))
 {
@@ -12,7 +13,8 @@ else
     <div class="ui-stack">
         <div class="ad-page__head">
             <div>
-                <h1 class="ad-page__title ui-mono metric-title">@Path</h1>
+                <h1 class="ad-page__title">@Names.Full(Path)</h1>
+                <p class="ui-mono metric-path">@Path</p>
                 <p class="ad-page__hint">@(Data is null ? L[IsMissing ? "Met_Missing" : "Sec_Waiting"] : L["Met_Kept", Data.Count, UiFormat.Time(Data.LatestTime)])</p>
                 @if (Data is { } kept && kept.Count < kept.Capacity && Store.History.IsOnRequest(Path))
                 {
@@ -150,7 +152,7 @@ else
 
         // A counter is read by how fast it grows, unless the viewer wants the total.
         _shown = _total ? null : Store.History.Rate(Path!);
-        _chart = _shown is null ? ChartWindow.Slice(data, Name, 1, 0)! : ChartWindow.Slice(_shown, Name, 1, 0);
+        _chart = _shown is null ? ChartWindow.Slice(data, Names.Short(Path!), 1, 0)! : ChartWindow.Slice(_shown, Names.Short(Path!), 1, 0);
         _latest = _chart.Latest;
         _min = double.PositiveInfinity;
         _max = double.NegativeInfinity;

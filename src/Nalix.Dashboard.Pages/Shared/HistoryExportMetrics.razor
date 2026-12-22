@@ -31,7 +31,7 @@
     else
     {
         <div class="export-search">
-            <UiTextInput Value="@Search" ValueChanged="SearchChanged" Placeholder="@L["Pick_Filter"]" AutoComplete="off" Type="search" />
+            <UiTextInput Value="@Search" ValueChanged="SearchChanged" Label="@L["Pick_Filter"]" Placeholder="@L["Pick_Filter"]" AutoComplete="off" Type="search" />
             <UiButton Variant="UiButtonVariant.Ghost" OnClick="() => Form.Pick(_found.SelectMany(static g => g))">@L["Exp_PickAll"]</UiButton>
             <UiButton Variant="UiButtonVariant.Ghost" OnClick="Form.PickNone" Disabled="@(Form.Picked.Count == 0)">@L["Exp_PickNone"]</UiButton>
         </div>

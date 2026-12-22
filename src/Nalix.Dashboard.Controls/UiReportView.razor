@@ -1,3 +1,4 @@
+@using Nalix.Dashboard.Controls.Tables
 @inject IStringLocalizer<Resources.Language> L
 @inject FieldNames Names
 @if (Depth > MaxDepth)
@@ -27,6 +28,10 @@ else
                                 else if (child.Kind == ReportNodeKind.Boolean)
                                 {
                                     <span class="ui-report__flag @(child.Number != 0 ? "is-on" : null)">@(child.Number != 0 ? L["Yes"] : L["No"])</span>
+                                }
+                                else if (child.Kind == ReportNodeKind.String && UiTypeName.TrySplit(child.Text!, out string typeName, out _))
+                                {
+                                    <span class="ui-report__text" title="@child.Text">@typeName</span>
                                 }
                                 else if (child.Kind == ReportNodeKind.String)
                                 {

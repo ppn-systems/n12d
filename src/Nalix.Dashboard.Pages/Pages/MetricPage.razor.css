@@ -1,6 +1,8 @@
-.metric-title {
-  font-size: 1.25rem;
-  letter-spacing: 0;
+/* The path is what the export and the server call it. */
+.metric-path {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 

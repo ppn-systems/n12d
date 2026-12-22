@@ -43,7 +43,7 @@ public sealed class SeveralServersTests(TestBed bed) : BrowserTest(bed)
     // The value of each server never changes, so one sample of the other one shows in the minimum or the maximum.
     private static async Task EXPECT_ONLY(DashboardPage page, string value)
     {
-        await Expect(page.Main.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync(Metric);
+        await Expect(page.Main.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Connections");
         await page.ExpectMoreSamplesThanAsync(1);
         foreach (string label in (string[])["Latest", "Minimum", "Maximum"])
         {
