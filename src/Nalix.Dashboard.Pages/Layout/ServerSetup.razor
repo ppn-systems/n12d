@@ -1,0 +1,21 @@
+@* How to open a Nalix server for the dashboard. *@
+<details class="server-setup">
+    <summary><UiIcon Name="chevron-right" Size="16" />@L["Setup_Title"]</summary>
+    <p>@L["Setup_Add"]</p>
+    <pre class="server-snippet"><code>@ServerSnippet</code></pre>
+    <p>@L["Setup_Key"]</p>
+</details>
+
+@code {
+    private const string ServerSnippet = """
+        NetworkApplication.CreateBuilder()
+            .UseSecureConnections()
+            .UseSystemControl()
+            .UseObservability()
+            .MapWebSocket<DefaultProtocol>()
+                .OnPort(57207)
+                .WithPath("/ws/")
+                .Bind()
+            .Build();
+        """;
+}

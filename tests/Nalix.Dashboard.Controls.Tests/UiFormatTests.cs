@@ -35,7 +35,7 @@ public sealed class UiFormatTests
     public void Auto_And_Humanize_GiveEveryValueItsUnit(string name, double value, string text, string label)
     {
         Assert.Equal(text, UiFormat.Auto(name, value));
-        Assert.Equal(label, UiFormat.Humanize(name));
+        Assert.Equal(label, UiWords.Humanize(name));
     }
 
     [Theory]
@@ -53,7 +53,7 @@ public sealed class UiFormatTests
         DateTime local = new(2026, 12, 22, 14, 2, 44, DateTimeKind.Local);
         Assert.Equal("2026-12-22 14:02:44", UiFormat.Auto("LastHealthCheckTicks", local.ToUniversalTime().Ticks));
         Assert.Equal("1,200", UiFormat.Auto("DriftTicks", 1200));
-        Assert.Equal("Last health check", UiFormat.Humanize("LastHealthCheckTicks"));
+        Assert.Equal("Last health check", UiWords.Humanize("LastHealthCheckTicks"));
     }
 
     [Fact]

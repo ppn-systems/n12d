@@ -29,7 +29,7 @@ public sealed class FieldNames(UiLanguage language)
 
         if (!_names.TryGetValue(field, out string? name))
         {
-            _names[field] = name = _texts.TryGetValue(field, out string? text) ? text : UiFormat.Humanize(field);
+            _names[field] = name = _texts.TryGetValue(field, out string? text) ? text : UiWords.Humanize(field);
         }
 
         return name;

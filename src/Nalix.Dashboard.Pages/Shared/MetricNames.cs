@@ -49,7 +49,7 @@ public sealed class MetricNames(IStringLocalizer<Resources.Language> texts, Fiel
     /// <summary>Names a section.</summary>
     /// <param name="key">The first part of a path.</param>
     /// <returns>The name.</returns>
-    public string Section(string key) => texts["Section_" + key] is { ResourceNotFound: false } name ? name : UiFormat.Humanize(key);
+    public string Section(string key) => texts["Section_" + key] is { ResourceNotFound: false } name ? name : UiWords.Humanize(key);
 
     /// <summary>Tells whether a metric answers a search, by its name or its path.</summary>
     /// <param name="path">The path.</param>

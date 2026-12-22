@@ -34,7 +34,7 @@ n12d/
 └── Directory.Build.props · Directory.Packages.props · Version.props · global.json
 ```
 
-Dependencies point inward (`LayeringTests` in `Application.Tests` checks the two inner layers):
+Dependencies point inward (checked by `LayeringTests` in `Application.Tests` and `Pages.Tests`):
 
 ```text
 Nalix.Dashboard (host, composition root)
@@ -58,7 +58,8 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 | `INotificationCenter` | `BrowserNotificationCenter` |
 
 `DashboardStore` is a facade. The work is in `ConnectionSupervisor` (status, reconnect), `SamplingLoop` (timer),
-`SectionWatchList` (which sections the open views need) and `MetricRecorder`. Two use cases read the store from outside:
+`SectionWatchList` (which sections the open views need), `SampleArchive` (what the server has sent), `ServerDirectory` (the
+saved servers and their keys) and `MetricRecorder`. Two use cases read the store from outside:
 `HealthMonitor` (one shared analysis of the samples, on demand and at most every 5 s; with a long history less often, so that it
 takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
 
@@ -72,7 +73,7 @@ takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
    pipeline compresses it when worthwhile.
 3. `ReportJsonReader` parses the payload into an immutable `ReportNode` tree, decoding property names on the
    stack and reusing cached strings, since the same names arrive every tick.
-4. `MetricHistory` appends the numeric leaves to a fixed-size ring buffer keyed by path
+4. `MetricHistory` appends the numeric leaves to fixed-size ring buffers keyed by path (`MetricSeriesSet`)
    (`Dispatch.MiddlewareMetrics[Auth].TotalExecutions`) and derives rates from cumulative counters
    (CPU %, allocation rate, GC/s) through `ProcessRates`. Every other counter named in `Counters` gets its growth from
    `MetricHistory.Rate(path)`, a `CounterRate` worked out when a view first asks for it. A counter that goes backwards means
@@ -84,7 +85,7 @@ takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
    what it left out.
 5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
    `RenderOn`: a sample never re-renders the shell. Views draw a report of more than 8 KB after the browser task that read
-   it, and one that takes over 20 ms ends the turn, so scrolling and typing come in between. Charts draw at most 240 points per line, keeping
+   it (`DrawQueue`), and one that takes over 20 ms ends the turn, so scrolling and typing come in between. Charts draw at most 240 points per line, keeping
    each bucket's minimum and maximum so spikes survive. A line breaks where samples are missing, and the pointer reads a dash there.
 
 ## Diagnostics and limits
@@ -150,7 +151,8 @@ switches between the components that show them: choices, progress and result.
 
 ## Several servers
 
-`DashboardStore` has one connection and holds the samples of one server, `Store.Server`. `ServerList` is the saved ones.
+`DashboardStore` has one connection and holds the samples of one server, `Store.Server`. `ServerList` is the saved ones, and
+`ServerForm` what is typed on the connect screen.
 
 - **Identity.** A server is saved once it has accepted a key. Connecting to an address that is saved already updates that
   entry; any other address adds one. The name is optional and the id never changes.
@@ -171,8 +173,8 @@ switches between the components that show them: choices, progress and result.
 - **Measurements** (`Controls/UiLanes`, `Pages/Shared/MetricLanes`): one lane per measurement over a shared time axis.
   Pointing, touching or using the arrow keys reads every lane at that moment. `js/plot.js` moves the guide line;
   .NET only supplies the values.
-- **Tables** (`Controls/UiTable`, `Controls/Tables`): `UiTableModel` holds the columns, order, search and row window
-  without any UI. Above 50 rows only those near the view are drawn, between two spacer rows, so rows have one fixed height
+- **Tables** (`Controls/UiTable`, `Controls/Tables`): `UiTableModel` decides which rows are drawn, `UiTableOrder`
+  searches, sorts and holds them, and `UiTableMeasure` finds the columns and their widths, all without any UI. Above 50 rows only those near the view are drawn, between two spacer rows, so rows have one fixed height
   and columns a width that only grows. A row draws itself again only if a value changed. While the list is scrolled or a cell
   has the focus, a sample changes values but not the order. `js/table.js` reports the scroll position and has the one click handler.
 - **Dialogs** (`Controls/UiDialog`) are the native `<dialog>`: the browser holds the focus and gives it back. The page decides
