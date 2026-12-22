@@ -71,16 +71,35 @@ ports; the host's `Program.cs` is the only place that names their adapters:
    stack and reusing cached strings, since the same names arrive every tick.
 4. `MetricHistory` appends every numeric leaf to a fixed-size ring buffer keyed by path
    (`Dispatch.MiddlewareMetrics[Auth].TotalExecutions`) and derives rates from cumulative counters
-   (CPU %, allocation rate, GC/s) through `ProcessRates`.
+   (CPU %, allocation rate, GC/s) through `ProcessRates`. Every other counter named in `Counters` gets its growth from
+   `MetricHistory.Rate(path)`, a `CounterRate` worked out when a view first asks for it. A counter that goes backwards means
+   the server restarted.
 5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
    `RenderOn`: a sample never re-renders the shell. Charts draw at most 240 points per line, keeping each bucket's
-   minimum and maximum so spikes survive.
+   minimum and maximum so spikes survive. A line breaks where samples are missing, and the pointer reads a dash there.
 
 ## Diagnostics and limits
 
 `DiagnosticsAnalyzer` runs over the kept samples when a view asks for it (every 5 to 10 s, never per sample) and returns
-`DiagnosticFinding`s: spikes, trends, and breaches of the user's limits. A limit is a `MetricRule` in `DashboardSettings`:
-metric, above or below, value, hold, severity, on or off. There are none by default.
+`DiagnosticFinding`s: spikes, trends, and breaches of the user's limits.
+
+**What is found without being asked.** `MetricWatch` lists the watched metrics with every limit, and nothing else decides a
+severity.
+
+- Severity follows impact and duration: a value must be high in absolute terms and stay there (`LoadDetector`), errors or
+  drops must recur (`RecurrenceDetector`), and memory, threads or a queue must climb for minutes (`TrendDetector`). How
+  unusual a value is never decides by itself; bursts of allocation, traffic, GC or connections are `Info`, and so is memory
+  climbing in the first five minutes of a server.
+- A metric has one finding per incident; repeats within two minutes are folded. `At` moves while the incident goes on and
+  `Since` does not, so the metric, the kind and `Since` identify it.
+- `HealthVerdict` counts what was seen in the last two minutes. Diagnostics lists the rest as earlier.
+- `DiagnosticsAnalyzerTests` runs a simulated server: calm must be healthy for 100 seeds, and each kind of trouble must be
+  found in time. A new watch has to pass both.
+- `Remarkable` marks values worth a look, such as an unhealthy pool or a pipeline that takes seconds. A mark is not a finding.
+
+**The user's limits.** A limit is a `MetricRule` in `DashboardSettings`: metric, above or below, value, hold, severity, on or
+off. There are none by default. When it is breached together with an automatic finding of the same metric that is no graver,
+only the limit is reported.
 
 - `LimitDetector` keeps no state; it reads the breach off the history, so a new rule applies to samples already kept, and
   switching servers, which drops the samples, starts every hold again. The rules are the same for every server.
@@ -96,8 +115,10 @@ metric, above or below, value, hold, severity, on or off. There are none by defa
 
 ## Export of history
 
-`HistoryExportDialog` builds a `HistoryExportRequest`, shows its `HistoryExportPlan` (rows, size, requests) and runs
-`HistoryExporter`.
+The domain decides what to read (`HistoryExportPeriod`, `HistoryExportPlan`, `HistoryPieces`), joins the pieces
+(`HistoryRowJoiner`) and sums them up (`HistorySummarizer`). In the application, `HistoryExportForm` turns choices into a request
+and its plan, `HistoryExporter` copies the history, and `HistoryExportJob` follows one export for `HistoryExportDialog`, which
+only shows them.
 
 - **Limits of the server.** One answer holds 32 metrics, 2000 buckets and `MaxPayloadBytes`, and the server widens the
   buckets when they do not fit. `HistoryPayload` repeats that sum, `HistoryPieces` cuts the metrics and the time so that it
@@ -146,7 +167,7 @@ metric, above or below, value, hold, severity, on or off. There are none by defa
 - **Connect screen** (`SignalField`): five looping traces that swing wider while connecting and go flat after a failure.
   Only transforms are animated, and nothing moves under `prefers-reduced-motion`.
 - **Cost.** `UiTracer` writes integer SVG coordinates by hand, because number formatting dominated a tick in the WASM
-  interpreter. Keep `string.Format`, `ToString("…")` and per-point allocations out of anything drawn per sample.
+  interpreter. Lines are `path` data with one `M` per unbroken run. Keep `string.Format`, `ToString("…")` and per-point allocations out of anything drawn per sample.
 - **Colour.** The interface is ink on grey; saturated colours are data (`--chart-*`) or state. The dark values stand
   twice in `tokens.css`, once for the OS preference and once for the explicit theme.
 

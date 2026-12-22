@@ -14,6 +14,11 @@ namespace Nalix.Dashboard.Controls;
 /// <param name="Slot">An optional palette slot (1 to 7, clamped). When set, the line uses <c>--chart-{Slot}</c>.</param>
 public sealed record UiChartSeries(string Name, ReadOnlyMemory<long> Times, ReadOnlyMemory<double> Values, UiTone Tone, int? Slot = null)
 {
+    /// <summary>
+    /// Gets the index of each sample that follows a gap, ascending. The line stops at a gap, and there is nothing to read in it.
+    /// </summary>
+    public ReadOnlyMemory<int> Breaks { get; init; }
+
     /// <summary>Gets the CSS colour of the line.</summary>
     public string Color => Slot is { } slot
         ? "var(--chart-" + Math.Clamp(slot, 1, 7).ToString(System.Globalization.CultureInfo.InvariantCulture) + ")"
@@ -46,7 +51,7 @@ public sealed record UiChartSeries(string Name, ReadOnlyMemory<long> Times, Read
 
     /// <summary>Reads the sample closest to a time.</summary>
     /// <param name="time">The time, Unix milliseconds.</param>
-    /// <returns>The value, or NaN when there is none.</returns>
+    /// <returns>The value, or NaN when there is none or the time lies in a gap.</returns>
     public double At(long time)
     {
         ReadOnlySpan<long> times = Times.Span[..Math.Min(Times.Length, Values.Length)];
@@ -59,6 +64,11 @@ public sealed record UiChartSeries(string Name, ReadOnlyMemory<long> Times, Read
         if (index < 0)
         {
             index = Math.Min(~index, times.Length - 1);
+            if (!Breaks.IsEmpty && time < times[index] && Breaks.Span.BinarySearch(index) >= 0)
+            {
+                return double.NaN;
+            }
+
             if (index > 0 && time - times[index - 1] <= times[index] - time)
             {
                 index--;

@@ -132,6 +132,16 @@ public static class UiFormat
         return value.ToString("0.0", CultureInfo.InvariantCulture) + "%";
     }
 
+    /// <summary>Formats the share of a total, for example of failed attempts; a small one never reads as none.</summary>
+    /// <param name="percent">The percentage.</param>
+    /// <returns>For example <c>81%</c>, <c>2.4%</c> or <c>&lt; 0.1%</c>.</returns>
+    public static string Share(double percent) => percent switch
+    {
+        > 0 and < 0.1 => "< 0.1%",
+        >= 10 => percent.ToString("0", CultureInfo.InvariantCulture) + "%",
+        _ => Percent(percent),
+    };
+
     /// <summary>Formats a per-second rate.</summary>
     /// <param name="perSecond">The rate.</param>
     /// <returns>For example <c>1,250/s</c>.</returns>
@@ -142,8 +152,13 @@ public static class UiFormat
             return Dash;
         }
 
-        return Number(perSecond) + "/s";
+        return Compact(perSecond) + "/s";
     }
+
+    /// <summary>Formats a measured average, where digits after the first few mean nothing: fewer decimals for larger values.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>For example <c>0.42</c>, <c>18.3</c> or <c>1,250</c>.</returns>
+    public static string Compact(double value) => Number(Math.Round(value, Math.Abs(value) switch { >= 100 => 0, >= 10 => 1, _ => 2 }));
 
     /// <summary>Formats a value using the unit implied by its metric name.</summary>
     /// <param name="name">The metric name, for example <c>TotalBytesSent</c> or <c>LatencyMs</c>.</param>
@@ -161,7 +176,7 @@ public static class UiFormat
             return double.IsFinite(value) ? Bytes(value * Kibi * Kibi) + "/s" : Dash;
         }
 
-        if (name.EndsWith("Bytes", StringComparison.Ordinal))
+        if (IsByteCount(name))
         {
             return Bytes(value);
         }
@@ -176,7 +191,12 @@ public static class UiFormat
             return Duration(value);
         }
 
-        if (name.EndsWith("Seconds", StringComparison.Ordinal))
+        if (name.EndsWith("Us", StringComparison.Ordinal))
+        {
+            return Duration(value / 1000d);
+        }
+
+        if (name.EndsWith("Seconds", StringComparison.Ordinal) || name.EndsWith("Secs", StringComparison.Ordinal))
         {
             return Duration(value * 1000d);
         }
@@ -186,12 +206,17 @@ public static class UiFormat
             return Duration(value * MillisecondsPerDay);
         }
 
-        if (name.Contains("Percent", StringComparison.Ordinal) || name.EndsWith("HitRate", StringComparison.Ordinal) || name.EndsWith("RejectionRate", StringComparison.Ordinal))
+        if (name.Contains("Percent", StringComparison.Ordinal) || name.EndsWith("HitRate", StringComparison.Ordinal) || name.EndsWith("RejectionRate", StringComparison.Ordinal) || name.EndsWith("CpuThreshold", StringComparison.Ordinal))
         {
             return Percent(value);
         }
 
-        if (name.EndsWith("PerSecond", StringComparison.Ordinal))
+        if (name.EndsWith("Permille", StringComparison.Ordinal))
+        {
+            return Percent(value / 10d);
+        }
+
+        if (IsPerSecond(name))
         {
             return Rate(value);
         }
@@ -217,13 +242,16 @@ public static class UiFormat
     public static bool IsBytes(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return name.EndsWith("Bytes", StringComparison.Ordinal)
+        return IsByteCount(name)
             || name.EndsWith("BytesPerSecond", StringComparison.Ordinal)
             || name.EndsWith("MB", StringComparison.Ordinal)
             || name.EndsWith("MBps", StringComparison.Ordinal);
     }
 
-    /// <summary>Formats report text: ISO 8601 timestamps become local <c>yyyy-MM-dd HH:mm:ss</c>, anything else is unchanged.</summary>
+    /// <summary>
+    /// Formats report text: ISO 8601 timestamps become local <c>yyyy-MM-dd HH:mm:ss</c>, or a dash when they mean "never",
+    /// and .NET time spans such as <c>00:05:00</c> become durations. Anything else is unchanged.
+    /// </summary>
     /// <param name="text">The text.</param>
     /// <returns>The display text.</returns>
     public static string Text(string? text)
@@ -233,11 +261,15 @@ public static class UiFormat
             return Dash;
         }
 
-        return text.Length >= 20 && text[4] == '-' && text[10] == 'T'
-            && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset at)
-            && at.Year is > 1 and < 9999
-                ? Timestamp(at)
-                : text;
+        if (text.Length >= 20 && text[4] == '-' && text[10] == 'T'
+            && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset at))
+        {
+            return at.Year is > 1 and < 9999 ? Timestamp(at) : Dash;
+        }
+
+        return text.Length >= 8 && text.Contains(':', StringComparison.Ordinal) && TimeSpan.TryParseExact(text, "c", CultureInfo.InvariantCulture, out TimeSpan span)
+            ? Duration(span.TotalMilliseconds)
+            : text;
     }
 
     /// <summary>Formats a Unix millisecond timestamp as local time <c>HH:mm:ss</c>.</summary>
@@ -355,11 +387,21 @@ public static class UiFormat
         ["WebSocket"] = "WebSocket",
         ["DATAGRAM"] = "Datagram",
         ["UtcNow"] = "Server time", // shown in local time, like every timestamp
+        ["LastHealthCheckTicks"] = "Last health check",
+        ["Throughput"] = "Average gets", // of an object pool, since the server started
+        ["CreationRate"] = "Average creation",
+        ["ThroughputMBps"] = "Average throughput",
+        ["TotalPackets"] = "Queued packets",
+        ["EWMARate"] = "Recent rate",
+        ["AverageTimeMs"] = "Average time since start",
     };
+
+    // Averages per second whose names do not say so.
+    private static readonly HashSet<string> s_perSecond = new(StringComparer.Ordinal) { "Throughput", "CreationRate", "EWMARate" };
 
     private static readonly HashSet<string> s_unitSuffixes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Ms", "Bytes", "MB", "Seconds", "Days", "Percent", "MBps", "Utc",
+        "Ms", "Bytes", "MB", "Seconds", "Days", "Percent", "MBps", "Utc", "Us", "Secs", "Permille",
     };
 
     private static readonly HashSet<string> s_acronyms = new(StringComparer.OrdinalIgnoreCase)
@@ -387,6 +429,12 @@ public static class UiFormat
 
     private static DateTime Local(long unixMilliseconds)
         => DateTimeOffset.FromUnixTimeMilliseconds(Math.Clamp(unixMilliseconds, MinUnixMilliseconds, MaxUnixMilliseconds)).ToLocalTime().DateTime;
+
+    // "ManagedHeapBytes", and also "TotalBytesSent" and "BytesReceived".
+    internal static bool IsByteCount(string name)
+        => name.Contains("Bytes", StringComparison.Ordinal) && !name.EndsWith("PerSecond", StringComparison.Ordinal);
+
+    internal static bool IsPerSecond(string name) => name.EndsWith("PerSecond", StringComparison.Ordinal) || s_perSecond.Contains(name);
 
     private static string Timestamp(DateTimeOffset at) => at.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 

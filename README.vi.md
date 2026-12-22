@@ -27,7 +27,7 @@ và dùng luôn kết nối WebSocket mã hoá mà server đã có sẵn.
 - **Chỉ cần thêm một extension.** Không agent, không endpoint HTTP, không cần database riêng cho số liệu.
 - **Số nào cũng có biểu đồ.** Bấm vào một con số bất kỳ trong 14 báo cáo để xem nó thay đổi theo thời gian. Server có thêm
   trường mới thì dashboard tự hiển thị.
-- **Tự chỉ ra vấn đề.** Đột biến và rò rỉ được phân tích ngay trong trình duyệt, tóm gọn thành một kết luận.
+- **Tự chỉ ra vấn đề.** Quá tải kéo dài, lỗi lặp lại, rò rỉ bộ nhớ đều được phát hiện ngay trong trình duyệt và tóm gọn thành một kết luận. Tải tăng vọt trong chốc lát thì không báo động.
 - **Tự đặt ngưỡng cảnh báo.** Chọn mức cao nhất hoặc thấp nhất cho một chỉ số và thời gian cho phép; vượt ngưỡng là dashboard báo ngay.
 - **Xem lại nhiều ngày.** Đọc lịch sử server đã ghi, hoặc tự ghi một phiên rồi xuất ra CSV.
 - **Mang dữ liệu đi phân tích.** Chọn chỉ số và số ngày rồi xuất ra Excel, CSV hoặc JSON, giữ từng mẫu hoặc lấy trung bình.

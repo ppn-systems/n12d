@@ -20,15 +20,21 @@ else
         @if (Data is { Count: > 0 } data)
         {
             <UiStatGroup>
-                <UiStat Label="@L["Met_Latest"]" Value="@Format(data.Latest)" />
+                <UiStat Label="@L["Met_Latest"]" Value="@Format(_latest)" Hint="@(_shown is null ? null : L["Unit_Total", FormatTotal(data.Latest)].Value)" />
                 <UiStat Label="@L["Met_Min"]" Value="@Format(_min)" />
                 <UiStat Label="@L["Met_Max"]" Value="@Format(_max)" />
                 <UiStat Label="@L["Met_Average"]" Value="@Format(_mean)" />
-                <UiStat Label="@L["Met_Change"]" Value="@Format(_delta)" Hint="@L["Met_ChangeHint"]" Tone="@(_delta > 0 ? UiTone.Warn : UiTone.Neutral)" />
+                <UiStat Label="@L["Met_Change"]" Value="@FormatTotal(_delta)" Hint="@L["Met_ChangeHint"]" />
             </UiStatGroup>
 
             <UiCard Title="@L["Nav_History"]">
-                <UiLineChart Series="@([ChartWindow.Slice(data, Name, 1, 0)!])" Height="320" Formatter="@Format" Binary="@UiFormat.IsBytes(Name)" Limits="@_limits" />
+                @if (Store.History.Rate(Path) is not null)
+                {
+                    <div class="metric-view">
+                        <UiSegmented Options="@ViewOptions" Value="@(_total ? "total" : "rate")" ValueChanged="SetView" />
+                    </div>
+                }
+                <UiLineChart Series="@([_chart])" Height="320" Formatter="@Format" Binary="@UiFormat.IsBytes(Name)" Limits="@(_shown is null ? _limits : [])" />
             </UiCard>
 
             <LimitsCard Metric="@Path" />
@@ -40,7 +46,7 @@ else
                 }
                 else
                 {
-                    <FindingList Findings="@_findings" />
+                    <FindingList Findings="@_findings" Now="@data.LatestTime" />
                 }
             </UiCard>
         }
@@ -48,7 +54,12 @@ else
 }
 
 @code {
-    private readonly List<DiagnosticFinding> _findings = [];
+    private readonly DiagnosticsAnalyzer _analyzer = new();
+    private List<DiagnosticFinding> _findings = [];
+    private UiChartSeries _chart = new(string.Empty, default, default, UiTone.Accent);
+    private CounterRate? _shown;
+    private bool _total;
+    private double _latest = double.NaN;
     private double _min = double.NaN;
     private double _max = double.NaN;
     private double _mean = double.NaN;
@@ -62,14 +73,7 @@ else
 
     private MetricSeries? Data => Path is null ? null : Series(Path);
 
-    private string Name
-    {
-        get
-        {
-            int dot = Path?.LastIndexOf('.') ?? -1;
-            return dot < 0 ? Path ?? string.Empty : Path![(dot + 1)..];
-        }
-    }
+    private string Name => Path is null ? string.Empty : MetricPaths.FieldOf(Path);
 
     /// <inheritdoc/>
     protected override StoreChange RenderOn => StoreChange.Samples | StoreChange.Settings;
@@ -102,7 +106,17 @@ else
         _analyzedAt = 0;
     }
 
-    private string Format(double value) => UiFormat.Auto(Name, value);
+    private IReadOnlyList<KeyValuePair<string, string>> ViewOptions => [new("rate", L["Met_Rate"]), new("total", L["Met_Total"])];
+
+    private void SetView(string view)
+    {
+        _total = view == "total";
+        _analyzedAt = 0;
+    }
+
+    private string Format(double value) => _shown is null ? FormatTotal(value) : double.IsFinite(value) ? L.RateText(_shown, Name)(value) : UiFormat.Dash;
+
+    private string FormatTotal(double value) => UiFormat.Auto(Name, value);
 
     private void Summarize()
     {
@@ -113,30 +127,16 @@ else
         }
 
         _analyzedAt = data.LatestTime;
-        long[] times = new long[data.Count];
-        double[] values = new double[data.Count];
-        data.CopyTo(times, values);
 
+        // A counter is read by how fast it grows, unless the viewer wants the total.
+        _shown = _total ? null : Store.History.Rate(Path!);
+        _chart = _shown is null ? ChartWindow.Slice(data, Name, 1, 0)! : ChartWindow.Slice(_shown, Name, 1, 0);
+        _latest = _chart.Latest;
         _min = double.PositiveInfinity;
         _max = double.NegativeInfinity;
-        foreach (double value in values)
-        {
-            _min = Math.Min(_min, value);
-            _max = Math.Max(_max, value);
-        }
-
-        _mean = Nalix.Dashboard.Domain.Statistics.SeriesMath.Mean(values);
-        _delta = values[^1] - values[0];
-
-        _findings.Clear();
-        new Nalix.Dashboard.Domain.Statistics.SpikeDetector().Detect(Path!, times, values, _findings);
-        new Nalix.Dashboard.Domain.Statistics.TrendDetector().Detect(Path!, times, values, _findings);
-        foreach (MetricRule rule in _rules)
-        {
-            if (rule.Metric == Path)
-            {
-                new Nalix.Dashboard.Domain.Statistics.LimitDetector().Detect(rule, Store.History, _findings);
-            }
-        }
+        _chart.Extend(ref _min, ref _max);
+        _mean = Nalix.Dashboard.Domain.Statistics.SeriesMath.Mean(_chart.Values.Span);
+        _delta = data.Latest - data.Values[0];
+        _findings = _analyzer.Analyze(Store.History, Path!, _rules);
     }
 }

@@ -89,11 +89,26 @@ public enum NoticeCode : byte
     /// <summary>The server answered a piece of an export with other times than asked.</summary>
     ExportMismatch,
 
-    /// <summary>A value of {0} against a baseline of {1} ± {2}, z-score {3}.</summary>
+    /// <summary>A brief value of {0} where {1} is usual.</summary>
     Spike,
 
-    /// <summary>Growth of {0} per minute over {1} minutes, R² {2}, p-value {3}.</summary>
+    /// <summary>Growth of {0} per minute over {1} minutes.</summary>
     Rising,
+
+    /// <summary>A value of {0} held for {1}, where {2} is usual.</summary>
+    StaysHigh,
+
+    /// <summary>A value of {0} held for {1}, and never anything else.</summary>
+    AlwaysHigh,
+
+    /// <summary>A value fell to {0} from the usual {1}.</summary>
+    Fell,
+
+    /// <summary>Something occurred {0} more times within {1}.</summary>
+    Recurring,
+
+    /// <summary>Something occurred {0} times at once.</summary>
+    Occurred,
 
     /// <summary>A value of {0}, above the limit of {1} for the last {2}.</summary>
     AboveLimit,

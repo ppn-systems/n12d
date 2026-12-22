@@ -1,10 +1,10 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
-using Nalix.Dashboard.Application.History.Export;
 using Nalix.Dashboard.Domain.History;
+using Nalix.Dashboard.Domain.History.Export;
 
-namespace Nalix.Dashboard.Application.Tests.History.Export;
+namespace Nalix.Dashboard.Domain.Tests.History.Export;
 
 /// <summary>
 /// Tests for RecordedDates.

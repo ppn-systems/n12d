@@ -13,8 +13,8 @@ namespace Nalix.Dashboard.Application.History.Export;
 /// Copies recorded history from the server into a file, in pieces.
 /// </summary>
 /// <remarks>
-/// Nothing is saved unless every piece arrived. Times are never made up: a stretch without samples has no rows when every
-/// sample is exported, and empty cells on the regular grid of averages.
+/// Nothing is saved unless every piece arrived. What to read is planned by <see cref="HistoryExportPlan"/> and joined by
+/// <see cref="HistoryRowJoiner"/>.
 /// </remarks>
 /// <param name="reader">Asks the server.</param>
 /// <param name="documents">Creates the files.</param>
@@ -40,21 +40,21 @@ public sealed class HistoryExporter(
     {
         ArgumentNullException.ThrowIfNull(info);
         HistoryExportRequest request = info.Request;
-        Run run = new(info, progress);
+        Run? run = null;
         try
         {
             // Read again: the server has recorded more since the page was opened.
             HistoryCatalog catalog = await reader.GetHistoryCatalogAsync(request.From, request.To, ct);
             long offset = (long)info.Zone.GetUtcOffset(DateTimeOffset.FromUnixTimeMilliseconds(request.From)).TotalMilliseconds;
             HistoryExportPlan plan = HistoryExportPlan.Create(catalog, request, offset);
-            if (plan.Rows == 0 || request.Metrics.Count == 0)
+            if (request.Metrics.Count == 0)
             {
                 throw new NoticeException(new Notice(NoticeCode.ExportEmpty));
             }
 
-            if (request.Format == HistoryFileFormat.Excel && plan.ExceedsSpreadsheet)
+            if (plan.Check(request.Format) is { } problem)
             {
-                throw new NoticeException(new Notice(NoticeCode.ExportTooLong, HistoryExportRequest.SpreadsheetRows));
+                throw new NoticeException(problem);
             }
 
             bool probe = request.ReadsEverySample && !request.Metrics.Contains(ProbeMetric) && catalog.Metrics.Contains(ProbeMetric);
@@ -62,10 +62,11 @@ public sealed class HistoryExporter(
 
             await using IFileDraft draft = await files.BeginAsync();
             using IHistoryDocument document = documents.Create(info);
-            run.Open(document, draft, plan, offset);
+            document.Begin();
+            run = new Run(info, document, draft, plan, offset, progress);
             foreach (HistorySegment segment in plan.Segments)
             {
-                await (request.ReadsEverySample ? READ_SAMPLES(blocks, segment, run, ct) : READ_BUCKETS(blocks, segment, run, ct));
+                await (request.ReadsEverySample ? READ_SAMPLES(blocks, segment, run, onGrid: !request.EverySample, ct) : READ_BUCKETS(blocks, segment, run, ct));
             }
 
             return await run.CloseAsync(blocks.Requests, ct);
@@ -76,7 +77,7 @@ public sealed class HistoryExporter(
             Notice why = ex is OperationCanceledException ? new Notice(NoticeCode.AnswerLost) : Notice.From(ex);
             why = why.Code == NoticeCode.NotConnected ? new Notice(NoticeCode.AnswerLost) : why;
             throw new NoticeException(
-                why.Code is NoticeCode.ExportEmpty or NoticeCode.ExportTooLong ? why : new Notice(NoticeCode.ExportFailed, (int)(run.Done * 100), why));
+                why.Code is NoticeCode.ExportEmpty or NoticeCode.ExportTooLong ? why : new Notice(NoticeCode.ExportFailed, (int)((run?.Done ?? 0) * 100), why));
         }
         catch (Exception ex) when (ex is not (OperationCanceledException or OutOfMemoryException))
         {
@@ -103,7 +104,7 @@ public sealed class HistoryExporter(
 
     // Buckets are as wide as the recording interval, so each should hold one sample. Where two fell into one, the buckets
     // lie badly against the server's clock: the piece is read again twice as fine, which sets the two apart.
-    private static async Task READ_SAMPLES(HistoryBlockReader blocks, HistorySegment segment, Run run, CancellationToken ct)
+    private static async Task READ_SAMPLES(HistoryBlockReader blocks, HistorySegment segment, Run run, bool onGrid, CancellationToken ct)
     {
         long cursor = segment.From;
         long step = segment.StepMs;
@@ -115,7 +116,7 @@ public sealed class HistoryExporter(
             int shared = block.CountShared();
             if (shared > 0 && !fine && step > 1 && step % 2 == 0)
             {
-                if (run.OnGrid)
+                if (onGrid)
                 {
                     // Bucket edges are fixed here, so the rest of the segment stays fine if this happens all the time.
                     fine = shared > 2;
@@ -142,25 +143,16 @@ public sealed class HistoryExporter(
         }
     }
 
-    // The state of one export: rows on their way into the file, the summary and the progress.
-    private sealed class Run(HistoryFileInfo info, Action<HistoryExportProgress>? progress)
+    // One export under way: joined rows go into the document, its bytes into the draft.
+    private sealed class Run(HistoryFileInfo info, IHistoryDocument document, IFileDraft draft, HistoryExportPlan plan, long offset, Action<HistoryExportProgress>? progress)
     {
-        private readonly HistoryExportRequest _request = info.Request;
         private readonly long _started = Stopwatch.GetTimestamp();
-        private readonly double[] _row = new double[info.Request.Metrics.Count * info.Request.Stats.Count];
-        private readonly double[] _sum = new double[info.Request.Metrics.Count];
-        private readonly int[] _count = new int[info.Request.Metrics.Count];
-        private readonly double[] _low = new double[info.Request.Metrics.Count];
-        private readonly double[] _high = new double[info.Request.Metrics.Count];
-        private MetricSummarizer[] _summary = [];
-        private IHistoryDocument _document = default!;
-        private IFileDraft _draft = default!;
-        private double _length;
+        private readonly double _length = plan.Segments.Sum(static s => (double)(s.Last - s.From + 1));
+        private readonly HistorySummarizer _summary = new(
+            info.Request.Metrics, info.Request.ReadsEverySample ? plan.Samples : plan.Segments.Sum(static s => s.Buckets));
+
+        private HistoryRowJoiner? _joiner;
         private double _before;
-        private long _offset;
-        private long _bucket = long.MinValue;
-        private long _nextRow = long.MinValue;
-        private long _lastTime = long.MinValue;
         private long _rows;
         private long _bytes;
 
@@ -168,81 +160,19 @@ public sealed class HistoryExporter(
 
         public int SharedBuckets { get; set; }
 
-        /// <summary>Whether samples are gathered into buckets on the clock.</summary>
-        public bool OnGrid => !_request.EverySample;
+        private HistoryRowJoiner Joiner => _joiner ??= new(info.Request, offset, (time, values) => _rows += document.AddRow(time, values));
 
-        public void Open(IHistoryDocument document, IFileDraft draft, HistoryExportPlan plan, long offset)
-        {
-            _document = document;
-            _draft = draft;
-            _offset = offset;
-            _length = plan.Segments.Sum(static s => (double)(s.Last - s.From + 1));
-            long numbers = _request.ReadsEverySample ? plan.Samples : plan.Segments.Sum(static s => s.Buckets);
-            _summary = [.. _request.Metrics.Select(m => new MetricSummarizer(m, numbers))];
-            document.Begin();
-        }
-
-        // An averaged bucket as the server sent it.
         public void AddBucket(HistoryBlock block, int bucket)
         {
-            for (int m = 0; m < _request.Metrics.Count; m++)
-            {
-                double average = block.Average[m][bucket];
-                double maximum = block.Maximum[m][bucket];
-                _row[m * 2] = average;
-                _row[(m * 2) + 1] = maximum;
-                _summary[m].Add(average, maximum);
-            }
-
-            WRITE_GRID_ROW(block.From + (bucket * block.StepMs));
+            Joiner.AddBucket(block, bucket);
+            _summary.Add(block, bucket);
         }
 
-        // One sample: a row of its own, or a part of the bucket it falls into.
         public void AddSample(HistoryBlock block, int bucket)
         {
-            if (!block.HasData(bucket))
+            if (Joiner.AddSample(block, bucket))
             {
-                return;
-            }
-
-            long start = block.From + (bucket * block.StepMs);
-            long middle = start + (block.StepMs / 2);
-            if (OnGrid)
-            {
-                long wide = HistoryStep.Start(start, _request.StepMs, _offset);
-                if (wide != _bucket)
-                {
-                    FINISH_BUCKET();
-                    _bucket = wide;
-                }
-            }
-            else if (middle < _request.From || middle > _request.To || middle <= _lastTime)
-            {
-                return;
-            }
-
-            for (int m = 0; m < _request.Metrics.Count; m++)
-            {
-                double value = block.Average[m][bucket];
-                double highest = block.Maximum[m][bucket];
-                _summary[m].Add(value, highest);
-                if (!OnGrid)
-                {
-                    _row[m] = value;
-                }
-                else if (!double.IsNaN(value))
-                {
-                    _low[m] = _count[m] == 0 ? value : Math.Min(_low[m], value);
-                    _high[m] = _count[m] == 0 ? highest : Math.Max(_high[m], highest);
-                    _sum[m] += value;
-                    _count[m]++;
-                }
-            }
-
-            if (!OnGrid)
-            {
-                _rows += _document.AddRow(middle, _row);
-                _lastTime = middle;
+                _summary.Add(block, bucket);
             }
         }
 
@@ -254,83 +184,41 @@ public sealed class HistoryExporter(
                 _before += segment.Last - segment.From + 1;
             }
 
-            if (_document.Pending.Length >= FlushBytes)
+            if (document.Pending.Length >= FlushBytes)
             {
                 await FLUSH();
             }
 
             TimeSpan elapsed = Stopwatch.GetElapsedTime(_started);
             progress?.Invoke(new HistoryExportProgress(
-                Done, _rows, _bytes + _document.Pending.Length, Done > 0.02 && elapsed.TotalSeconds > 1 ? elapsed * ((1 - Done) / Done) : null));
+                Done, _rows, _bytes + document.Pending.Length, Done > 0.02 && elapsed.TotalSeconds > 1 ? elapsed * ((1 - Done) / Done) : null));
             ct.ThrowIfCancellationRequested();
         }
 
         public async Task<HistoryExportResult> CloseAsync(int requests, CancellationToken ct)
         {
-            FINISH_BUCKET();
+            Joiner.Finish();
             if (_rows == 0)
             {
                 throw new NoticeException(new Notice(NoticeCode.ExportEmpty));
             }
 
-            MetricSummary[] summary = [.. _summary.Select(static s => s.ToSummary())];
-            _document.End(summary);
+            IReadOnlyList<MetricSummary> summary = _summary.ToSummary();
+            document.End(summary);
             await FLUSH();
             ct.ThrowIfCancellationRequested();
-            string name = HistoryFileName.Of(info) + _document.FileExtension;
-            await _draft.SaveAsync(name, _document.ContentType);
+            string name = HistoryFileName.Of(info) + document.FileExtension;
+            await draft.SaveAsync(name, document.ContentType);
             return new HistoryExportResult(name, _rows, _bytes, requests, SharedBuckets, summary, Stopwatch.GetElapsedTime(_started));
-        }
-
-        private void FINISH_BUCKET()
-        {
-            if (_bucket == long.MinValue)
-            {
-                return;
-            }
-
-            for (int m = 0; m < _request.Metrics.Count; m++)
-            {
-                bool any = _count[m] > 0;
-                _row[m * 3] = any ? ROUND(_sum[m] / _count[m]) : double.NaN;
-                _row[(m * 3) + 1] = any ? _low[m] : double.NaN;
-                _row[(m * 3) + 2] = any ? _high[m] : double.NaN;
-                _sum[m] = 0;
-                _count[m] = 0;
-            }
-
-            WRITE_GRID_ROW(_bucket);
-            _bucket = long.MinValue;
-        }
-
-        // The server keeps numbers with 7 digits; more in an average would only look precise.
-        private static double ROUND(double value)
-            => double.Parse(((float)value).ToString("R", System.Globalization.CultureInfo.InvariantCulture), System.Globalization.CultureInfo.InvariantCulture);
-
-        // Keeps the grid regular: buckets skipped because no day file covers them become empty rows.
-        private void WRITE_GRID_ROW(long start)
-        {
-            if (_nextRow != long.MinValue && _nextRow < start)
-            {
-                double[] empty = new double[_row.Length];
-                Array.Fill(empty, double.NaN);
-                for (; _nextRow < start; _nextRow += _request.StepMs)
-                {
-                    _rows += _document.AddRow(_nextRow, empty);
-                }
-            }
-
-            _rows += _document.AddRow(start, _row);
-            _nextRow = start + _request.StepMs;
         }
 
         private async Task FLUSH()
         {
-            if (_document.Pending.Length > 0)
+            if (document.Pending.Length > 0)
             {
-                _bytes += _document.Pending.Length;
-                await _draft.AppendAsync(_document.Pending);
-                _document.ClearPending();
+                _bytes += document.Pending.Length;
+                await draft.AppendAsync(document.Pending);
+                document.ClearPending();
             }
         }
     }

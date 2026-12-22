@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.Localization;
 using Nalix.Dashboard;
 using Nalix.Dashboard.Application;
+using Nalix.Dashboard.Application.History.Export;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Controls.Localization;
@@ -28,11 +29,14 @@ _ = builder.Services.AddSingleton<IHistoryDocuments, HistoryDocuments>();
 _ = builder.Services.AddSingleton<ISettingsStore, BrowserSettingsStore>();
 _ = builder.Services.AddSingleton<IFileSaver, BrowserFileSaver>();
 _ = builder.Services.AddSingleton<DashboardStore>();
+_ = builder.Services.AddSingleton(static s => new HistoryExporter(
+    s.GetRequiredService<IHistoryReader>(), s.GetRequiredService<IHistoryDocuments>(), s.GetRequiredService<IFileSaver>()));
 
 // One language for the whole app; every text comes from the resx files beside the components.
 _ = builder.Services.AddSingleton<UiLanguage>();
 _ = builder.Services.AddSingleton<FieldNames>();
 _ = builder.Services.AddSingleton<MetricNames>();
+_ = builder.Services.AddSingleton<HistoryFileDescription>();
 _ = builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxStringLocalizer<>));
 
 WebAssemblyHost host = builder.Build();

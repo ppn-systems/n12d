@@ -1,9 +1,7 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
-using Nalix.Dashboard.Domain.History;
-
-namespace Nalix.Dashboard.Application.History.Export;
+namespace Nalix.Dashboard.Domain.History.Export;
 
 /// <summary>
 /// The days a person can pick: dates on the local calendar, although the server keeps one file per UTC day.

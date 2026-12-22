@@ -25,3 +25,12 @@
   margin-top: 0.1rem;
   color: var(--info);
 }
+
+.sp-banner.is-warn {
+  background: var(--warning-soft);
+  overflow-wrap: anywhere;
+}
+
+.sp-banner.is-warn .sp-banner__icon {
+  color: var(--warning);
+}

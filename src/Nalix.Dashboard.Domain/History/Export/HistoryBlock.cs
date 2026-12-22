@@ -1,7 +1,7 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
-namespace Nalix.Dashboard.Application.History.Export;
+namespace Nalix.Dashboard.Domain.History.Export;
 
 /// <summary>
 /// Consecutive buckets of every metric of an export.
@@ -10,7 +10,7 @@ namespace Nalix.Dashboard.Application.History.Export;
 /// <param name="StepMs">The bucket width.</param>
 /// <param name="Average">The averages, by metric and bucket; NaN where nothing was recorded.</param>
 /// <param name="Maximum">The maxima, by metric and bucket.</param>
-internal sealed record HistoryBlock(long From, long StepMs, double[][] Average, double[][] Maximum)
+public sealed record HistoryBlock(long From, long StepMs, double[][] Average, double[][] Maximum)
 {
     /// <summary>Gets the number of buckets.</summary>
     public int Count => Average.Length == 0 ? 0 : Average[0].Length;

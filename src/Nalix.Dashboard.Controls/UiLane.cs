@@ -10,7 +10,6 @@ namespace Nalix.Dashboard.Controls;
 /// <param name="Series">One or two lines in the same unit; the first one is the headline number.</param>
 /// <param name="Formatter">Formats the values.</param>
 /// <param name="Binary">Whether the values are bytes, so that the scale ends on a power of two.</param>
-/// <param name="Note">A short fact beside the numbers.</param>
 /// <param name="Tone">Warn and Danger mark the lane.</param>
 /// <param name="Href">Where the label leads.</param>
 public sealed record UiLane(
@@ -18,6 +17,9 @@ public sealed record UiLane(
     IReadOnlyList<UiChartSeries> Series,
     Func<double, string> Formatter,
     bool Binary = false,
-    string? Note = null,
     UiTone Tone = UiTone.Neutral,
-    string? Href = null);
+    string? Href = null)
+{
+    /// <summary>Gets the short facts beside the numbers.</summary>
+    public IReadOnlyList<UiFact> Facts { get; init; } = [];
+}

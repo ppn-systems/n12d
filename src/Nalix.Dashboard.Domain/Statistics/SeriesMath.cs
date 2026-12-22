@@ -8,9 +8,7 @@ namespace Nalix.Dashboard.Domain.Statistics;
 /// </summary>
 public static class SeriesMath
 {
-    /// <summary>The z-score returned when the baseline has no spread and the value differs from it.</summary>
-    public const double InfiniteZScore = 99.0;
-
+    private const int MaxMedianSamples = 256;
     private const int MaxContinuedFractionIterations = 300;
     private const double ContinuedFractionEpsilon = 3.0e-16;
     private const double TinyFloat = 1.0e-300;
@@ -53,55 +51,31 @@ public static class SeriesMath
     }
 
     /// <summary>
-    /// Computes the sample standard deviation (n − 1 denominator).
+    /// Computes the median. A long series is read at up to 256 evenly spaced samples, which is close enough to say what is usual.
     /// </summary>
-    /// <param name="values">The samples.</param>
-    /// <returns>The sample standard deviation, or 0 when there are fewer than two samples.</returns>
-    public static double StandardDeviation(ReadOnlySpan<double> values)
+    /// <param name="values">The samples; NaN ones are skipped.</param>
+    /// <returns>The median, or <see cref="double.NaN"/> when there is no sample.</returns>
+    public static double Median(ReadOnlySpan<double> values)
     {
-        int n = values.Length;
-        if (n < 2)
+        Span<double> sorted = stackalloc double[MaxMedianSamples];
+        int step = Math.Max(1, (values.Length + MaxMedianSamples - 1) / MaxMedianSamples);
+        int count = 0;
+        for (int i = 0; i < values.Length; i += step)
         {
-            return 0.0;
+            if (!double.IsNaN(values[i]))
+            {
+                sorted[count++] = values[i];
+            }
         }
 
-        double mean = Mean(values);
-        double sumOfSquares = 0.0;
-        for (int i = 0; i < n; i++)
+        if (count == 0)
         {
-            double deviation = values[i] - mean;
-            sumOfSquares += deviation * deviation;
+            return double.NaN;
         }
 
-        return Math.Sqrt(sumOfSquares / (n - 1));
-    }
-
-    /// <summary>
-    /// Computes how many baseline standard deviations <paramref name="value"/> lies from the window mean.
-    /// </summary>
-    /// <param name="window">The baseline. It must not contain <paramref name="value"/>.</param>
-    /// <param name="value">The sample being scored.</param>
-    /// <returns>
-    /// The z-score. When the window has no spread, 0 is returned if the value equals the mean (within rounding
-    /// noise), otherwise <see cref="InfiniteZScore"/>. An empty window yields 0 (no baseline to judge against).
-    /// </returns>
-    public static double ZScore(ReadOnlySpan<double> window, double value)
-    {
-        if (window.Length == 0)
-        {
-            return 0.0;
-        }
-
-        double mean = Mean(window);
-        double standardDeviation = StandardDeviation(window);
-        if (standardDeviation <= RelativeZeroTolerance * Math.Max(1.0, Math.Abs(mean)))
-        {
-            return Math.Abs(value - mean) <= RelativeZeroTolerance * Math.Max(1.0, Math.Abs(mean))
-                ? 0.0
-                : InfiniteZScore;
-        }
-
-        return (value - mean) / standardDeviation;
+        sorted = sorted[..count];
+        sorted.Sort();
+        return count % 2 == 1 ? sorted[count / 2] : (sorted[(count / 2) - 1] + sorted[count / 2]) / 2;
     }
 
     /// <summary>

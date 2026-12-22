@@ -1,27 +1,47 @@
-<ul class="findings">
+@inject FieldNames Fields
+
+<ul class="findings @(Past ? "is-past" : null)">
     @foreach (DiagnosticFinding finding in Findings)
     {
         <li class="finding">
-            <UiBadge Tone="@ToneOf(finding.Severity)">@L["Severity_" + finding.Severity]</UiBadge>
+            <UiBadge Tone="@(Past ? UiTone.Neutral : ToneOf(finding.Severity))">@L["Severity_" + finding.Severity]</UiBadge>
             <UiIcon Name="@IconOf(finding.Kind)" />
             <div class="finding-body">
                 @if (ShowMetric)
                 {
-                    <a class="ui-mono" href="@("metric?p=" + Uri.EscapeDataString(finding.Metric))">@finding.Metric</a>
+                    <a href="@("metric?p=" + Uri.EscapeDataString(finding.Metric))">@L.MetricName(Fields, finding.Metric)</a>
                 }
                 <span>@L.Text(finding.Message)</span>
             </div>
-            <span class="ui-muted finding-time">@UiFormat.Time(finding.At)</span>
+            <span class="ui-muted finding-time">@When(finding)</span>
         </li>
     }
 </ul>
 
 @code {
+    // An incident that was seen this close to the last sample is still going on.
+    private const long OngoingMs = 10_000;
+
+    /// <summary>Gets or sets the findings.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<DiagnosticFinding> Findings { get; set; } = [];
 
+    /// <summary>Gets or sets a value indicating whether each finding names its metric.</summary>
     [Parameter]
     public bool ShowMetric { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the findings are over and only listed for the record.</summary>
+    [Parameter]
+    public bool Past { get; set; }
+
+    /// <summary>Gets or sets the time of the last sample, Unix milliseconds.</summary>
+    [Parameter]
+    public long Now { get; set; }
+
+    private string When(DiagnosticFinding finding)
+        => finding.At - finding.Since < 1000 ? UiFormat.Time(finding.At)
+        : Now - finding.At <= OngoingMs ? L["Find_Since", UiFormat.Time(finding.Since)]
+        : $"{UiFormat.Time(finding.Since)} – {UiFormat.Time(finding.At)}";
 
     private static string IconOf(FindingKind kind) => kind switch
     {

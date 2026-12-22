@@ -63,14 +63,18 @@
     overflow-wrap: anywhere;
 }
 
+/* A notable value brings its own padding and colours (ui.css). */
+.ui-report__link:not(.ui-notable) {
+    padding: 0;
+    background: none;
+    color: var(--text-primary);
+}
+
 /* A numeric value that opens its chart: a subtle link, underlined only on hover. */
 .ui-report__link {
-    padding: 0;
     border: 0;
-    background: none;
     font: inherit;
     font-variant-numeric: tabular-nums;
-    color: var(--text-primary);
     text-align: left;
     text-decoration: underline;
     text-decoration-color: transparent;
@@ -87,6 +91,12 @@
     outline: 2px solid var(--brand);
     outline-offset: 2px;
     border-radius: 2px;
+}
+
+.ui-report__share:not(.ui-notable) {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
 }
 
 /* A flag is a fact, not a status: a filled or hollow dot, never green or red. */

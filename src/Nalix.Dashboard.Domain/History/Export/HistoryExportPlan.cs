@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Domain.Metrics;
+using Nalix.Dashboard.Domain.Notices;
 
 namespace Nalix.Dashboard.Domain.History.Export;
 
@@ -22,8 +23,25 @@ public sealed record HistoryExportPlan(IReadOnlyList<HistorySegment> Segments, l
     private const double ExcelTimeBytes = 7;
     private const double ExcelFrameBytes = 4000;
 
+    // Reading, sending and unpacking one piece, measured in Chromium, and the pause of half a round trip after it.
+    private const double WorkPerRequestMs = 35;
+    private const double RoundTripsPerRequest = 1.5;
+
     /// <summary>Gets a value indicating whether a spreadsheet cannot show every row.</summary>
     public bool ExceedsSpreadsheet => Rows + 1 > HistoryExportRequest.SpreadsheetRows;
+
+    /// <summary>Tells why the plan cannot become a file of a format.</summary>
+    /// <param name="format">The format.</param>
+    /// <returns><see langword="null"/> when it can.</returns>
+    public Notice? Check(HistoryFileFormat format)
+        => Rows == 0 ? new Notice(NoticeCode.ExportEmpty)
+            : format == HistoryFileFormat.Excel && ExceedsSpreadsheet ? new Notice(NoticeCode.ExportTooLong, new Quantity("Rows", HistoryExportRequest.SpreadsheetRows))
+            : null;
+
+    /// <summary>Estimates how long the export takes.</summary>
+    /// <param name="roundTripMs">How long the server takes to answer.</param>
+    /// <returns>The time; a slow line or phone takes longer.</returns>
+    public TimeSpan Duration(double roundTripMs) => TimeSpan.FromMilliseconds(Requests * (WorkPerRequestMs + (RoundTripsPerRequest * roundTripMs)));
 
     /// <summary>Plans an export.</summary>
     /// <param name="catalog">What is recorded.</param>
