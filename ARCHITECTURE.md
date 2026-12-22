@@ -121,8 +121,8 @@ only the limit is reported. A breach that ended is past for the verdict and hide
 
 The domain decides what to read (`HistoryExportPeriod`, `HistoryExportPlan`, `HistoryPieces`), joins the pieces
 (`HistoryRowJoiner`) and sums them up (`HistorySummarizer`). In the application, `HistoryExportForm` turns choices into a request
-and its plan, `HistoryExporter` copies the history, and `HistoryExportJob` follows one export for `HistoryExportDialog`, which
-only shows them.
+and its plan, `HistoryExporter` copies the history, and `HistoryExportJob` follows one export. `HistoryExportDialog` only
+switches between the components that show them: choices, progress and result.
 
 - **Limits of the server.** One answer holds 32 metrics, 2000 buckets and `MaxPayloadBytes`, and the server widens the
   buckets when they do not fit. `HistoryPayload` repeats that sum, `HistoryPieces` cuts the metrics and the time so that it
