@@ -26,9 +26,12 @@
   text-decoration: none;
 }
 
-.nx-top__home img {
+.nx-top__home picture {
   flex: none;
-  border-radius: 9px;
+}
+
+.nx-top__home img {
+  display: block;
 }
 
 .nx-top__server {

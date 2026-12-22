@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>N12D</title>
+  <!-- The square mark: app icon and splash. -->
+  <defs>
+    <!-- The shade a fold casts on the stroke behind it. -->
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="75" y2="0">
+      <stop offset="0" stop-color="#a8a8a8"/><stop offset=".2" stop-color="#c8c8c8"/><stop offset=".4" stop-color="#e1e1e1"/><stop offset=".65" stop-color="#f4f4f4"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="n" href="#fold" gradientTransform="translate(109 347) rotate(146.8)"/>
+    <linearGradient id="one" href="#fold" gradientTransform="translate(340 571) rotate(-33.2)"/>
+    <linearGradient id="two" href="#fold" gradientTransform="translate(517 629) rotate(41.6)"/>
+    <linearGradient id="d" href="#fold" gradientTransform="translate(676 408) rotate(90) scale(1.3)"/>
+  </defs>
+  <rect width="1024" height="1024" rx="184"/>
+  <g transform="translate(512 512) scale(1.06) translate(-512.5 -512)">
+    <path d="M109 347 179 454V700H109Z" fill="url(#n)"/>
+    <path d="M340 324H411V680L340 571V395H277Z" fill="url(#one)"/>
+    <path d="M517 629H657V700H454Z" fill="url(#two)"/>
+    <path d="M676 414H747V629H820L845 604V420L820 395H676V379L622 324H848L916 392V632L848 700H676Z" fill="#fff"/>
+    <path d="M676 414H747V629H676Z" fill="url(#d)"/>
+    <path d="M109 324H179L411 680V700H340L109 347ZM493 324H594L657 388V471L454 700H430V617L586 445V414L567 395H520L501 414V455H430V388Z" fill="#fff"/>
+  </g>
+</svg>
