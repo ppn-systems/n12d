@@ -144,6 +144,26 @@ internal sealed class DashboardPage
         await Expect(Tab.GetByRole(AriaRole.Menu)).ToBeVisibleAsync();
     }
 
+    /// <summary>Opens the form that adds a server, from the header's menu while only one is saved.</summary>
+    /// <returns>A task completing when the form is open.</returns>
+    public async Task AddServerAsync()
+    {
+        await OpenMenuAsync();
+        await MENU_ITEM("Add server").ClickAsync();
+        await Expect(Tab.Locator("#name")).ToBeVisibleAsync();
+    }
+
+    /// <summary>Switches to a saved server in the header's menu.</summary>
+    /// <param name="server">The server.</param>
+    /// <returns>A task completing when its samples arrive.</returns>
+    public async Task SwitchServerAsync(FakeServerProcess server)
+    {
+        await OpenMenuAsync();
+        await Tab.GetByRole(AriaRole.Menuitemradio).Filter(new() { HasText = $":{server.Port}/" }).ClickAsync();
+        await Expect(Tab.GetByRole(AriaRole.Menu)).ToHaveCountAsync(0);
+        await ExpectLiveAsync();
+    }
+
     /// <summary>Opens the settings through the header's menu.</summary>
     /// <returns>A task completing when the page is open.</returns>
     public async Task OpenSettingsAsync()
