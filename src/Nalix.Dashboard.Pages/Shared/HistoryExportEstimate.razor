@@ -1,0 +1,40 @@
+@using Nalix.Dashboard.Application.History.Export
+@using Nalix.Dashboard.Domain.History.Export
+
+<div class="export-estimate" role="status">
+    @if (Form.Problem is not null)
+    {
+        <p class="export-warn">@L.Text(Form.Problem)</p>
+    }
+    else if (Form is { Plan: { } plan, Request: { } request })
+    {
+        <p><strong>@L["Exp_Estimate", UiFormat.Number(Round(plan.Rows)), UiFormat.Bytes(plan.Bytes)]</strong> · @L["Exp_Takes", L.About(plan.Duration(RoundTripMs))]</p>
+        <p class="ui-muted">@L["Exp_Covers", request.Metrics.Count, Covers(request)]</p>
+        @if (plan.ExceedsSpreadsheet && Form.Format != HistoryFileFormat.Json)
+        {
+            <p class="export-warn">@L["Exp_TooLongForExcel", UiFormat.Number(HistoryExportRequest.SpreadsheetRows)]</p>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Gets or sets the choices.</summary>
+    [EditorRequired]
+    [Parameter]
+    public HistoryExportForm Form { get; set; } = default!;
+
+    /// <summary>Gets or sets how long the server takes to answer, in milliseconds.</summary>
+    [EditorRequired]
+    [Parameter]
+    public double RoundTripMs { get; set; }
+
+    // Two digits are all an estimate knows.
+    private static double Round(long value)
+    {
+        double unit = value < 100 ? 1 : Math.Pow(10, Math.Floor(Math.Log10(value)) - 1);
+        return Math.Round(value / unit) * unit;
+    }
+
+    private static string Covers(HistoryExportRequest request)
+        => $"{UiFormat.Moment(request.From, request.From, request.To)} – {UiFormat.Moment(Math.Min(request.To, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), request.From, request.To)}";
+}

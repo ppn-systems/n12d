@@ -1,0 +1,66 @@
+/* HistoryExportFinished: what came out of an export. */
+
+.export-done {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.export-title {
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.export-done .export-title {
+  margin-top: 12px;
+  font-size: 15px;
+}
+
+.export-warn {
+  color: var(--warning);
+}
+
+.export-file {
+  overflow-wrap: anywhere;
+}
+
+.export-table-wrap {
+  max-width: 100%;
+  margin-top: 4px;
+  overflow-x: auto;
+}
+
+.export-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.export-table th,
+.export-table td {
+  padding: 8px 0 8px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.export-table thead th {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.export-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.export-table tbody th {
+  min-width: 9rem;
+  font-weight: 500;
+  white-space: normal;
+}

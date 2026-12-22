@@ -29,6 +29,16 @@ public sealed class HistoryExportFormTests
     }
 
     [Fact]
+    public void Choice_IsPlannedBeforeItIsAnnounced()
+    {
+        HistoryExportForm form = LOADED(3);
+        long? announced = null;
+        form.Changed += () => announced = form.Request?.StepMs;
+        form.SetStep(300_000);
+        Assert.Equal(300_000, announced);
+    }
+
+    [Fact]
     public void LastDays_StartsAtMidnight()
     {
         HistoryExportForm form = LOADED(3);
