@@ -1,0 +1,22 @@
+@using Nalix.Dashboard.Application.Alerts
+@implements IDisposable
+@inject AlertWatcher Watcher
+@inject INotificationCenter Center
+@inject FieldNames Fields
+
+@* Draws nothing: it puts an alert into words and hands it to the browser. It lives as long as the layout, so that alerts do not
+   depend on the page that is open. *@
+
+@code {
+    /// <inheritdoc/>
+    public void Dispose() => Watcher.Raised -= Notify;
+
+    /// <inheritdoc/>
+    protected override async Task OnInitializedAsync()
+    {
+        Watcher.Raised += Notify;
+        await Center.StartAsync();
+    }
+
+    private void Notify(Alert alert) => _ = Center.ShowAsync(AlertText.Of(alert, L, Fields)).AsTask();
+}

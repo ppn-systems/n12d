@@ -22,6 +22,9 @@ public sealed class HistoryExportForm(TimeProvider clock)
     private IReadOnlyList<string> _charts = [];
     private HistoryRange _screen = HistoryRange.Between(null, null);
 
+    /// <summary>Raised when a choice was made and planned.</summary>
+    public event Action? Changed;
+
     /// <summary>Gets how the metrics are chosen.</summary>
     public HistoryExportSource Source { get; private set; }
 
@@ -172,6 +175,12 @@ public sealed class HistoryExportForm(TimeProvider clock)
 
     /// <summary>Plans again: a range that ends now has moved on.</summary>
     public void Refresh()
+    {
+        PLAN();
+        Changed?.Invoke();
+    }
+
+    private void PLAN()
     {
         Request = null;
         Plan = null;

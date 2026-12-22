@@ -1,4 +1,5 @@
 @inherits StoreComponent
+@inject HealthMonitor Health
 @inject FieldNames Fields
 
 <section class="health @ToneClass" aria-label="@L["Hea_Label"]">
@@ -8,7 +9,7 @@
             <h1 class="health__title" tabindex="-1"><span class="sr-only">@L["Nav_Overview"]: </span>@Title</h1>
             <p class="health__detail">
                 @(Detail + " ")
-                @if (_verdict.Level is HealthLevel.Attention or HealthLevel.Critical)
+                @if (Verdict.Level is HealthLevel.Attention or HealthLevel.Critical)
                 {
                     <a href="diagnostics">@L["Hea_All"]</a>
                 }
@@ -24,21 +25,17 @@
 </section>
 
 @code {
-    // The detectors walk every kept sample, and a verdict does not change from one tick to the next.
-    private static readonly TimeSpan s_interval = TimeSpan.FromSeconds(5);
-
-    private readonly DiagnosticsAnalyzer _analyzer = new();
-    private DiagnosticFinding? _worst;
-    private HealthVerdict _verdict;
-    private long _judgedAt;
-    private long _judgedSamples;
-
     /// <inheritdoc/>
     protected override StoreChange RenderOn => StoreChange.Samples;
 
+    private HealthVerdict Verdict => Health.Verdict;
+
+    // The findings come worst first.
+    private DiagnosticFinding Worst => Health.Findings.First(finding => HealthVerdict.IsRecent(finding, Health.AnalyzedAt));
+
     private ReportNode? Process => Store.GetSection(Sections.Process);
 
-    private string ToneClass => _verdict.Level switch
+    private string ToneClass => Verdict.Level switch
     {
         HealthLevel.Healthy => "is-ok",
         HealthLevel.Attention => "is-warn",
@@ -46,55 +43,39 @@
         _ => "is-unknown",
     };
 
-    private string Icon => _verdict.Level switch
+    private string Icon => Verdict.Level switch
     {
         HealthLevel.Healthy => "check",
         HealthLevel.Unknown => "clock",
         _ => "alert",
     };
 
-    private string Title => _verdict.Level switch
+    private string Title => Verdict.Level switch
     {
         HealthLevel.Healthy => L["Hea_Healthy"],
-        HealthLevel.Attention => _verdict.Findings == 1 ? L["Hea_Warning"] : L["Hea_Warnings", _verdict.Findings],
-        HealthLevel.Critical => _verdict.Findings == 1 ? L["Hea_Critical"] : L["Hea_Criticals", _verdict.Findings],
+        HealthLevel.Attention => Verdict.Findings == 1 ? L["Hea_Warning"] : L["Hea_Warnings", Verdict.Findings],
+        HealthLevel.Critical => Verdict.Findings == 1 ? L["Hea_Critical"] : L["Hea_Criticals", Verdict.Findings],
         _ => L["Hea_Collecting"],
     };
 
-    private string Detail => _verdict.Level switch
+    private string Detail => Verdict.Level switch
     {
         HealthLevel.Healthy => L["Hea_HealthyText"],
         HealthLevel.Unknown => L["Hea_CollectingText"],
-        _ => $"{L.MetricName(Fields, _worst!.Metric)}: {L.Text(_worst.Message)}",
+        _ => $"{L.MetricName(Fields, Worst.Metric)}: {L.Text(Worst.Message)}",
     };
 
     /// <inheritdoc/>
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        Judge();
+        _ = Health.Refresh();
     }
 
     /// <inheritdoc/>
     protected override bool ShouldRender()
     {
-        Judge();
+        _ = Health.Refresh();
         return true;
-    }
-
-    private void Judge()
-    {
-        long now = Store.Latest?.SampledAt ?? 0;
-        bool another = Store.SampleCount < _judgedSamples; // the samples of another server
-        if (!another && _verdict.Level != HealthLevel.Unknown && now - _judgedAt < s_interval.TotalMilliseconds)
-        {
-            return;
-        }
-
-        _judgedAt = now;
-        _judgedSamples = Store.SampleCount;
-        List<DiagnosticFinding> findings = _analyzer.Analyze(Store.History, Store.Settings.Rules);
-        _verdict = HealthVerdict.From(findings, Store.SampleCount, now);
-        _worst = findings.Find(finding => HealthVerdict.IsRecent(finding, now));
     }
 }

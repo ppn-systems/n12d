@@ -9,7 +9,7 @@
         <UiField Label="@L["Limit_Hold"]" For="@(_id + "hold")">
             <UiSelect Id="@(_id + "hold")" @bind-Value="_hold" Options="@Holds" />
         </UiField>
-        <UiField Label="@L["Limit_Severity"]" For="@(_id + "severity")">
+        <UiField Label="@L["Limit_Severity"]" For="@(_id + "severity")" Hint="@L["Limit_SeverityHint", L["Severity_Critical"].Value]">
             <UiSelect Id="@(_id + "severity")" @bind-Value="_severity" Options="@Severities" />
         </UiField>
     </div>

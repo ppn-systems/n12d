@@ -183,6 +183,22 @@
   <data name="Set_Connection" xml:space="preserve"><value>Connection</value></data>
   <data name="Set_DisconnectHint" xml:space="preserve"><value>Disconnecting forgets the access key of this server.</value></data>
 
+  <data name="Set_Alerts" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Alerts_Switch" xml:space="preserve"><value>Notify me about serious problems</value></data>
+  <data name="Alerts_When" xml:space="preserve"><value>You get a notification when a critical problem appears or the connection stays lost while you are in another tab or app.</value></data>
+  <data name="Alerts_Rules" xml:space="preserve"><value>A limit you set notifies you only if its severity is {0}.</value></data>
+  <data name="Alerts_Limit" xml:space="preserve"><value>This works only while the dashboard stays open in the background. Once it is closed, nothing arrives. Phones soon pause apps in the background, so there a notification may come late or not at all.</value></data>
+  <data name="Alerts_NotAsked" xml:space="preserve"><value>Your browser will ask for permission when you turn this on.</value></data>
+  <data name="Alerts_Unanswered" xml:space="preserve"><value>Permission was not given, so notifications stay off. Turn the switch on again to be asked once more.</value></data>
+  <data name="Alerts_Granted" xml:space="preserve"><value>Allowed in this browser. If nothing shows up, check the notification settings of your device.</value></data>
+  <data name="Alerts_Blocked" xml:space="preserve"><value>Notifications are blocked for this site. To unblock them, open the site settings from the icon next to the address, or the app settings if you installed it, and allow notifications.</value></data>
+  <data name="Alerts_Unsupported" xml:space="preserve"><value>This browser cannot show notifications here. They need an up-to-date browser and an https address.</value></data>
+  <data name="Alerts_NeedsInstall" xml:space="preserve"><value>On iPhone and iPad, notifications work only in the installed app. In Safari, tap Share, then Add to Home Screen, open the app from there and turn this on.</value></data>
+  <data name="Alert_Finding" xml:space="preserve"><value>Critical: {0}</value></data>
+  <data name="Alert_Lost" xml:space="preserve"><value>Connection lost</value></data>
+  <data name="Alert_LostText" xml:space="preserve"><value>No answer from {0} for {1}. The dashboard keeps trying to reconnect.</value></data>
+  <data name="Alert_Back" xml:space="preserve"><value>Connected again</value></data>
+  <data name="Alert_BackText" xml:space="preserve"><value>{0} is back after {1}.</value></data>
   <data name="Sec_Unknown" xml:space="preserve"><value>Unknown section</value></data>
   <data name="Sec_UnknownText" xml:space="preserve"><value>There is no report called '{0}'.</value></data>
   <data name="Sec_Formatted" xml:space="preserve"><value>Formatted</value></data>
@@ -203,7 +219,7 @@
   <data name="Diag_EarlierCount" xml:space="preserve"><value>{0} earlier</value></data>
   <data name="Diag_NothingNow" xml:space="preserve"><value>Nothing in the last 2 minutes.</value></data>
   <data name="Find_Since" xml:space="preserve"><value>since {0}</value></data>
-  <data name="Diag_Analyzed" xml:space="preserve"><value>Analyzed at {0}; refreshes every 10 s while this page is open.</value></data>
+  <data name="Diag_Analyzed" xml:space="preserve"><value>Analyzed at {0}; refreshes every few seconds while this page is open.</value></data>
   <data name="Diag_Clear" xml:space="preserve"><value>All clear</value></data>
   <data name="Diag_ClearText" xml:space="preserve"><value>Nothing unusual in the kept samples. Overload shows after about 30 seconds, a leak after 3 to 10 minutes.</value></data>
 
@@ -393,6 +409,7 @@
   <data name="Limit_ValueError" xml:space="preserve"><value>Enter a number, for example {0}.</value></data>
   <data name="Limit_Hold" xml:space="preserve"><value>For at least</value></data>
   <data name="Limit_Severity" xml:space="preserve"><value>Severity</value></data>
+  <data name="Limit_SeverityHint" xml:space="preserve"><value>Only {0} sends a notification, if notifications are on in Settings.</value></data>
   <data name="Limit_AboveFor" xml:space="preserve"><value>Above {0} for {1}</value></data>
   <data name="Limit_BelowFor" xml:space="preserve"><value>Below {0} for {1}</value></data>
   <data name="Limit_Seconds" xml:space="preserve"><value>{0} s</value></data>

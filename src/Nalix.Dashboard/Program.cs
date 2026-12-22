@@ -6,10 +6,13 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.Localization;
 using Nalix.Dashboard;
 using Nalix.Dashboard.Application;
+using Nalix.Dashboard.Application.Alerts;
+using Nalix.Dashboard.Application.Diagnostics;
 using Nalix.Dashboard.Application.History.Export;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Controls.Localization;
+using Nalix.Dashboard.Domain.Alerts;
 using Nalix.Dashboard.Infrastructure.Browser;
 using Nalix.Dashboard.Infrastructure.Export;
 using Nalix.Dashboard.Pages.Shared;
@@ -28,7 +31,11 @@ _ = builder.Services.AddSingleton<IRecordingExporter, CsvRecordingExporter>();
 _ = builder.Services.AddSingleton<IHistoryDocuments, HistoryDocuments>();
 _ = builder.Services.AddSingleton<ISettingsStore, BrowserSettingsStore>();
 _ = builder.Services.AddSingleton<IFileSaver, BrowserFileSaver>();
+_ = builder.Services.AddSingleton<INotificationCenter, BrowserNotificationCenter>();
 _ = builder.Services.AddSingleton<DashboardStore>();
+_ = builder.Services.AddSingleton<HealthMonitor>();
+_ = builder.Services.AddSingleton(static s => new AlertWatcher(
+    s.GetRequiredService<DashboardStore>(), s.GetRequiredService<HealthMonitor>(), s.GetRequiredService<INotificationCenter>(), AlertPolicy.Default, TimeProvider.System));
 _ = builder.Services.AddSingleton(static s => new HistoryExporter(
     s.GetRequiredService<IHistoryReader>(), s.GetRequiredService<IHistoryDocuments>(), s.GetRequiredService<IFileSaver>()));
 

@@ -1,0 +1,53 @@
+@using Nalix.Dashboard.Application.History.Export
+@using Nalix.Dashboard.Domain.History.Export
+
+<div class="export-done">
+    <p class="export-file ui-mono">@Result.FileName</p>
+    <p>@L["Exp_DoneText", UiFormat.Number(Result.Rows), UiFormat.Bytes(Result.Bytes), L.About(Result.Elapsed)]</p>
+    @if (Result.SharedBuckets > 0)
+    {
+        <p class="export-warn">@L["Exp_Shared", UiFormat.Number(Result.SharedBuckets)]</p>
+    }
+    <h3 class="export-title">@L["Exp_Summary"]</h3>
+    <p class="ui-muted">@L[Info.Request.ReadsEverySample ? "Exp_SummaryOfSamples" : "Exp_SummaryOfAverages"]</p>
+    <div class="export-table-wrap" tabindex="0" role="region" aria-label="@L["Exp_Summary"]">
+        <table class="export-table">
+            <thead>
+                <tr>
+                    <th scope="col">@Info.Texts.Metric</th>
+                    <th scope="col">@Info.Texts.Minimum</th>
+                    <th scope="col">@Info.Texts.Average</th>
+                    <th scope="col">@Info.Texts.Percentile95</th>
+                    <th scope="col">@Info.Texts.Maximum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int m = 0; m < Result.Summary.Count; m++)
+                {
+                    MetricSummary metric = Result.Summary[m];
+                    <tr>
+                        <th scope="row" title="@metric.Path">@Info.Names[m]</th>
+                        <td>@Show(metric.Path, metric.Minimum)</td>
+                        <td>@Show(metric.Path, metric.Average)</td>
+                        <td>@Show(metric.Path, metric.Percentile95)</td>
+                        <td>@Show(metric.Path, metric.Maximum)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    /// <summary>Gets or sets what the file describes.</summary>
+    [EditorRequired]
+    [Parameter]
+    public HistoryFileInfo Info { get; set; } = default!;
+
+    /// <summary>Gets or sets what came out.</summary>
+    [EditorRequired]
+    [Parameter]
+    public HistoryExportResult Result { get; set; } = default!;
+
+    private static string Show(string path, double value) => UiFormat.Auto(MetricPaths.FieldOf(path), value);
+}

@@ -28,11 +28,16 @@ internal sealed class FakeServer : IObservabilityConnection, ISnapshotSource, IS
 
     public string? SampleError { get; set; }
 
-    /// <summary>The report every sample gets.</summary>
-    public string Report { get; set; } = """{"Process":{"UptimeMs":5}}""";
-
     /// <summary>When set, connecting waits for it.</summary>
     public TaskCompletionSource? ConnectGate { get; set; }
+
+    /// <summary>What the next samples report.</summary>
+    public string Report { get; set; } = """{"Process":{"UptimeMs":5}}""";
+
+    /// <summary>The time between two samples.</summary>
+    public long StepMs { get; set; } = 1000;
+
+    public DashboardSettings Settings { get; set; } = new() { IntervalMs = 60_000 };
 
     public RuntimeObservationTargets LastTargets { get; private set; }
 
@@ -83,10 +88,10 @@ internal sealed class FakeServer : IObservabilityConnection, ISnapshotSource, IS
 
         return SampleError is { } error
             ? throw new InvalidOperationException(error)
-            : ReportFixtures.Snapshot(_time += 1000, Report);
+            : ReportFixtures.Snapshot(_time += StepMs, Report);
     }
 
-    public ValueTask<DashboardSettings> LoadAsync() => ValueTask.FromResult(new DashboardSettings { IntervalMs = 60_000 });
+    public ValueTask<DashboardSettings> LoadAsync() => ValueTask.FromResult(Settings);
 
     public ValueTask SaveAsync(DashboardSettings settings) => ValueTask.CompletedTask;
 

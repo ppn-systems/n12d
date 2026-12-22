@@ -1,0 +1,94 @@
+@inject MetricNames Names
+@using Nalix.Dashboard.Application.History.Export
+@using Nalix.Dashboard.Domain.History
+
+<fieldset class="export-part">
+    <legend class="export-title">@L["Exp_Data"]</legend>
+    <UiSegmented Options="@SourceOptions" Value="@Form.Source.ToString()" ValueChanged="v => Form.SetSource(Enum.Parse<HistoryExportSource>(v))" />
+    @if (Form.Source == HistoryExportSource.Groups)
+    {
+        <div class="export-topics">
+            @foreach (MetricGroup group in Enum.GetValues<MetricGroup>())
+            {
+                int count = Form.GroupSizes.GetValueOrDefault(group);
+                <label class="export-choice @(count == 0 ? "is-off" : null)">
+                    <input type="checkbox" checked="@(Form.Groups.Contains(group) && count > 0)" disabled="@(count == 0)" @onchange="() => Form.Toggle(group)" />
+                    <span>@L["Group_" + group]</span>
+                    <small>@(count == 0 ? L["Exp_NotRecorded"] : L["Exp_Metrics", count])</small>
+                </label>
+            }
+        </div>
+    }
+    else if (Form.Source == HistoryExportSource.Charts)
+    {
+        <ul class="export-names">
+            @foreach (string path in Selected)
+            {
+                <li title="@path">@Names.Full(path)</li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="export-search">
+            <UiTextInput Value="@Search" ValueChanged="SearchChanged" Placeholder="@L["Pick_Filter"]" AutoComplete="off" Type="search" />
+            <UiButton Variant="UiButtonVariant.Ghost" OnClick="() => Form.Pick(_found.SelectMany(static g => g))">@L["Exp_PickAll"]</UiButton>
+            <UiButton Variant="UiButtonVariant.Ghost" OnClick="Form.PickNone" Disabled="@(Form.Picked.Count == 0)">@L["Exp_PickNone"]</UiButton>
+        </div>
+        <div class="export-list">
+            @if (_found.Count == 0)
+            {
+                <p class="ui-muted">@L["Pick_NoMatch"]</p>
+            }
+            @foreach (IGrouping<string, string> section in _found)
+            {
+                <h4 class="export-list__title">@Names.Section(section.Key)</h4>
+                @foreach (string path in section)
+                {
+                    <label class="export-choice" @key="path" title="@path">
+                        <input type="checkbox" checked="@Form.Picked.Contains(path)" @onchange="() => Form.Toggle(path)" />
+                        <span>@Names.Short(path)</span>
+                    </label>
+                }
+            }
+        </div>
+    }
+</fieldset>
+
+@code {
+    private List<IGrouping<string, string>> _found = [];
+
+    /// <summary>Gets or sets the choices.</summary>
+    [EditorRequired]
+    [Parameter]
+    public HistoryExportForm Form { get; set; } = default!;
+
+    /// <summary>Gets or sets what the server has recorded.</summary>
+    [EditorRequired]
+    [Parameter]
+    public HistoryCatalog Catalog { get; set; } = default!;
+
+    /// <summary>Gets or sets the metrics on screen.</summary>
+    [EditorRequired]
+    [Parameter]
+    public IReadOnlyList<string> Selected { get; set; } = [];
+
+    /// <summary>Gets or sets what the names are searched for.</summary>
+    [Parameter]
+    public string Search { get; set; } = string.Empty;
+
+    /// <summary>Raised when the search changes.</summary>
+    [Parameter]
+    public EventCallback<string> SearchChanged { get; set; }
+
+    private IReadOnlyList<KeyValuePair<string, string>> SourceOptions =>
+    [
+        new(nameof(HistoryExportSource.Groups), L["Exp_Topics"]),
+        new(nameof(HistoryExportSource.Charts), L["Exp_OnCharts"]),
+        new(nameof(HistoryExportSource.Picked), L["Exp_Pick"]),
+    ];
+
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
+        => _found = [.. Catalog.Metrics.Where(m => Names.Matches(m, Search.Trim())).GroupBy(static m => m.Split('.', 2)[0])];
+}

@@ -1,0 +1,117 @@
+/* HistoryExportMetrics: which metrics to export. */
+
+.export-part {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.export-title {
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+legend.export-title {
+  margin-bottom: 8px;
+}
+
+.export-part ::deep .ui-segmented {
+  align-self: flex-start;
+}
+
+.export-topics {
+  display: flex;
+  flex-direction: column;
+}
+
+.export-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.export-choice:hover {
+  background: var(--state-hover);
+}
+
+.export-choice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.export-choice > small {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.export-choice.is-off {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.export-choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.export-choice:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.export-choice input:focus-visible {
+  outline: none;
+}
+
+.export-names {
+  color: var(--text-secondary);
+}
+
+.export-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.export-search > :first-child {
+  flex: 1 1 14rem;
+  width: auto;
+}
+
+.export-list {
+  max-height: 16rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+}
+
+.export-list__title {
+  margin: 8px 8px 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (pointer: coarse) {
+  .export-choice {
+    min-height: 44px;
+  }
+}

@@ -1,5 +1,6 @@
 @page "/diagnostics"
 @inherits StoreComponent
+@inject HealthMonitor Health
 
 <PageTitle>@L["Nav_Diagnostics"] · Nalix</PageTitle>
 
@@ -22,7 +23,7 @@
         <UiStat Label="@L["Diag_Window"]" Value="@UiFormat.Duration(WindowMs)" Hint="@L["Diag_Tracked", Store.History.Count]" />
     </UiStatGroup>
 
-    <UiCard Title="@L["Diag_Findings"]" Subtitle="@(_lastRun is null ? null : L["Diag_Analyzed", $"{_lastRun:HH:mm:ss}"].Value)">
+    <UiCard Title="@L["Diag_Findings"]" Subtitle="@(_now == 0 ? null : L["Diag_Analyzed", UiFormat.Time(_now)].Value)">
         @if (_recent.Count + _earlier.Count == 0)
         {
             <UiEmpty Title="@L["Diag_Clear"]" Message="@L["Diag_ClearText"]" />
@@ -50,14 +51,12 @@
 </div>
 
 @code {
-    private readonly DiagnosticsAnalyzer _analyzer = new();
     private static readonly FindingSeverity[] s_severities = [FindingSeverity.Critical, FindingSeverity.Warning, FindingSeverity.Info];
 
+    private IReadOnlyList<DiagnosticFinding>? _findings;
     private List<DiagnosticFinding> _recent = [];
     private List<DiagnosticFinding> _earlier = [];
     private long _now;
-    private IReadOnlyList<MetricRule> _rules = [];
-    private DateTimeOffset? _lastRun;
 
     private double WindowMs
     {
@@ -76,23 +75,25 @@
 
     protected override bool ShouldRender()
     {
-        if (_lastRun is null || !ReferenceEquals(_rules, Store.Settings.Rules) || DateTimeOffset.Now - _lastRun.Value >= TimeSpan.FromSeconds(10))
-        {
-            Analyze();
-        }
-
+        Look();
         return true;
     }
 
-    private void Analyze()
+    private void Analyze() => Look(force: true);
+
+    // The analysis is shared, so another view may have made it.
+    private void Look(bool force = false)
     {
-        _rules = Store.Settings.Rules;
-        _now = Store.History.LatestTime;
-        List<DiagnosticFinding> findings = _analyzer.Analyze(Store.History, _rules);
-        _recent = findings.FindAll(finding => HealthVerdict.IsRecent(finding, _now));
-        _earlier = findings.FindAll(finding => !HealthVerdict.IsRecent(finding, _now));
-        _earlier.Sort(static (a, b) => b.At.CompareTo(a.At));
-        _lastRun = DateTimeOffset.Now;
+        _ = Health.Refresh(force);
+        if (ReferenceEquals(_findings, Health.Findings))
+        {
+            return;
+        }
+
+        _findings = Health.Findings;
+        _now = Health.AnalyzedAt;
+        _recent = [.. _findings.Where(finding => HealthVerdict.IsRecent(finding, _now))];
+        _earlier = [.. _findings.Where(finding => !HealthVerdict.IsRecent(finding, _now)).OrderByDescending(static finding => finding.At)];
     }
 
     private static int Count(List<DiagnosticFinding> findings, FindingSeverity severity) => findings.Count(finding => finding.Severity == severity);
