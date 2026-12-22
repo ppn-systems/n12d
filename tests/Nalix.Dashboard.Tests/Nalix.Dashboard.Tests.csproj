@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Nalix.Dashboard.Pages\Nalix.Dashboard.Pages.csproj" />
     <ProjectReference Include="..\..\src\Nalix.Dashboard.Controls\Nalix.Dashboard.Controls.csproj" />
     <ProjectReference Include="..\..\src\Nalix.Dashboard.Infrastructure\Nalix.Dashboard.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Nalix.Dashboard.Transport\Nalix.Dashboard.Transport.csproj" />

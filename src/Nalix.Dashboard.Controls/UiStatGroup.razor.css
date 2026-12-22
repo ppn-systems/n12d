@@ -1,37 +1,27 @@
-/* UiStatGroup: a responsive row of UiStat cards. */
+/* UiStatGroup: figures side by side on one surface, parted by hairlines. */
 
 .uistatgroup {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 45%), 1fr));
+    gap: 1px;
     min-width: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
 }
 
+/* The hairline is each figure's outline, half of it clipped at the group's edge. */
 .uistatgroup ::deep .uistat {
-    --uistat-x: 1rem;
-    --uistat-y: 0.875rem;
-    overflow: hidden;
-    padding: var(--uistat-y) var(--uistat-x);
-    background: var(--surface-1);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    transition: border-color 120ms ease, box-shadow 120ms ease;
+    padding: 1rem 1.25rem;
+    outline: 1px solid var(--border-subtle);
 }
 
 .uistatgroup ::deep .uistat--link:hover {
-    border-color: var(--control-border);
-    box-shadow: var(--shadow-lg);
+    background: var(--state-hover);
 }
 
 @media (max-width: 520px) {
-    .uistatgroup {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
     .uistatgroup ::deep .uistat {
-        --uistat-x: 0.75rem;
-        --uistat-y: 0.75rem;
+        padding: 0.875rem 1rem;
     }
 }

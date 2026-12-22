@@ -2,11 +2,11 @@
 
 <section class="health @ToneClass" aria-label="Server health">
     <div class="health__verdict">
-        <span class="health__mark" aria-hidden="true"><UiIcon Name="@Icon" Size="22" /></span>
+        <span class="health__mark" aria-hidden="true"><UiIcon Name="@Icon" Size="26" /></span>
         <div class="health__words">
-            <h2 class="health__title">@Title</h2>
+            <h1 class="health__title" tabindex="-1"><span class="sr-only">Overview: </span>@Title</h1>
             <p class="health__detail">
-                @Detail
+                @(Detail + " ")
                 @if (_verdict.Level is HealthLevel.Attention or HealthLevel.Critical)
                 {
                     <a href="diagnostics">See all findings</a>

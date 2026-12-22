@@ -31,16 +31,4 @@ internal static class UiCss
         UiTone.Danger => "ui-badge--danger",
         _ => "ui-badge--neutral",
     };
-
-    /// <summary>Returns a CSS colour expression for a tone (a design token reference).</summary>
-    /// <param name="tone">The tone.</param>
-    /// <returns>A <c>var(--…)</c> expression.</returns>
-    public static string ToneColor(UiTone tone) => tone switch
-    {
-        UiTone.Accent => "var(--accent)",
-        UiTone.Ok => "var(--success)",
-        UiTone.Warn => "var(--warning)",
-        UiTone.Danger => "var(--danger)",
-        _ => "var(--text-muted)",
-    };
 }

@@ -3,9 +3,6 @@
 .history-table-wrap {
   max-width: 100%;
   overflow-x: auto;
-  background: var(--surface-1);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
 }
 
 .history-table {
@@ -48,7 +45,7 @@
   padding: 0;
   font: inherit;
   font-size: 0.8125rem;
-  color: var(--accent);
+  color: var(--accent-text);
   background: none;
   border: 0;
   cursor: pointer;

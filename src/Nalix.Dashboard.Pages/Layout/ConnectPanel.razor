@@ -1,14 +1,12 @@
 @inherits StoreComponent
 
 <div class="connect">
-    <div class="connect-shell">
-    <form class="connect-card" @onsubmit="ConnectAsync" @onsubmit:preventDefault>
-        <div class="connect-head">
-            <img class="connect-mark" src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="40" height="40" alt="" />
-            <h1>Nalix observability</h1>
-        </div>
-        <p class="connect-hint">Connect to a server running <span class="connect-code">UseObservability()</span>.</p>
-
+    <header class="connect-brand">
+        <img src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="72" height="72" alt="" />
+        <h1>See inside your<br />Nalix server</h1>
+        <p>Live measurements, straight from the process.</p>
+    </header>
+    <form class="connect-form" @onsubmit="ConnectAsync" @onsubmit:preventDefault>
         <div class="connect-grid">
             <UiField Label="Host" For="host" Class="span-2">
                 <UiTextInput Id="host" @bind-Value="_host" Placeholder="localhost" AutoComplete="url" />
@@ -37,16 +35,15 @@
         }
 
         <UiButton Type="submit" Variant="UiButtonVariant.Primary" Busy="@Busy" Class="connect-submit">
-            <UiIcon Name="plug" /> @(Busy ? StatusText : "Connect")
+            @(Busy ? StatusText : "Connect")
         </UiButton>
     </form>
-    <aside class="connect-aside" aria-label="Server setup">
-        <h2>Set up the server</h2>
+    <details class="connect-setup">
+        <summary><UiIcon Name="chevron-right" Size="16" />Set up the server</summary>
         <p>Add the Nalix.Observability extension and expose a WebSocket listener.</p>
         <pre class="connect-snippet"><code>@ServerSnippet</code></pre>
         <p>On first start the server writes its access key to <span class="connect-code">observability.private</span> in the configuration directory. The key opens reports only, nothing else.</p>
-    </aside>
-    </div>
+    </details>
 </div>
 
 @code {

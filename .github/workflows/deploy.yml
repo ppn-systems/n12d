@@ -90,6 +90,10 @@ jobs:
             exit 1
           fi
 
+          # The offline app needs its worker and an asset list that matches the bundle.
+          test -f "${pages_root}/service-worker-assets.js" || { echo "::error::Missing service-worker-assets.js."; exit 1; }
+          grep -q "importScripts" "${pages_root}/service-worker.js" || { echo "::error::The development service worker was published."; exit 1; }
+
           # Cloudflare Pages compresses assets (Brotli/gzip) at the edge automatically;
           # remove SDK pre-compressed sidecar files to keep the uploaded bundle clean.
           find "${pages_root}" -type f \( -name "*.br" -o -name "*.gz" \) -delete

@@ -4,7 +4,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 0 0 12px;
+  margin: 0 0 4px;
   padding: 0;
   list-style: none;
 }
@@ -119,4 +119,38 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.history-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.history-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.history-more > summary ::deep .ui-icon {
+  transition: transform 150ms ease;
+}
+
+.history-more[open] > summary ::deep .ui-icon {
+  transform: rotate(90deg);
+}
+
+/* Fingers: taller chips and rows. */
+@media (pointer: coarse) {
+  .history-chip {
+    height: 40px;
+    padding: 0 14px;
+  }
+
+  .history-metric {
+    min-height: 44px;
+  }
 }

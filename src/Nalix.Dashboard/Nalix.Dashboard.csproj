@@ -6,6 +6,8 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <BlazorWebAssemblyLoadAllGlobalizationData>false</BlazorWebAssemblyLoadAllGlobalizationData>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <!-- Lists every published file with its hash for wwwroot/service-worker.published.js. -->
+    <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 
@@ -20,6 +22,10 @@
     <TrimmerRootAssembly Include="Nalix.Dashboard.Transport" />
     <TrimmerRootAssembly Include="Nalix.Dashboard.Domain" />
     <TrimmerRootAssembly Include="Nalix.Observability.Contracts" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
   </ItemGroup>
 
   <ItemGroup>

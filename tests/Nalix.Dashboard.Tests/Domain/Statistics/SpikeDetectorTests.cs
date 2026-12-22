@@ -121,4 +121,19 @@ public sealed class SpikeDetectorTests
         Check.Equal(1, findings.Count);
         Check.Equal(times[46], findings[0].At);
     }
+
+    [Test]
+    public void Detect_TinyMoveFromAFlatBaseline_IsNotASpike()
+    {
+        // One queued item after a minute of none, and 0.89 % after a steady 0.88 %, are noise.
+        foreach ((double level, double sample) in new[] { (0d, 1d), (0.88, 0.89), (1000d, 1100d) })
+        {
+            double[] values = new double[60];
+            Array.Fill(values, level);
+            values[45] = sample;
+            List<DiagnosticFinding> findings = [];
+            new SpikeDetector().Detect("Test.Metric", SeriesFixtures.MakeTimes(60), values, findings);
+            Check.Equal(0, findings.Count);
+        }
+    }
 }

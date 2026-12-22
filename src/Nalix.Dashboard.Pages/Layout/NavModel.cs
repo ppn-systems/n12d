@@ -5,49 +5,55 @@ using Nalix.Dashboard.Domain.Reports;
 
 namespace Nalix.Dashboard.Pages.Layout;
 
-/// <summary>One destination in the rail.</summary>
+/// <summary>One page.</summary>
 /// <param name="Label">The label and page title.</param>
 /// <param name="Href">The relative URL.</param>
 /// <param name="Icon">The <c>UiIcon</c> name.</param>
 public sealed record NavPage(string Label, string Href, string Icon);
 
-/// <summary>A labelled group of destinations.</summary>
-/// <param name="Label">The heading, or <see langword="null"/> for none.</param>
-/// <param name="Pages">The destinations.</param>
-public sealed record NavGroup(string? Label, IReadOnlyList<NavPage> Pages);
+/// <summary>An area of the dashboard: one tab, holding the pages about one subject.</summary>
+/// <param name="Label">The tab label.</param>
+/// <param name="Icon">The <c>UiIcon</c> name.</param>
+/// <param name="Pages">The pages; the first one is where the tab leads at first.</param>
+public sealed record NavArea(string Label, string Icon, IReadOnlyList<NavPage> Pages);
 
 /// <summary>
-/// The navigation map: every page is one click away in the rail, grouped by what it is about.
+/// The navigation map: five areas, few enough for a phone's tab bar, each with its pages beside each other.
 /// </summary>
 public static class NavModel
 {
-    /// <summary>Gets the recordings page, which the rail marks while recording.</summary>
-    public static NavPage Recordings { get; } = new("Recordings", "recordings", "recordings");
+    /// <summary>Gets the area that holds the recordings, which is marked while recording.</summary>
+    public static NavArea Analysis { get; } = new("Analysis", "diagnostics",
+    [
+        new("History", "history", "clock"),
+        new("Diagnostics", "diagnostics", "diagnostics"),
+        new("Recordings", "recordings", "recordings"),
+        new("Event log", "log", "log"),
+    ]);
 
-    /// <summary>Gets the settings page, pinned to the bottom of the rail.</summary>
+    /// <summary>Gets the settings page, which belongs to no area.</summary>
     public static NavPage Settings { get; } = new("Settings", "settings", "settings");
 
-    /// <summary>Gets the groups in display order.</summary>
-    public static IReadOnlyList<NavGroup> Groups { get; } =
+    /// <summary>Gets the areas in display order.</summary>
+    public static IReadOnlyList<NavArea> Areas { get; } =
     [
-        new(null, [new("Overview", "", "overview")]),
-        new("Runtime", PAGES(Sections.Process, Sections.Tasks, Sections.Buffers, Sections.ObjectPools, Sections.Instances)),
-        new("Network", PAGES(Sections.Connections, Sections.Sessions, Sections.Dispatch, Sections.Listeners, Sections.Protocols)),
-        new("Protection", PAGES(Sections.ConnectionGuard, Sections.ConcurrencyGate, Sections.PolicyRateLimiter, Sections.TokenBucketLimiter)),
-        new("Analysis",
-        [
-            new("History", "history", "clock"),
-            new("Diagnostics", "diagnostics", "diagnostics"),
-            Recordings,
-            new("Event log", "log", "log"),
-        ]),
+        new("Overview", "overview", [new("Overview", "", "overview")]),
+        new("Runtime", "process", PAGES(Sections.Process, Sections.Tasks, Sections.Buffers, Sections.ObjectPools, Sections.Instances)),
+        new("Network", "connections", PAGES(Sections.Connections, Sections.Sessions, Sections.Dispatch, Sections.Listeners, Sections.Protocols)),
+        new("Protection", "connection-guard", PAGES(Sections.ConnectionGuard, Sections.ConcurrencyGate, Sections.PolicyRateLimiter, Sections.TokenBucketLimiter)),
+        Analysis,
     ];
+
+    /// <summary>Finds the area a page belongs to.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The area, or <see langword="null"/>.</returns>
+    public static NavArea? AreaOf(NavPage? page) => page is null ? null : Areas.FirstOrDefault(area => area.Pages.Contains(page));
 
     /// <summary>
     /// Finds the page for a relative URL (no leading slash, query allowed).
     /// </summary>
     /// <param name="relative">The URL relative to the app base.</param>
-    /// <returns>The page, or <see langword="null"/> when the URL is not in the rail.</returns>
+    /// <returns>The page, or <see langword="null"/> when the URL is not in the map.</returns>
     public static NavPage? Resolve(string relative)
     {
         string path = relative;
@@ -65,7 +71,7 @@ public static class NavModel
             path = SECTION_OF_QUERY(relative[(query + 1)..]) ?? path;
         }
 
-        return Groups.SelectMany(static g => g.Pages).Append(Settings)
+        return Areas.SelectMany(static area => area.Pages).Append(Settings)
             .FirstOrDefault(page => string.Equals(page.Href, path, StringComparison.OrdinalIgnoreCase));
     }
 

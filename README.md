@@ -13,6 +13,8 @@ extra HTTP endpoint, no agent, no metrics database.
   fields show up without a dashboard release. Click any number to chart its history.
 - **Diagnostics in the browser.** Rolling z-score spike detection and least-squares leak detection (with a
   Student-t p-value) run over the kept history.
+- **On a phone too.** Tab bar, touch-readable charts, light and dark. It installs to the home screen, and after the first
+  visit it opens from the device, also offline.
 - **Recordings.** Capture every metric of every sample and export a wide CSV.
 - **No third-party packages.** Only the Blazor WebAssembly runtime and the first-party `Nalix.SDK`. Controls,
   SVG charts, styling and statistics are written in this repository.

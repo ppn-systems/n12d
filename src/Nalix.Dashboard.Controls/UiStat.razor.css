@@ -47,11 +47,6 @@ button.uistat {
     background: currentColor;
 }
 
-.ui-tone--accent { color: var(--accent); }
-.ui-tone--success { color: var(--success); }
-.ui-tone--warning { color: var(--warning); }
-.ui-tone--danger { color: var(--danger); }
-
 /* A value and its unit stay on one line ("101.0 MiB"); narrow tiles shrink the type instead of wrapping. */
 .uistat__value {
     font-size: clamp(1.25rem, 1.05rem + 0.5vw, 1.625rem);
@@ -65,18 +60,6 @@ button.uistat {
     text-overflow: ellipsis;
 }
 
-.uistat__delta {
-    line-height: 1.2;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-secondary);
-}
-
-.uistat__delta--good { color: var(--success); }
-.uistat__delta--warning { color: color-mix(in srgb, var(--warning) 60%, var(--text-primary)); }
-.uistat__delta--bad { color: var(--danger); }
-
 .uistat__sub {
     line-height: 1.2;
     font-size: 0.8125rem;
@@ -85,22 +68,3 @@ button.uistat {
 
 .uistat__sub--warning { color: color-mix(in srgb, var(--warning) 60%, var(--text-primary)); }
 .uistat__sub--danger { color: var(--danger); }
-
-/* The sparkline bleeds to the tile's edges; the group clips it to the rounded corner. */
-.uistat__spark {
-    display: block;
-    align-self: stretch;
-    min-width: 0;
-    margin: auto calc(var(--uistat-x, 0px) * -1) calc(var(--uistat-y, 0px) * -1);
-    padding-top: 0.625rem;
-}
-
-/* Optional palette slot: a small swatch before the label ties the tile to its sparkline. */
-.uistat--slot .uistat__label::before {
-    content: "";
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    background: var(--uistat-c);
-}

@@ -12,14 +12,13 @@ public static class UiDecimator
     /// Keeps the lowest and highest sample of each bucket, so a one-sample spike is never lost.
     /// </summary>
     /// <param name="values">The values; non-finite ones are skipped.</param>
-    /// <param name="count">How many values to read.</param>
     /// <param name="maxPoints">The most indices to pick.</param>
     /// <param name="picked">Cleared, then receives ascending indices.</param>
-    public static void Pick(IReadOnlyList<double> values, int count, int maxPoints, List<int> picked)
+    public static void Pick(ReadOnlySpan<double> values, int maxPoints, List<int> picked)
     {
-        ArgumentNullException.ThrowIfNull(values);
         ArgumentNullException.ThrowIfNull(picked);
         picked.Clear();
+        int count = values.Length;
 
         if (count <= maxPoints)
         {

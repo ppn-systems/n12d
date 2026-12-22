@@ -1,0 +1,41 @@
+.nx-update {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 14px;
+}
+
+.nx-update > span {
+  flex: 1;
+}
+
+.nx-update button {
+  flex: none;
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.nx-update .nx-update__apply {
+  padding: 0 16px;
+  background: var(--accent-contrast);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nx-update .nx-update__later {
+  display: grid;
+  place-items: center;
+  width: 36px;
+}
+
+.nx-update button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

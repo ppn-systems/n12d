@@ -24,54 +24,59 @@
             </ul>
         }
 
-        <div class="history-filter">
-            <UiTextInput Value="@_filter" ValueChanged="OnFilter" Placeholder="Filter metrics" Monospace="true" AutoComplete="off" />
-        </div>
+        @* Closed once something is picked, so the charts come first. *@
+        <details class="history-more" open="@_openAtFirst">
+            <summary><UiIcon Name="chevron-right" Size="16" />Choose metrics</summary>
+            <div class="history-filter">
+                <UiTextInput Value="@_filter" ValueChanged="OnFilter" Placeholder="Filter metrics" Monospace="true" AutoComplete="off" />
+            </div>
 
-        <div class="history-list">
-            @if (Metrics.Count == 0)
-            {
-                <UiEmpty Title="No metrics recorded" Message="The server has not recorded any metric in the last 30 days." />
-            }
-            else if (_groups.Count == 0)
-            {
-                <p class="ui-muted">No metric matches the filter.</p>
-            }
-            else
-            {
-                <div class="history-groups">
-                    @foreach (IGrouping<string, string> group in _groups)
-                    {
-                        <section>
-                            <h4 class="history-group__title">@UiFormat.Humanize(group.Key)</h4>
-                            @foreach (string path in group)
-                            {
-                                bool selected = Selected.Contains(path);
-                                <button type="button"
-                                        class="history-metric @(selected ? "is-selected" : null)"
-                                        title="@path"
-                                        aria-pressed="@(selected ? "true" : "false")"
-                                        disabled="@(!selected && Selected.Count >= HistoryExplorer.MaxSelected)"
-                                        @onclick="() => OnToggle.InvokeAsync(path)">
-                                    <span class="history-metric__box" aria-hidden="true">
-                                        @if (selected)
-                                        {
-                                            <UiIcon Name="check" Size="12" />
-                                        }
-                                    </span>
-                                    <span class="history-metric__name ui-mono">@(path.Length > group.Key.Length ? path[(group.Key.Length + 1)..] : path)</span>
-                                </button>
-                            }
-                        </section>
-                    }
-                </div>
-            }
-        </div>
+            <div class="history-list">
+                @if (Metrics.Count == 0)
+                {
+                    <UiEmpty Title="No metrics recorded" Message="The server has not recorded any metric in the last 30 days." />
+                }
+                else if (_groups.Count == 0)
+                {
+                    <p class="ui-muted">No metric matches the filter.</p>
+                }
+                else
+                {
+                    <div class="history-groups">
+                        @foreach (IGrouping<string, string> group in _groups)
+                        {
+                            <section>
+                                <h4 class="history-group__title">@UiFormat.Humanize(group.Key)</h4>
+                                @foreach (string path in group)
+                                {
+                                    bool selected = Selected.Contains(path);
+                                    <button type="button"
+                                            class="history-metric @(selected ? "is-selected" : null)"
+                                            title="@path"
+                                            aria-pressed="@(selected ? "true" : "false")"
+                                            disabled="@(!selected && Selected.Count >= HistoryExplorer.MaxSelected)"
+                                            @onclick="() => OnToggle.InvokeAsync(path)">
+                                        <span class="history-metric__box" aria-hidden="true">
+                                            @if (selected)
+                                            {
+                                                <UiIcon Name="check" Size="12" />
+                                            }
+                                        </span>
+                                        <span class="history-metric__name ui-mono">@(path.Length > group.Key.Length ? path[(group.Key.Length + 1)..] : path)</span>
+                                    </button>
+                                }
+                            </section>
+                        }
+                    </div>
+                }
+            </div>
+        </details>
     }
 </UiCard>
 
 @code {
     private string _filter = string.Empty;
+    private bool _openAtFirst;
     private IReadOnlyList<string>? _grouped;
     private List<IGrouping<string, string>> _groups = [];
 
@@ -94,6 +99,7 @@
         if (!ReferenceEquals(_grouped, Metrics))
         {
             _grouped = Metrics;
+            _openAtFirst = Selected.Count == 0;
             Group();
         }
     }

@@ -15,7 +15,6 @@ else
                 <h1 class="ad-page__title">@Section.Title</h1>
                 <p class="ad-page__hint">@Section.Description</p>
             </div>
-            <span class="ui-spacer"></span>
             <UiButton Variant="UiButtonVariant.Secondary" OnClick="ToggleRaw"><UiIcon Name="@(_raw ? "overview" : "log")" /> @(_raw ? "Formatted" : "Raw JSON")</UiButton>
         </div>
 
@@ -29,18 +28,7 @@ else
         }
         else
         {
-            @if (HasHighlightSeries(Section.Key))
-            {
-                <UiStatGroup>
-                    @foreach ((string label, string path, int slot) in SectionHighlights.For(Section.Key))
-                    {
-                        if (Series(path) is { } series)
-                        {
-                            <UiStat Slot="@slot" Label="@label" Value="@Show(path)" Series="@series.Tail(120)" OnClick="@(() => Open(path))" />
-                        }
-                    }
-                </UiStatGroup>
-            }
+            <MetricLanes Label="@(Section.Title + " measurements")" Specs="@_lanes" />
 
             @if (IsTruncated(node))
             {
@@ -56,6 +44,7 @@ else
 }
 
 @code {
+    private LaneSpec[] _lanes = [];
     private bool _raw;
 
     /// <inheritdoc/>
@@ -71,21 +60,14 @@ else
 
     protected override RuntimeObservationTargets WatchedTargets => Section?.Target ?? RuntimeObservationTargets.NONE;
 
-    private void ToggleRaw() => _raw = !_raw;
-
-    private bool HasHighlightSeries(string sectionKey)
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
     {
-        IReadOnlyList<(string Label, string Path, int Slot)> highlights = SectionHighlights.For(sectionKey);
-        for (int i = 0; i < highlights.Count; i++)
-        {
-            if (Series(highlights[i].Path) is not null)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        base.OnParametersSet();
+        _lanes = Section is null ? [] : [.. SectionHighlights.For(Section.Key).Select(static highlight => new LaneSpec(highlight.Label, highlight.Path))];
     }
+
+    private void ToggleRaw() => _raw = !_raw;
 
     private static bool IsTruncated(ReportNode node) => node.Get("_truncated") is { Kind: ReportNodeKind.Boolean, Number: not 0 };
 

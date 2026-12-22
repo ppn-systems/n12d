@@ -1,49 +1,88 @@
-/* Topbar: which server, whether it is live, and the session actions. */
+/* The header: which server, whether it is live, and the session's actions. On wide screens the header element
+   dissolves into the shell's grid, so the areas sit between its two halves. */
 
-.nx-topbar {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky, 10);
+.nx-top {
+  grid-area: top;
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 56px;
-  padding: 0 22px;
-  flex-shrink: 0;
-  background: color-mix(in srgb, var(--surface-page) 88%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border-subtle);
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 4px max(12px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left));
 }
 
-.nx-topbar__title {
+.nx-top__home {
   display: flex;
-  flex: 1;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-
-.nx-topbar__endpoint {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: var(--mono);
-  font-size: 13px;
   color: var(--text-primary);
+  text-decoration: none;
 }
 
-.nx-topbar__actions {
+.nx-top__home:hover {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.nx-top__home img {
+  flex: none;
+  border-radius: 9px;
+}
+
+.nx-top__server {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nx-top__server small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.nx-top__tools {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  gap: 4px;
 }
 
-/* Overflow menu: secondary actions live here so the topbar stays short (AtmosOS user menu). */
+.nx-icon-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nx-icon-btn:hover,
+.nx-icon-btn[aria-expanded="true"] {
+  background: var(--surface-2);
+}
+
+.nx-icon-btn.is-recording {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* The menu: a dropdown, or a sheet from the bottom edge where a thumb is. */
+
 .nx-menuwrap {
   position: relative;
 }
@@ -51,55 +90,52 @@
 .nx-menu__backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--z-dropdown, 20);
+  z-index: var(--z-dropdown);
 }
 
 .nx-menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
-  z-index: calc(var(--z-dropdown, 20) + 1);
-  min-width: 232px;
-  padding: 6px;
+  z-index: calc(var(--z-dropdown) + 1);
+  min-width: 256px;
+  padding: 8px;
+  border-radius: 16px;
   background: var(--surface-3);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  box-shadow: 0 10px 30px rgb(16 24 40 / .14);
+  box-shadow: var(--shadow-lg);
+  animation: nx-menu-in 140ms ease-out;
 }
 
 .nx-menu__head {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px 10px;
-  border-bottom: 1px solid var(--border-subtle);
-  margin-bottom: 4px;
+  padding: 8px 12px 12px;
 }
 
 .nx-menu__label {
-  font-size: 12px;
   color: var(--text-secondary);
+  font-size: 13px;
 }
 
 .nx-menu__endpoint {
   font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
 .nx-menu__item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 8px 10px;
-  border: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -107,61 +143,88 @@
 
 .nx-menu__item:hover {
   background: var(--state-hover);
+  color: var(--text-primary);
+  text-decoration: none;
 }
 
-.nx-menu__item--danger {
+.nx-menu__item--danger,
+.nx-menu__item--danger:hover {
   color: var(--danger);
 }
 
 .nx-menu__sep {
   height: 1px;
-  margin: 4px 0;
+  margin: 6px 12px;
   background: var(--border-subtle);
 }
 
-.nx-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+@keyframes nx-menu-in {
+  from { opacity: 0; transform: translateY(-6px); }
 }
 
-.nx-icon-btn:hover {
-  background: var(--surface-2);
-  color: var(--text-primary);
-}
-
-.nx-icon-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring, 0 0 0 2px var(--accent));
-}
-
-.nx-icon-btn.is-recording {
-  color: var(--danger);
-  background: var(--danger-soft);
-  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
-}
-
-.nx-hamburger {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .nx-hamburger {
-    display: inline-flex;
+@media (min-width: 861px) {
+  .nx-top {
+    display: contents;
   }
 
-  .nx-topbar {
-    gap: 8px;
-    padding: 0 14px;
+  .nx-top__home {
+    grid-area: top;
+    padding: 12px 0 12px 24px;
+  }
+
+  .nx-top__tools {
+    grid-area: tools;
+    justify-self: end;
+    padding-right: 20px;
+  }
+
+  .nx-narrow {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .nx-wide {
+    display: none;
+  }
+
+  .nx-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .nx-menu__backdrop {
+    z-index: var(--z-modal);
+    background: var(--scrim);
+    animation: nx-fade 160ms ease-out;
+  }
+
+  .nx-menu {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: calc(var(--z-modal) + 1);
+    padding: 12px max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    border-radius: 24px 24px 0 0;
+    animation: nx-sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .nx-menu__item {
+    min-height: 52px;
+    font-size: 16px;
+  }
+}
+
+@keyframes nx-fade {
+  from { opacity: 0; }
+}
+
+@keyframes nx-sheet-in {
+  from { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-menu,
+  .nx-menu__backdrop {
+    animation: none;
   }
 }

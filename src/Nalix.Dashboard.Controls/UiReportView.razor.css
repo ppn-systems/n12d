@@ -31,11 +31,9 @@
 
 .ui-report--root > .ui-report__defs,
 .ui-report--root > .ui-report__section {
-    padding: 1rem 1.25rem;
+    padding: 1.25rem 1.5rem;
     background: var(--surface-1);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    border-radius: var(--radius-lg);
 }
 
 .ui-report__def {
@@ -81,7 +79,7 @@
 }
 
 .ui-report__link:hover {
-    color: var(--accent);
+    color: var(--accent-text);
     text-decoration-color: currentColor;
 }
 
@@ -210,4 +208,17 @@
 .ui-report--nested > .ui-report__defs .ui-report__value {
     font-size: 0.875rem;
     text-align: right;
+}
+
+@media (max-width: 520px) {
+    .ui-report--root > .ui-report__defs,
+    .ui-report--root > .ui-report__section {
+        padding: 1rem;
+    }
+}
+
+@media (pointer: coarse) {
+    .ui-report--nested > .ui-report__defs > .ui-report__def {
+        padding: 0.625rem 0;
+    }
 }

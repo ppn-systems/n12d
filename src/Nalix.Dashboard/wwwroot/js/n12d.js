@@ -1,4 +1,4 @@
-// The only JavaScript in the dashboard: browser storage, theme switching and file download.
+// Browser storage, theme switching and file download.
 window.n12d = {
   storage: {
     area(kind) { return kind === "session" ? window.sessionStorage : window.localStorage; },
@@ -9,10 +9,21 @@ window.n12d = {
   setTheme(theme) {
     if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
     else delete document.documentElement.dataset.theme;
+
+    this.paintBars();
+  },
+  paintBars() {
+    // The browser's own bars take the page colour, also when the theme was chosen here and not by the OS.
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--surface-page").trim();
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
   },
   isDark() {
     const theme = document.documentElement.dataset.theme;
     return theme ? theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  },
+  // Brings the current item of a sideways-scrolling strip into view.
+  reveal(strip) {
+    strip?.querySelector?.("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   },
   async download(fileName, contentType, streamRef) {
     const buffer = await streamRef.arrayBuffer();
@@ -26,3 +37,6 @@ window.n12d = {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 };
+
+// index.html applied the stored theme before first paint; the stylesheets are in by now.
+if (document.documentElement.dataset.theme) window.n12d.paintBars();

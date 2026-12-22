@@ -1,0 +1,30 @@
+/* MetricLanes: the panel around a strip of lanes. */
+
+.metric-lanes {
+  padding: 16px 24px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+
+.metric-lanes__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.metric-lanes__live {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .metric-lanes {
+    padding: 14px 16px 8px;
+  }
+}

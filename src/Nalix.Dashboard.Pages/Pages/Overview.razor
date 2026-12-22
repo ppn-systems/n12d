@@ -3,50 +3,43 @@
 
 <PageTitle>Overview · Nalix</PageTitle>
 
-<div class="ad-page__head">
-    <div>
-        <h1 class="ad-page__title">Overview</h1>
-        <p class="ad-page__hint overview-live">
-            <span class="nx-live-dot @(Store.IsPaused ? "is-paused" : null)" aria-hidden="true"></span>
-            @(Store.IsPaused ? "Paused" : $"Sampling every {UiFormat.Duration(Store.Settings.IntervalMs)}")
-        </p>
-    </div>
-    <div class="ad-page__head-acts" role="toolbar" aria-label="Chart window">
-        <UiSegmented Options="@ChartWindow.Options" Value="@_window" ValueChanged="SetWindow" />
-    </div>
-</div>
-
-<div class="nx-grid">
-    <div class="nx-cell nx-span-12"><HealthBand /></div>
-    <div class="nx-cell nx-span-12"><VitalSigns /></div>
-    <div class="nx-cell nx-span-6">
-        <MetricChart Title="CPU" Subtitle="Process CPU across all cores" Lines="@s_cpu" WindowSeconds="WindowSeconds" Formatter="@UiFormat.Percent" />
-    </div>
-    <div class="nx-cell nx-span-6">
-        <MetricChart Title="Memory" Subtitle="Working set and managed heap" Lines="@s_memory" WindowSeconds="WindowSeconds" Formatter="@UiFormat.Bytes" Binary="true" />
-    </div>
-    <div class="nx-cell nx-span-8">
-        <MetricChart Title="Network" Subtitle="Bytes per second across all connections" Lines="@s_network" WindowSeconds="WindowSeconds" Formatter="@BytesPerSecond" Binary="true" />
-    </div>
-    <div class="nx-cell nx-span-4">
-        <MetricChart Title="Dispatch" Subtitle="Queued packets and handlers in flight" Lines="@s_dispatch" WindowSeconds="WindowSeconds" />
-    </div>
-</div>
+<HealthHeadline />
+<MetricLanes Label="Server measurements" Specs="@_lanes" />
 
 @code {
-    private static readonly MetricChart.Line[] s_cpu = [new("CPU", MetricPaths.CpuPercent, 1)];
-    private static readonly MetricChart.Line[] s_memory = [new("Working set", "Process.WorkingSetBytes", 2), new("Managed heap", "Process.ManagedHeapBytes", 3)];
-    private static readonly MetricChart.Line[] s_network = [new("Ingress", "Connections.IngressBytesPerSecond", 1), new("Egress", "Connections.EgressBytesPerSecond", 2)];
-    private static readonly MetricChart.Line[] s_dispatch = [new("Queued", "Dispatch.TotalPackets", 6), new("Running", "Dispatch.PipelineMetrics.ActiveExecutions", 3)];
+    private LaneSpec[] _lanes = [];
 
-    private string _window = "300";
+    /// <summary>The panels follow the samples themselves; the page has nothing of its own to update.</summary>
+    protected override StoreChange RenderOn => StoreChange.None;
 
-    /// <summary>The panels follow the samples themselves; the page only shows the sampling state.</summary>
-    protected override StoreChange RenderOn => StoreChange.Settings;
-
-    private int WindowSeconds => int.Parse(_window, CultureInfo.InvariantCulture);
+    /// <inheritdoc/>
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _lanes =
+        [
+            new("CPU", MetricPaths.CpuPercent, UiFormat.Percent, Note: () => Show("Process.ProcessorCount") + " cores", Tone: CpuTone),
+            new("Memory", "Process.WorkingSetBytes", UiFormat.Bytes, "managed heap", "Process.ManagedHeapBytes"),
+            new("Allocation", MetricPaths.AllocationBytesPerSecond, BytesPerSecond, Note: () => $"{UiFormat.Number(Latest(MetricPaths.GcPerSecond))} GC/s, {Show("Process.GcPauseTimePercent")} paused"),
+            new("Thread pool", "Process.ThreadPoolThreads", UiFormat.Number, "queued", "Process.ThreadPoolPendingItems", Tone: QueueTone),
+            new("Connections", "Connections.TotalConnections", UiFormat.Number),
+            new("Traffic out", "Connections.EgressBytesPerSecond", BytesPerSecond, "in", "Connections.IngressBytesPerSecond"),
+            new("Dispatch queue", "Dispatch.TotalPackets", UiFormat.Number, "running", "Dispatch.PipelineMetrics.ActiveExecutions", DispatchNote, ErrorTone),
+        ];
+    }
 
     private static string BytesPerSecond(double value) => UiFormat.Bytes(value) + "/s";
 
-    private void SetWindow(string value) => _window = value;
+    private string DispatchNote() => $"avg {Show("Dispatch.PipelineMetrics.AverageTimeMs")}, {Show("Dispatch.PipelineMetrics.TotalErrors")} errors";
+
+    private UiTone CpuTone() => Latest(MetricPaths.CpuPercent) switch
+    {
+        >= 90 => UiTone.Danger,
+        >= 70 => UiTone.Warn,
+        _ => UiTone.Neutral,
+    };
+
+    private UiTone QueueTone() => Latest("Process.ThreadPoolPendingItems") > 100 ? UiTone.Warn : UiTone.Neutral;
+
+    private UiTone ErrorTone() => Latest("Dispatch.PipelineMetrics.TotalErrors") > 0 ? UiTone.Danger : UiTone.Neutral;
 }

@@ -1,24 +1,17 @@
 @inherits StoreComponent
 @inject IJSRuntime JS
 
-<header class="nx-topbar">
-    <button class="nx-icon-btn nx-hamburger" type="button" title="Menu" aria-label="Navigation"
-            aria-expanded="@(NavOpen ? "true" : "false")" @onclick="() => OnToggleNav.InvokeAsync()">
-        <UiIcon Name="menu" Size="20" />
-    </button>
-    <div class="nx-topbar__title" title="Connected server">
-        <UiIcon Name="plug" Size="16" />
-        <span class="nx-topbar__endpoint">@Store.Settings.Endpoint</span>
-    </div>
-    <div class="nx-topbar__actions">
+<header class="nx-top">
+    <a class="nx-top__home" href="" aria-label="Overview">
+        <img src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="36" height="36" alt="" />
+        <span class="nx-top__server" title="@Store.Settings.Endpoint">@Store.Settings.Endpoint.Host<small>port @Store.Settings.Endpoint.Port</small></span>
+    </a>
+    <div class="nx-top__tools">
         <StatusPill />
-        <button class="nx-icon-btn" type="button" title="@(Store.IsPaused ? "Resume sampling" : "Pause sampling")"
-                aria-label="@(Store.IsPaused ? "Resume sampling" : "Pause sampling")" @onclick="TogglePause">
+        <button class="nx-icon-btn" type="button" title="@PauseText" aria-label="@PauseText" @onclick="TogglePause">
             <UiIcon Name="@(Store.IsPaused ? "play" : "pause")" Size="18" />
         </button>
-        <button class="nx-icon-btn @(Store.Recorder.IsRecording ? "is-recording" : null)" type="button"
-                title="@(Store.Recorder.IsRecording ? "Stop recording" : "Start recording")"
-                aria-label="@(Store.Recorder.IsRecording ? "Stop recording" : "Start recording")" @onclick="ToggleRecording">
+        <button class="nx-icon-btn nx-wide @(Store.Recorder.IsRecording ? "is-recording" : null)" type="button" title="@RecordText" aria-label="@RecordText" @onclick="ToggleRecording">
             <UiIcon Name="@(Store.Recorder.IsRecording ? "stop" : "record")" Size="18" />
         </button>
         <div class="nx-menuwrap">
@@ -34,15 +27,18 @@
                         <span class="nx-menu__label">Connected to</span>
                         <span class="nx-menu__endpoint">@Store.Settings.Endpoint</span>
                     </div>
+                    <button class="nx-menu__item nx-narrow" role="menuitem" type="button" @onclick="ToggleRecording">
+                        <UiIcon Name="@(Store.Recorder.IsRecording ? "stop" : "record")" Size="18" />@RecordText
+                    </button>
                     <button class="nx-menu__item" role="menuitem" type="button" @onclick="ToggleTheme">
-                        <UiIcon Name="@(_isDark ? "sun" : "moon")" Size="16" />@(_isDark ? "Light theme" : "Dark theme")
+                        <UiIcon Name="@(_isDark ? "sun" : "moon")" Size="18" />@(_isDark ? "Light theme" : "Dark theme")
                     </button>
                     <a class="nx-menu__item" role="menuitem" href="settings" @onclick="CloseMenu">
-                        <UiIcon Name="settings" Size="16" />Settings
+                        <UiIcon Name="settings" Size="18" />Settings
                     </a>
                     <div class="nx-menu__sep"></div>
                     <button class="nx-menu__item nx-menu__item--danger" role="menuitem" type="button" @onclick="Disconnect">
-                        <UiIcon Name="unplug" Size="16" />Disconnect
+                        <UiIcon Name="unplug" Size="18" />Disconnect
                     </button>
                 </div>
             }
@@ -54,16 +50,12 @@
     private bool _menuOpen;
     private bool _isDark;
 
-    /// <summary>Gets or sets whether the navigation drawer is open (narrow screens only).</summary>
-    [Parameter]
-    public bool NavOpen { get; set; }
-
-    /// <summary>Raised when the menu button is pressed.</summary>
-    [Parameter]
-    public EventCallback OnToggleNav { get; set; }
-
     /// <inheritdoc/>
     protected override StoreChange RenderOn => StoreChange.Settings | StoreChange.Recording | StoreChange.Connection;
+
+    private string PauseText => Store.IsPaused ? "Resume sampling" : "Pause sampling";
+
+    private string RecordText => Store.Recorder.IsRecording ? "Stop recording" : "Start recording";
 
     private async Task ToggleMenu()
     {
@@ -82,6 +74,7 @@
 
     private void ToggleRecording()
     {
+        _menuOpen = false;
         if (Store.Recorder.IsRecording)
         {
             Store.StopRecording();

@@ -3,6 +3,9 @@
 
 html,
 body {
+  height: 100%;
+  overflow: hidden;           /* the shell scrolls inside itself (MainLayout.razor.css) */
+  overscroll-behavior: none;
   background: var(--surface-page);
 }
 
@@ -35,65 +38,63 @@ h1:focus {
   max-width: 72ch;
 }
 
-a {
-  color: var(--accent);
-}
-
-/* Boot splash: shown inside #app until Blazor renders the first screen. */
+/* Boot splash: shown inside #app until Blazor renders the first screen. Blazor publishes its download progress
+   as --blazor-load-percentage and --blazor-load-percentage-text on the root element. */
 
 .boot {
-  min-height: 100vh;
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 20px;
-  background: var(--surface-page);
+  gap: 24px;
+  height: 100vh;
+  height: 100dvh;
+  padding: 24px;
+  text-align: center;
 }
 
 .boot-mark {
-  display: block;
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  animation: boot-in 240ms ease-out both;
+  border-radius: 18px;
 }
 
 .boot-bar {
-  width: 160px;
-  height: 2px;
+  width: min(280px, 70vw);
+  height: 6px;
   overflow: hidden;
-  border-radius: 2px;
-  background: var(--border-subtle);
+  border-radius: 3px;
+  background: var(--surface-2);
 }
 
 .boot-bar span {
   display: block;
-  width: 40%;
+  width: var(--blazor-load-percentage, 0%);
   height: 100%;
+  border-radius: 3px;
   background: var(--accent);
-  animation: boot 1.1s ease-in-out infinite;
+  transition: width 160ms ease-out;
 }
 
-@keyframes boot {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(250%); }
+.boot-text {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
-@keyframes boot-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.boot-text::after {
+  content: " " var(--blazor-load-percentage-text, "0%");
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .boot-bar span {
-    width: 100%;
-    opacity: 0.4;
-    animation: none;
-  }
+/* Only a first visit downloads the app; later ones open it from this device. */
+.boot-first {
+  max-width: 34ch;
+  margin-top: -16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
 
-  .boot-mark {
-    animation: none;
-  }
+html[data-cached] .boot-first {
+  display: none;
 }
 
 /* Unhandled-error bar. Blazor shows it; the dismiss button is wired by the framework. */
@@ -105,9 +106,9 @@ a {
   right: 0;
   bottom: 0;
   z-index: var(--z-modal, 1000);
-  padding: 12px 44px;
-  background: var(--danger);
-  color: var(--accent-contrast);
+  padding: 12px 44px calc(12px + env(safe-area-inset-bottom));
+  background: #b91c1c;
+  color: #fff;
   font-size: 14px;
   text-align: center;
 }
@@ -140,7 +141,7 @@ a {
   background: color-mix(in srgb, currentColor 18%, transparent);
 }
 
-/* ── Page composition (AtmosOS dashboard pattern: toolbar, 12-column grid of cards) ── */
+/* Page composition: toolbar and a 12-column grid of panels. */
 
 .nx-toolbar {
   display: flex;
@@ -164,12 +165,10 @@ a {
   height: 8px;
   border-radius: 50%;
   background: var(--success);
-  box-shadow: 0 0 0 3px var(--success-soft);
 }
 
 .nx-live-dot.is-paused {
   background: var(--warning);
-  box-shadow: 0 0 0 3px var(--warning-soft);
 }
 
 .nx-grid {

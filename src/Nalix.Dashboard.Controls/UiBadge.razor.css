@@ -19,7 +19,7 @@
 }
 
 .ui-badge--accent {
-    background: var(--accent-soft);
+    background: var(--surface-2);
     color: var(--accent);
 }
 

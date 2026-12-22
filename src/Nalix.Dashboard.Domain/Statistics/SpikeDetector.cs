@@ -18,6 +18,11 @@ public sealed class SpikeDetector
 {
     private const int MaxFindingsPerCall = 20;
 
+    // The least spread a baseline is credited with: one unit (ms, percent, item) or 5% of its level. Without it a
+    // series that has not moved yet turns any change, such as one queued item, into an infinite score.
+    private const double MinSpread = 1.0;
+    private const double MinRelativeSpread = 0.05;
+
     private readonly int _window;
     private readonly double _threshold;
     private readonly int _minSamples;
@@ -104,15 +109,17 @@ public sealed class SpikeDetector
                 if (count >= _minSamples)
                 {
                     ReadOnlySpan<double> baseline = scratch.AsSpan(0, count);
-                    double z = SeriesMath.ZScore(baseline, value);
+                    double mean = SeriesMath.Mean(baseline);
+                    double deviation = SeriesMath.StandardDeviation(baseline);
+                    double z = (value - mean) / Math.Max(deviation, Math.Max(MinSpread, Math.Abs(mean) * MinRelativeSpread));
                     if (Math.Abs(z) >= _threshold)
                     {
                         spike = true;
                         current = new Candidate(
                             times[i],
                             value,
-                            SeriesMath.Mean(baseline),
-                            SeriesMath.StandardDeviation(baseline),
+                            mean,
+                            deviation,
                             z);
                     }
                 }
@@ -152,9 +159,7 @@ public sealed class SpikeDetector
     {
         double absZ = Math.Abs(spike.Z);
         FindingSeverity severity = absZ >= 2.0 * threshold ? FindingSeverity.Critical : FindingSeverity.Warning;
-        string zText = absZ == SeriesMath.InfiniteZScore
-            ? "inf"
-            : spike.Z.ToString("0.0", CultureInfo.InvariantCulture);
+        string zText = spike.Z.ToString("0.0", CultureInfo.InvariantCulture);
 
         string message = string.Format(
             CultureInfo.InvariantCulture,

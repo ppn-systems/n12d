@@ -1,0 +1,60 @@
+/* PageStrip: quiet tabs; the current page is underlined on the page's own ground. */
+
+.nx-strip {
+  grid-area: strip;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  padding: 0 max(12px, calc((100vw - var(--nx-page-width)) / 2 + 12px));
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.nx-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.nx-strip__page {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  scroll-snap-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nx-strip__page:hover {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.nx-strip__page:focus-visible {
+  outline-offset: -3px;
+}
+
+.nx-strip__page.is-active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nx-strip__page.is-active::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}

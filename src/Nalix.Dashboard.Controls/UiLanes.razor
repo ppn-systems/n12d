@@ -1,0 +1,144 @@
+@using Nalix.Dashboard.Controls.Charting
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* A recorder strip: every measurement in its own lane over one time axis, with one guide line through all of
+   them, so what moved together is seen together. Pointing reads every lane at that moment. *@
+<figure class="uilanes @Class" @ref="_root" aria-label="@AriaLabel">
+    @for (int i = 0; i < Lanes.Count; i++)
+    {
+        UiLane lane = Lanes[i];
+        Drawn drawn = _drawn[i];
+        <div class="uilanes__lane @(drawn.Top.Length == 0 ? "is-idle" : null)" @key="lane.Label">
+            <a class="uilanes__head" href="@lane.Href">
+                <span class="uilanes__label">
+                    @if (lane.Tone != UiTone.Neutral)
+                    {
+                        <span class="uilanes__tone @UiCss.ToneClass(lane.Tone)" aria-hidden="true"></span>
+                    }
+                    @lane.Label
+                </span>
+                <span class="uilanes__value">@Reading(lane, 0)</span>
+                <span class="uilanes__note">@for (int s = 1; s < lane.Series.Count; s++)
+                    {
+                        <span class="uilanes__second">
+                            <span class="uilanes__swatch" style="background: @lane.Series[s].Color" aria-hidden="true"></span>
+                            @lane.Series[s].Name <b>@Reading(lane, s)</b>
+                        </span>
+                    }@lane.Note</span>
+            </a>
+            <div class="uilanes__plot" data-plot tabindex="0" role="img" aria-label="@(lane.Label + " over time")">
+                <svg viewBox="0 0 @UiTracer.Size @UiTracer.Size" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                    <polygon points="@drawn.Area" style="fill: @lane.Series[0].Color" />
+                    @for (int s = lane.Series.Count - 1; s >= 0; s--)
+                    {
+                        <polyline points="@drawn.Lines[s]" style="stroke: @lane.Series[s].Color" vector-effect="non-scaling-stroke" />
+                    }
+                </svg>
+                <span class="uilanes__guide" aria-hidden="true"></span>
+            </div>
+            <span class="uilanes__scale" aria-hidden="true">@drawn.Top</span>
+        </div>
+    }
+    <div class="uilanes__axis" aria-hidden="true">
+        <span>@UiFormat.Time(Start)</span>
+        <span class="uilanes__now">@(_pointed is { } time ? UiFormat.Time(time) : null)</span>
+        <span>@UiFormat.Time(End)</span>
+    </div>
+</figure>
+
+@code {
+    // A lane is short and at most about 1000 px wide: more points cannot be seen.
+    private const int MaxPoints = 160;
+
+    private readonly UiTracer _tracer = new();
+    private Drawn[] _drawn = [];
+    private ElementReference _root;
+    private UiPlotPointer? _pointer;
+    private long? _pointed;
+
+    private readonly record struct Drawn(string[] Lines, string Area, string Top);
+
+    /// <summary>Gets or sets the lanes, top to bottom. Each has at least one series.</summary>
+    [EditorRequired]
+    [Parameter]
+    public IReadOnlyList<UiLane> Lanes { get; set; } = [];
+
+    /// <summary>Gets or sets the time at the left edge, Unix milliseconds.</summary>
+    [Parameter] public long Start { get; set; }
+
+    /// <summary>Gets or sets the time at the right edge, Unix milliseconds.</summary>
+    [Parameter] public long End { get; set; }
+
+    /// <summary>Gets or sets the accessible name.</summary>
+    [Parameter] public string AriaLabel { get; set; } = "Measurements";
+
+    /// <summary>Gets or sets extra CSS classes for the root element.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync() => _pointer?.DisposeAsync() ?? ValueTask.CompletedTask;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (_drawn.Length != Lanes.Count)
+        {
+            _drawn = new Drawn[Lanes.Count];
+        }
+
+        for (int i = 0; i < _drawn.Length; i++)
+        {
+            _drawn[i] = Draw(Lanes[i]);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _pointer = new UiPlotPointer(JS, Point);
+            await _pointer.AttachAsync(_root);
+        }
+    }
+
+    private Drawn Draw(UiLane lane)
+    {
+        double min = double.PositiveInfinity;
+        double max = double.NegativeInfinity;
+        foreach (UiChartSeries series in lane.Series)
+        {
+            series.Extend(ref min, ref max);
+        }
+
+        string[] lines = new string[lane.Series.Count];
+        if (max < min)
+        {
+            return new Drawn(lines, string.Empty, string.Empty);
+        }
+
+        UiAxis axis = UiAxis.Fit(min, max, 1, lane.Binary);
+        string area = string.Empty;
+        for (int s = 0; s < lines.Length; s++)
+        {
+            (lines[s], string under) = _tracer.Trace(lane.Series[s].Times.Span, lane.Series[s].Values.Span, Start, End, axis, MaxPoints);
+            area = s == 0 ? under : area;
+        }
+
+        // A lane that only ever read zero has no scale worth printing.
+        return new Drawn(lines, area, max > 0 || min < 0 ? lane.Formatter(axis.High) : string.Empty);
+    }
+
+    private void Point(double? fraction)
+    {
+        _pointed = fraction is { } f ? Start + (long)(f * (End - Start)) : null;
+        StateHasChanged();
+    }
+
+    private string Reading(UiLane lane, int series)
+    {
+        double value = _pointed is { } time ? lane.Series[series].At(time) : lane.Series[series].Latest;
+        return double.IsFinite(value) ? lane.Formatter(value) : UiFormat.Dash;
+    }
+}
