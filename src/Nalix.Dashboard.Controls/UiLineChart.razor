@@ -33,11 +33,11 @@
                 <svg class="uilc__svg" viewBox="0 0 @UiTracer.Size @UiTracer.Size" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                     @for (int s = 0; s < Series.Count; s++)
                     {
-                        <polygon class="uilc__area" points="@_traces[s].Area" style="fill: @Series[s].Color" />
+                        <path class="uilc__area" d="@_traces[s].Area" style="fill: @Series[s].Color" />
                     }
                     @for (int s = 0; s < Series.Count; s++)
                     {
-                        <polyline class="uilc__line" points="@_traces[s].Line" style="stroke: @Series[s].Color" vector-effect="non-scaling-stroke" />
+                        <path class="uilc__line" d="@_traces[s].Line" style="stroke: @Series[s].Color" vector-effect="non-scaling-stroke" />
                     }
                     @foreach (UiChartLimit limit in Limits)
                     {
@@ -150,7 +150,7 @@
 
         for (int s = 0; s < _traces.Length; s++)
         {
-            _traces[s] = _tracer.Trace(Series[s].Times.Span, Series[s].Values.Span, _start, _end, _axis, MaxPoints);
+            _traces[s] = _tracer.Trace(Series[s].Times.Span, Series[s].Values.Span, _start, _end, _axis, MaxPoints, Series[s].Breaks.Span);
         }
     }
 

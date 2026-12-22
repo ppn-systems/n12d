@@ -26,14 +26,17 @@
                             <span class="uilanes__swatch" style="background: @lane.Series[s].Color" aria-hidden="true"></span>
                             @lane.Series[s].Name <b>@Reading(lane, s)</b>
                         </span>
-                    }@lane.Note</span>
+                    }@foreach (UiFact fact in lane.Facts)
+                    {
+                        <span class="@(fact.IsNotable ? "ui-notable" : null)">@fact.Text</span>
+                    }</span>
             </a>
             <div class="uilanes__plot" data-plot tabindex="0" role="img" aria-label="@L["OverTime", lane.Label]">
                 <svg viewBox="0 0 @UiTracer.Size @UiTracer.Size" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                    <polygon points="@drawn.Area" style="fill: @lane.Series[0].Color" />
+                    <path class="uilanes__area" d="@drawn.Area" style="fill: @lane.Series[0].Color" />
                     @for (int s = lane.Series.Count - 1; s >= 0; s--)
                     {
-                        <polyline points="@drawn.Lines[s]" style="stroke: @lane.Series[s].Color" vector-effect="non-scaling-stroke" />
+                        <path class="uilanes__line" d="@drawn.Lines[s]" style="stroke: @lane.Series[s].Color" vector-effect="non-scaling-stroke" />
                     }
                 </svg>
                 <span class="uilanes__guide" aria-hidden="true"></span>
@@ -123,7 +126,7 @@
         string area = string.Empty;
         for (int s = 0; s < lines.Length; s++)
         {
-            (lines[s], string under) = _tracer.Trace(lane.Series[s].Times.Span, lane.Series[s].Values.Span, Start, End, axis, MaxPoints);
+            (lines[s], string under) = _tracer.Trace(lane.Series[s].Times.Span, lane.Series[s].Values.Span, Start, End, axis, MaxPoints, lane.Series[s].Breaks.Span);
             area = s == 0 ? under : area;
         }
 

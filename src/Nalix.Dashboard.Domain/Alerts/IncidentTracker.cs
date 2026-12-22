@@ -2,94 +2,59 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Domain.Diagnostics;
-using Nalix.Dashboard.Domain.Metrics;
 using Nalix.Dashboard.Domain.Notices;
 
 namespace Nalix.Dashboard.Domain.Alerts;
 
 /// <summary>
-/// Decides which findings are news: one incident per problem that lasts, however often the analysis finds it again.
+/// Decides which findings are news: one incident per problem, however often the analysis finds it again.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The analysis looks at the whole kept history each time, so it repeats old findings. A metric is a candidate when it has a
-/// recent critical finding that is newer than anything known about it, and has been quiet for the cool-down. It is
-/// news when the next analysis still sees the problem; a burst that is over by then is dropped.
+/// The analysis already sees to it that a critical finding is about something that lasts or keeps coming back. It looks at the
+/// whole kept history each time, so it also repeats what is over. A metric is news when it has a critical finding that was
+/// seen since the last analysis, and it had none for the cool-down before.
 /// </para>
-/// <para>Sample times are the only clock, so a pass that comes late judges like one that comes in time.</para>
+/// <para>
+/// <see cref="DiagnosticFinding.Since"/> cannot tell incidents apart here: it moves on once the start of a long one has left the
+/// kept history. Sample times are the only clock, so a pass that comes late judges like one that comes in time.
+/// </para>
 /// </remarks>
-/// <param name="coolDown">How long a metric must be free of new critical findings before the next one is a new incident.</param>
-/// <param name="recent">How old a finding may be.</param>
-public sealed class IncidentTracker(TimeSpan coolDown, TimeSpan recent)
+/// <param name="coolDown">How long a metric must be free of critical findings before the next one is a new incident.</param>
+public sealed class IncidentTracker(TimeSpan coolDown)
 {
-    // The time of the latest finding of each metric that was told or seen.
+    // When each metric was last seen in a critical state.
     private readonly Dictionary<string, long> _known = new(StringComparer.Ordinal);
-    private Dictionary<string, DiagnosticFinding> _candidates = new(StringComparer.Ordinal);
     private long? _judgedUpTo;
 
     /// <summary>
     /// Takes note of the current findings.
     /// </summary>
     /// <param name="findings">The findings of one analysis, of any kind.</param>
-    /// <param name="history">The samples that were analysed.</param>
     /// <param name="sampledAt">The time of the latest analysed sample.</param>
     /// <param name="isSeen">Whether the user is looking, so that nothing in it is news later.</param>
     /// <returns>The finding of each new incident. Nothing on the first call, which only learns what is old.</returns>
-    public IReadOnlyList<DiagnosticFinding> Observe(
-        IReadOnlyList<DiagnosticFinding> findings, MetricHistory history, long sampledAt, bool isSeen = false)
+    public IReadOnlyList<DiagnosticFinding> Observe(IReadOnlyList<DiagnosticFinding> findings, long sampledAt, bool isSeen = false)
     {
         ArgumentNullException.ThrowIfNull(findings);
-        ArgumentNullException.ThrowIfNull(history);
-        if (sampledAt == _judgedUpTo && !isSeen)
-        {
-            // The same samples again are no second opinion.
-            return [];
-        }
-
-        Dictionary<string, DiagnosticFinding> current = NEWEST(findings, sampledAt);
         bool learns = isSeen || _judgedUpTo is null;
-        _judgedUpTo = sampledAt;
-        if (learns)
-        {
-            _candidates.Clear();
-            foreach (DiagnosticFinding finding in current.Values)
-            {
-                _known[finding.Metric] = finding.At;
-            }
-
-            return [];
-        }
-
         List<DiagnosticFinding> incidents = [];
-        Dictionary<string, DiagnosticFinding> candidates = new(StringComparer.Ordinal);
-        foreach (DiagnosticFinding candidate in _candidates.Values)
+        foreach (DiagnosticFinding finding in findings)
         {
-            _ = current.TryGetValue(candidate.Metric, out DiagnosticFinding? again);
-            bool lasts = candidate.Kind == FindingKind.Spike
-                ? SpikePersistence.IsOngoing(candidate, history)
-                : again is { Kind: not FindingKind.Spike };
-            if (lasts)
+            if (finding.Severity != FindingSeverity.Critical || IS_OVER(finding) || finding.At <= _judgedUpTo)
             {
-                DiagnosticFinding incident = again ?? candidate;
-                incidents.Add(incident);
-                _known[incident.Metric] = incident.At;
-                _ = current.Remove(incident.Metric);
+                continue;
+            }
+
+            bool known = _known.TryGetValue(finding.Metric, out long last);
+            _known[finding.Metric] = Math.Max(last, finding.At);
+            if (!learns && (!known || finding.At - last >= coolDown.TotalMilliseconds))
+            {
+                incidents.Add(finding);
             }
         }
 
-        foreach (DiagnosticFinding finding in current.Values)
-        {
-            if (_known.TryGetValue(finding.Metric, out long last) && finding.At - last < coolDown.TotalMilliseconds)
-            {
-                _known[finding.Metric] = finding.At;
-            }
-            else
-            {
-                candidates.Add(finding.Metric, finding);
-            }
-        }
-
-        _candidates = candidates;
+        _judgedUpTo = sampledAt;
         return incidents;
     }
 
@@ -97,32 +62,9 @@ public sealed class IncidentTracker(TimeSpan coolDown, TimeSpan recent)
     public void Reset()
     {
         _known.Clear();
-        _candidates.Clear();
         _judgedUpTo = null;
     }
 
-    // The latest finding of each metric that could be news.
-    private Dictionary<string, DiagnosticFinding> NEWEST(IReadOnlyList<DiagnosticFinding> findings, long sampledAt)
-    {
-        Dictionary<string, DiagnosticFinding> newest = new(StringComparer.Ordinal);
-        foreach (DiagnosticFinding finding in findings)
-        {
-            if (finding.Severity == FindingSeverity.Critical && !IS_OVER(finding) && !IS_OLD(finding, sampledAt)
-                && (!newest.TryGetValue(finding.Metric, out DiagnosticFinding? other) || other.At < finding.At))
-            {
-                newest[finding.Metric] = finding;
-            }
-        }
-
-        return newest;
-    }
-
+    // A breached limit is still reported for a while after it ended.
     private static bool IS_OVER(DiagnosticFinding finding) => finding.Message.Code is NoticeCode.WasAboveLimit or NoticeCode.WasBelowLimit;
-
-    // A spike is one moment, judged by the first analysis that saw it. When its baseline has left the kept history it can
-    // look worse than it did then, which is not news.
-    private bool IS_OLD(DiagnosticFinding finding, long sampledAt)
-        => sampledAt - finding.At > recent.TotalMilliseconds
-            || (_known.TryGetValue(finding.Metric, out long last) && finding.At <= last)
-            || (finding.Kind == FindingKind.Spike && finding.At <= _judgedUpTo);
 }

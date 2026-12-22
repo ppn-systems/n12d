@@ -106,7 +106,7 @@
   <data name="Over_TrafficIn" xml:space="preserve"><value>nhận</value></data>
   <data name="Over_Dispatch" xml:space="preserve"><value>Hàng đợi</value></data>
   <data name="Over_Running" xml:space="preserve"><value>đang chạy</value></data>
-  <data name="Over_DispatchNote" xml:space="preserve"><value>TB {0}, {1} lỗi</value></data>
+  <data name="Over_Errors" xml:space="preserve"><value>{0} lỗi</value></data>
 
   <data name="Hea_Label" xml:space="preserve"><value>Tình trạng server</value></data>
   <data name="Hea_All" xml:space="preserve"><value>Xem tất cả</value></data>
@@ -115,7 +115,7 @@
   <data name="Hea_Runtime" xml:space="preserve"><value>Runtime</value></data>
   <data name="Hea_System" xml:space="preserve"><value>Hệ điều hành</value></data>
   <data name="Hea_Healthy" xml:space="preserve"><value>Ổn định</value></data>
-  <data name="Hea_HealthyText" xml:space="preserve"><value>Không thấy đột biến hay rò rỉ trong các mẫu gần đây.</value></data>
+  <data name="Hea_HealthyText" xml:space="preserve"><value>Không quá tải kéo dài, không lỗi lặp lại, không rò rỉ.</value></data>
   <data name="Hea_Warning" xml:space="preserve"><value>1 cảnh báo</value></data>
   <data name="Hea_Warnings" xml:space="preserve"><value>{0} cảnh báo</value></data>
   <data name="Hea_Critical" xml:space="preserve"><value>1 vấn đề nghiêm trọng</value></data>
@@ -126,6 +126,17 @@
   <data name="Win_Every" xml:space="preserve"><value>Mỗi {0}</value></data>
   <data name="Win_Minutes" xml:space="preserve"><value>{0} ph</value></data>
   <data name="Win_All" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="Unit_PerMinute" xml:space="preserve"><value>{0}/phút</value></data>
+  <data name="Unit_Total" xml:space="preserve"><value>tổng {0}</value></data>
+  <data name="Beside_Average" xml:space="preserve"><value>TB {0}</value></data>
+  <data name="ShareOf_TotalConsumesAttempted" xml:space="preserve"><value>{0} số lần thử</value></data>
+  <data name="ShareOf_TotalStoresAttempted" xml:space="preserve"><value>{0} số lần lưu</value></data>
+  <data name="ShareOf_TotalAttempts" xml:space="preserve"><value>{0} số lần thử</value></data>
+  <data name="ShareOf_TotalExecutions" xml:space="preserve"><value>{0} số gói tin</value></data>
+  <data name="ShareOf_TotalMessages" xml:space="preserve"><value>{0} số tin</value></data>
+  <data name="ShareOf_DatagramsReceived" xml:space="preserve"><value>{0} số datagram</value></data>
+  <data name="ShareOf_TotalInvoked" xml:space="preserve"><value>{0} số callback</value></data>
+  <data name="ShareOf_TotalGetOperations" xml:space="preserve"><value>{0} số lượt lấy</value></data>
 
   <data name="Severity_Info" xml:space="preserve"><value>Thông tin</value></data>
   <data name="Severity_Warning" xml:space="preserve"><value>Cảnh báo</value></data>
@@ -196,15 +207,20 @@
   <data name="Sec_Unregistered" xml:space="preserve"><value>Server chưa bật thành phần này, hoặc nó chưa có báo cáo.</value></data>
   <data name="Sec_Measurements" xml:space="preserve"><value>Số liệu {0}</value></data>
   <data name="Sec_Truncated" xml:space="preserve"><value>Danh sách dài đã được cắt bớt cho vừa một phản hồi. Các tổng ở trên vẫn đúng; mở JSON gốc để xem dữ liệu đã gửi.</value></data>
+  <data name="Sec_UnhealthyPools" xml:space="preserve"><value>Các pool này thường xuyên cạn nên phải tạo object mới thay vì dùng lại: {0}</value></data>
 
-  <data name="Diag_Hint" xml:space="preserve"><value>Phát hiện đột biến và rò rỉ từ các mẫu gần đây, phân tích ngay trong trình duyệt.</value></data>
+  <data name="Diag_Hint" xml:space="preserve"><value>Tìm tình trạng quá tải kéo dài, lỗi lặp lại và rò rỉ từ các mẫu gần đây, ngay trong trình duyệt. Đột biến ngắn chỉ để tham khảo.</value></data>
   <data name="Diag_Analyze" xml:space="preserve"><value>Phân tích ngay</value></data>
   <data name="Diag_Window" xml:space="preserve"><value>Khoảng dữ liệu</value></data>
   <data name="Diag_Tracked" xml:space="preserve"><value>theo dõi {0} chỉ số</value></data>
   <data name="Diag_Findings" xml:space="preserve"><value>Phát hiện</value></data>
+  <data name="Diag_Earlier" xml:space="preserve"><value>Trước đó</value></data>
+  <data name="Diag_EarlierCount" xml:space="preserve"><value>{0} trước đó</value></data>
+  <data name="Diag_NothingNow" xml:space="preserve"><value>2 phút gần đây không có gì.</value></data>
+  <data name="Find_Since" xml:space="preserve"><value>từ {0}</value></data>
   <data name="Diag_Analyzed" xml:space="preserve"><value>Phân tích lúc {0}; tự làm mới sau vài giây khi trang đang mở.</value></data>
   <data name="Diag_Clear" xml:space="preserve"><value>Không có vấn đề</value></data>
-  <data name="Diag_ClearText" xml:space="preserve"><value>Không thấy gì bất thường. Cần khoảng 30 mẫu để thấy đột biến và 2 phút để thấy rò rỉ.</value></data>
+  <data name="Diag_ClearText" xml:space="preserve"><value>Không thấy gì bất thường. Cần khoảng 30 giây để nhận ra quá tải và 3 phút để nhận ra rò rỉ.</value></data>
 
   <data name="Met_None" xml:space="preserve"><value>Chưa chọn chỉ số</value></data>
   <data name="Met_NoneText" xml:space="preserve"><value>Bấm vào một con số trong báo cáo để vẽ biểu đồ ở đây.</value></data>
@@ -214,9 +230,11 @@
   <data name="Met_Max" xml:space="preserve"><value>Lớn nhất</value></data>
   <data name="Met_Average" xml:space="preserve"><value>Trung bình</value></data>
   <data name="Met_Change" xml:space="preserve"><value>Thay đổi</value></data>
+  <data name="Met_Rate" xml:space="preserve"><value>Tốc độ</value></data>
+  <data name="Met_Total" xml:space="preserve"><value>Tổng</value></data>
   <data name="Met_ChangeHint" xml:space="preserve"><value>trong khoảng đang giữ</value></data>
   <data name="Met_Anomalies" xml:space="preserve"><value>Bất thường</value></data>
-  <data name="Met_AnomaliesHint" xml:space="preserve"><value>Đột biến theo z-score trượt và xu hướng theo bình phương tối thiểu.</value></data>
+  <data name="Met_AnomaliesHint" xml:space="preserve"><value>Các đợt tăng vọt và đà tăng kéo dài của chỉ số này.</value></data>
   <data name="Met_Clear" xml:space="preserve"><value>Không có gì bất thường trong khoảng đang giữ.</value></data>
 
   <data name="His_Hint" xml:space="preserve"><value>Chỉ số server đã ghi lại trong những ngày gần đây.</value></data>
@@ -275,8 +293,13 @@
   <data name="Notice_HistoryRefused" xml:space="preserve"><value>Không đọc được lịch sử ({0}).</value></data>
   <data name="Notice_RangeIncomplete" xml:space="preserve"><value>Nhập cả thời điểm bắt đầu và kết thúc.</value></data>
   <data name="Notice_RangeReversed" xml:space="preserve"><value>Thời điểm kết thúc phải sau thời điểm bắt đầu.</value></data>
-  <data name="Notice_Spike" xml:space="preserve"><value>Đột biến: {0} so với mức nền {1} ± {2} (z = {3})</value></data>
-  <data name="Notice_Rising" xml:space="preserve"><value>Tăng {0}/phút trong {1} phút (R² {2}, p {3})</value></data>
+  <data name="Notice_Spike" xml:space="preserve"><value>Đỉnh {0}, bình thường {1}</value></data>
+  <data name="Notice_Rising" xml:space="preserve"><value>Tăng {0}/phút trong {1} phút</value></data>
+  <data name="Notice_StaysHigh" xml:space="preserve"><value>Trung bình {0} suốt {1}, bình thường {2}</value></data>
+  <data name="Notice_AlwaysHigh" xml:space="preserve"><value>Trung bình {0} suốt {1}</value></data>
+  <data name="Notice_Fell" xml:space="preserve"><value>Giảm còn {0}, bình thường {1}</value></data>
+  <data name="Notice_Recurring" xml:space="preserve"><value>{0} lần trong {1}</value></data>
+  <data name="Notice_Occurred" xml:space="preserve"><value>{0} lần trong thời gian ngắn</value></data>
   <data name="Notice_AboveLimit" xml:space="preserve"><value>{0}, vượt ngưỡng {1} suốt {2} qua</value></data>
   <data name="Notice_BelowLimit" xml:space="preserve"><value>{0}, dưới ngưỡng {1} suốt {2} qua</value></data>
   <data name="Notice_WasAboveLimit" xml:space="preserve"><value>Đã vượt ngưỡng {1} trong {2}, cao nhất {0}</value></data>
@@ -337,13 +360,13 @@
   <data name="Lane_Process.CpuPercent" xml:space="preserve"><value>CPU</value></data>
   <data name="Lane_Process.WorkingSetBytes" xml:space="preserve"><value>Working set</value></data>
   <data name="Lane_Process.ManagedHeapBytes" xml:space="preserve"><value>Managed heap</value></data>
-  <data name="Lane_Process.AllocationBytesPerSecond" xml:space="preserve"><value>Tốc độ cấp phát</value></data>
+  <data name="Lane_Process.AllocationBytesPerSecond" xml:space="preserve"><value>Cấp phát</value></data>
   <data name="Lane_Process.ThreadPoolThreads" xml:space="preserve"><value>Luồng thread pool</value></data>
   <data name="Lane_Process.LockContentions" xml:space="preserve"><value>Tranh chấp khoá</value></data>
-  <data name="Lane_Dispatch.TotalPackets" xml:space="preserve"><value>Gói tin</value></data>
+  <data name="Lane_Dispatch.TotalPackets" xml:space="preserve"><value>Gói tin đang chờ</value></data>
   <data name="Lane_Dispatch.ReadyConnections" xml:space="preserve"><value>Kết nối sẵn sàng</value></data>
   <data name="Lane_Dispatch.PipelineMetrics.ActiveExecutions" xml:space="preserve"><value>Đang chạy</value></data>
-  <data name="Lane_Dispatch.PipelineMetrics.AverageTimeMs" xml:space="preserve"><value>Thời gian TB</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.TotalExecutions" xml:space="preserve"><value>Gói tin đã xử lý</value></data>
   <data name="Lane_Dispatch.PipelineMetrics.TotalErrors" xml:space="preserve"><value>Lỗi</value></data>
   <data name="Lane_Dispatch.PipelineMetrics.TotalDropped" xml:space="preserve"><value>Bị bỏ</value></data>
   <data name="Lane_Connections.TotalConnections" xml:space="preserve"><value>Kết nối</value></data>
@@ -359,19 +382,18 @@
   <data name="Lane_Tasks.Process.Threads" xml:space="preserve"><value>Luồng</value></data>
   <data name="Lane_Tasks.Process.Handles" xml:space="preserve"><value>Handle</value></data>
   <data name="Lane_Sessions.TotalStoresAttempted" xml:space="preserve"><value>Lần lưu</value></data>
-  <data name="Lane_Sessions.TotalStoresSucceeded" xml:space="preserve"><value>Lưu thành công</value></data>
   <data name="Lane_Sessions.TotalStoresFailed" xml:space="preserve"><value>Lưu thất bại</value></data>
-  <data name="Lane_Sessions.TotalStoresRejectedByPolicy" xml:space="preserve"><value>Lưu bị từ chối</value></data>
+  <data name="Lane_Sessions.TotalStoresRejectedByPolicy" xml:space="preserve"><value>Lưu bị chính sách từ chối</value></data>
   <data name="Lane_Sessions.TotalConsumesAttempted" xml:space="preserve"><value>Lần khôi phục</value></data>
   <data name="Lane_Sessions.TotalConsumesFailed" xml:space="preserve"><value>Khôi phục thất bại</value></data>
+  <data name="Lane_Sessions.Store.ActiveSessions" xml:space="preserve"><value>Phiên đang lưu</value></data>
   <data name="Lane_Buffers.RentCount" xml:space="preserve"><value>Đã mượn</value></data>
   <data name="Lane_Buffers.ReturnCount" xml:space="preserve"><value>Đã trả</value></data>
   <data name="Lane_Buffers.OutstandingCount" xml:space="preserve"><value>Chưa trả</value></data>
   <data name="Lane_Buffers.TotalBytesRented" xml:space="preserve"><value>Dung lượng đã mượn</value></data>
-  <data name="Lane_Buffers.ThroughputMBps" xml:space="preserve"><value>Thông lượng</value></data>
-  <data name="Lane_ObjectPools.PoolCount" xml:space="preserve"><value>Số pool</value></data>
   <data name="Lane_ObjectPools.TotalGetOperations" xml:space="preserve"><value>Lượt lấy</value></data>
-  <data name="Lane_ObjectPools.CacheHitRate" xml:space="preserve"><value>Tỉ lệ trúng cache</value></data>
+  <data name="Lane_ObjectPools.UnhealthyPoolCount" xml:space="preserve"><value>Pool có vấn đề</value></data>
+  <data name="Lane_ObjectPools.TotalCacheMisses" xml:space="preserve"><value>Lượt lấy khi pool cạn</value></data>
   <data name="Lane_ObjectPools.NetObjects" xml:space="preserve"><value>Object đang tồn tại</value></data>
   <data name="Lane_ObjectPools.TotalLeaked" xml:space="preserve"><value>Rò rỉ</value></data>
   <data name="Lane_Listeners.WEBSOCKET.Metrics.TotalAccepted" xml:space="preserve"><value>WebSocket đã nhận</value></data>
@@ -393,14 +415,12 @@
   <data name="Lane_ConnectionGuard.TrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi</value></data>
   <data name="Lane_ConnectionGuard.TotalAttempts" xml:space="preserve"><value>Lần thử</value></data>
   <data name="Lane_ConnectionGuard.TotalRejections" xml:space="preserve"><value>Bị từ chối</value></data>
-  <data name="Lane_ConnectionGuard.RejectionRate" xml:space="preserve"><value>Tỉ lệ từ chối</value></data>
   <data name="Lane_ConnectionGuard.GlobalConnections" xml:space="preserve"><value>Kết nối toàn cục</value></data>
   <data name="Lane_PolicyRateLimiter.CheckCounter" xml:space="preserve"><value>Lượt kiểm tra</value></data>
   <data name="Lane_PolicyRateLimiter.SharedEngine.HardBlockedCount" xml:space="preserve"><value>Bị chặn hẳn</value></data>
   <data name="Lane_PolicyRateLimiter.SharedEngine.SoftWarningCount" xml:space="preserve"><value>Cảnh báo mềm</value></data>
   <data name="Lane_PolicyRateLimiter.SharedEngine.TrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi</value></data>
   <data name="Lane_TokenBucketLimiter.TrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi</value></data>
-  <data name="Lane_TokenBucketLimiter.PeakTrackedEndpoints" xml:space="preserve"><value>Địa chỉ cao nhất</value></data>
   <data name="Lane_TokenBucketLimiter.HardBlockedCount" xml:space="preserve"><value>Bị chặn hẳn</value></data>
   <data name="Lane_TokenBucketLimiter.SoftWarningCount" xml:space="preserve"><value>Cảnh báo mềm</value></data>
   <data name="Lane_TokenBucketLimiter.TotalCleaned" xml:space="preserve"><value>Đã dọn</value></data>
@@ -408,4 +428,14 @@
   <data name="Lane_Instances.InstanceCreationCount" xml:space="preserve"><value>Đã tạo</value></data>
   <data name="Lane_Instances.InstanceCacheHitCount" xml:space="preserve"><value>Lượt trúng cache</value></data>
   <data name="Lane_Instances.DisposableCount" xml:space="preserve"><value>Cần giải phóng</value></data>
+  <data name="Metric_Dashboard.RoundTripMs" xml:space="preserve"><value>Độ trễ</value></data>
+  <data name="Metric_Process.GcPerSecond" xml:space="preserve"><value>GC</value></data>
+  <data name="Metric_Process.GcPauseTimePercent" xml:space="preserve"><value>Dừng vì GC</value></data>
+  <data name="Metric_Process.ThreadPoolPendingItems" xml:space="preserve"><value>Hàng đợi thread pool</value></data>
+  <data name="Metric_Process.ActiveTimers" xml:space="preserve"><value>Timer</value></data>
+  <data name="Metric_Connections.EgressBytesPerSecond" xml:space="preserve"><value>Lưu lượng gửi</value></data>
+  <data name="Metric_Connections.IngressBytesPerSecond" xml:space="preserve"><value>Lưu lượng nhận</value></data>
+  <data name="Metric_Dispatch.TotalPackets" xml:space="preserve"><value>Hàng đợi dispatch</value></data>
+  <data name="Metric_Dispatch.PipelineMetrics.TotalErrors" xml:space="preserve"><value>Lỗi dispatch</value></data>
+  <data name="Metric_Dispatch.PipelineMetrics.TotalDropped" xml:space="preserve"><value>Gói tin bị dispatch bỏ</value></data>
 </root>

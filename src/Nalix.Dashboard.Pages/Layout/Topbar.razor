@@ -4,7 +4,11 @@
 
 <header class="nx-top">
     <a class="nx-top__home" href="" aria-label="@L["Nav_Overview"]">
-        <img src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="36" height="36" alt="" />
+        <picture>
+            @* Phones need the room for the server's name. *@
+            <source media="(max-width: 599px)" srcset="_content/Nalix.Dashboard.Controls/brand/n12d-mark.svg" width="36" height="36" />
+            <img src="_content/Nalix.Dashboard.Controls/brand/n12d-logo.svg" width="67" height="36" alt="" />
+        </picture>
         <span class="nx-top__server" title="@Endpoint">@Store.Server?.Label<small>@Address</small></span>
     </a>
     <div class="nx-top__tools">

@@ -18,28 +18,44 @@
         base.OnInitialized();
         _lanes =
         [
-            new(L["Over_Cpu"], MetricPaths.CpuPercent, UiFormat.Percent, Note: () => L["Over_Cores", Show("Process.ProcessorCount")], Tone: CpuTone),
+            new(L["Over_Cpu"], MetricPaths.CpuPercent, UiFormat.Percent, Facts: () => [new(L["Over_Cores", Show("Process.ProcessorCount")])], Tone: CpuTone),
             new(L["Over_Memory"], "Process.WorkingSetBytes", UiFormat.Bytes, L["Over_Heap"], "Process.ManagedHeapBytes"),
-            new(L["Over_Allocation"], MetricPaths.AllocationBytesPerSecond, BytesPerSecond, Note: () => L["Over_Gc", UiFormat.Number(Latest(MetricPaths.GcPerSecond)), Show("Process.GcPauseTimePercent")]),
+            new(L["Over_Allocation"], MetricPaths.AllocationBytesPerSecond, BytesPerSecond, Facts: () => [new(L["Over_Gc", UiFormat.Number(Latest(MetricPaths.GcPerSecond)), Show("Process.GcPauseTimePercent")])]),
             new(L["Over_ThreadPool"], "Process.ThreadPoolThreads", UiFormat.Number, L["Over_Queued"], "Process.ThreadPoolPendingItems", Tone: QueueTone),
             new(L["Over_Connections"], "Connections.TotalConnections", UiFormat.Number),
             new(L["Over_TrafficOut"], "Connections.EgressBytesPerSecond", BytesPerSecond, L["Over_TrafficIn"], "Connections.IngressBytesPerSecond"),
-            new(L["Over_Dispatch"], "Dispatch.TotalPackets", UiFormat.Number, L["Over_Running"], "Dispatch.PipelineMetrics.ActiveExecutions", DispatchNote, ErrorTone),
+            new(L["Over_Dispatch"], "Dispatch.TotalPackets", UiFormat.Number, L["Over_Running"], "Dispatch.PipelineMetrics.ActiveExecutions", DispatchFacts, ErrorTone),
         ];
     }
 
     private static string BytesPerSecond(double value) => UiFormat.Bytes(value) + "/s";
 
-    private string DispatchNote() => L["Over_DispatchNote", Show("Dispatch.PipelineMetrics.AverageTimeMs"), Show("Dispatch.PipelineMetrics.TotalErrors")];
+    private IReadOnlyList<UiFact> DispatchFacts()
+    {
+        const string average = "Dispatch.PipelineMetrics.AverageTimeMs";
+        return
+        [
+            new(L["Beside_Average", Show(average)], Remarkable.Of(MetricPaths.FieldOf(average), Latest(average)) != Remark.None),
+            new(L["Over_Errors", Show("Dispatch.PipelineMetrics.TotalErrors")]),
+        ];
+    }
 
-    private UiTone CpuTone() => Latest(MetricPaths.CpuPercent) switch
+    private UiTone CpuTone() => Lasting(MetricPaths.CpuPercent) switch
     {
         >= 90 => UiTone.Danger,
-        >= 70 => UiTone.Warn,
+        >= 80 => UiTone.Warn,
         _ => UiTone.Neutral,
     };
 
-    private UiTone QueueTone() => Latest("Process.ThreadPoolPendingItems") > 100 ? UiTone.Warn : UiTone.Neutral;
+    private UiTone QueueTone() => Lasting("Process.ThreadPoolPendingItems") > 100 ? UiTone.Warn : UiTone.Neutral;
 
-    private UiTone ErrorTone() => Latest("Dispatch.PipelineMetrics.TotalErrors") > 0 ? UiTone.Danger : UiTone.Neutral;
+    // Errors of last week are in the number; the mark is for those that happen now.
+    private UiTone ErrorTone() => Store.History.Rate("Dispatch.PipelineMetrics.TotalErrors")?.PerSecond.Latest > 0 ? UiTone.Warn : UiTone.Neutral;
+
+    // A mark that comes and goes with every peak would say nothing.
+    private double Lasting(string path)
+    {
+        int samples = Math.Max(5, 20_000 / Math.Max(1, Store.Settings.IntervalMs));
+        return Series(path) is { } series && series.Count >= samples ? Nalix.Dashboard.Domain.Statistics.SeriesMath.Median(series.Tail(samples)) : double.NaN;
+    }
 }

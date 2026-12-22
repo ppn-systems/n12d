@@ -1,17 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <title>Nalix</title>
-  <!-- The Nalix tile from ppn-systems/nalix assets/banner.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>N12D</title>
+  <!-- The square mark: app icon and splash. -->
   <defs>
-    <linearGradient id="tileFill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#141414"/><stop offset="0.45" stop-color="#050505"/><stop offset="1" stop-color="#000000"/>
+    <!-- The shade a fold casts on the stroke behind it. -->
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="75" y2="0">
+      <stop offset="0" stop-color="#a8a8a8"/><stop offset=".2" stop-color="#c8c8c8"/><stop offset=".4" stop-color="#e1e1e1"/><stop offset=".65" stop-color="#f4f4f4"/><stop offset="1" stop-color="#fff"/>
     </linearGradient>
-    <linearGradient id="tileRim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4A4A4A"/><stop offset="1" stop-color="#232323"/>
-    </linearGradient>
-    <clipPath id="nRings"><rect x="0" y="19" width="64" height="4"/><rect x="0" y="40" width="64" height="4"/></clipPath>
+    <linearGradient id="n" href="#fold" gradientTransform="translate(109 347) rotate(146.8)"/>
+    <linearGradient id="one" href="#fold" gradientTransform="translate(340 571) rotate(-33.2)"/>
+    <linearGradient id="two" href="#fold" gradientTransform="translate(517 629) rotate(41.6)"/>
+    <linearGradient id="d" href="#fold" gradientTransform="translate(676 408) rotate(90) scale(1.3)"/>
   </defs>
-  <rect x="0.5" y="0.5" width="63" height="63" rx="8.5" fill="url(#tileFill)" stroke="url(#tileRim)"/>
-  <path d="M15 16H21L43 38V16H49V47H43V46L21 24V47H15Z" fill="#FFFFFF"/>
-  <path d="M15 16H21L43 38V16H49V47H43V46L21 24V47H15Z" fill="#929292" clip-path="url(#nRings)"/>
-  <path d="M14 47H22V48H23V50H13V48H14Z M42 47H50V48H51V50H41V48H42Z" fill="#2E2E2E"/>
+  <rect width="1024" height="1024" rx="184"/>
+  <g transform="translate(512 512) scale(1.06) translate(-512.5 -512)">
+    <path d="M109 347 179 454V700H109Z" fill="url(#n)"/>
+    <path d="M340 324H411V680L340 571V395H277Z" fill="url(#one)"/>
+    <path d="M517 629H657V700H454Z" fill="url(#two)"/>
+    <path d="M676 414H747V629H820L845 604V420L820 395H676V379L622 324H848L916 392V632L848 700H676Z" fill="#fff"/>
+    <path d="M676 414H747V629H676Z" fill="url(#d)"/>
+    <path d="M109 324H179L411 680V700H340L109 347ZM493 324H594L657 388V471L454 700H430V617L586 445V414L567 395H520L501 414V455H430V388Z" fill="#fff"/>
+  </g>
 </svg>

@@ -53,7 +53,7 @@ public sealed class AlertWatcher : IDisposable
         _health = health;
         _center = center;
         _time = time;
-        _incidents = new IncidentTracker(policy.CoolDown, policy.Recent);
+        _incidents = new IncidentTracker(policy.CoolDown);
         _settling = new SettlingPeriod(policy.SettlingSamples, policy.Gap);
         _findingsBudget = new AttentionBudget(policy.AttentionEvery, policy.AttentionPerHour);
         _loss = new LossTracker(policy.LostAfter);
@@ -166,9 +166,9 @@ public sealed class AlertWatcher : IDisposable
 
         _analyzedAt = _health.AnalyzedAt;
 
-        // While settling, spikes are only passed over. A problem that lasts is told afterwards, if it is still there.
+        // While settling, findings are only passed over. A problem that lasts is told afterwards, if it is still there.
         IReadOnlyList<DiagnosticFinding> findings = settling && _center.IsHidden ? [] : _health.Findings;
-        IReadOnlyList<DiagnosticFinding> news = _incidents.Observe(findings, _store.History, _analyzedAt, isSeen: !_center.IsHidden);
+        IReadOnlyList<DiagnosticFinding> news = _incidents.Observe(findings, _analyzedAt, isSeen: !_center.IsHidden);
         if (news.Count == 0)
         {
             return;

@@ -10,10 +10,10 @@ namespace Nalix.Dashboard.Domain.Diagnostics;
 /// </summary>
 public enum FindingKind : byte
 {
-    /// <summary>A sudden deviation from the recent rolling baseline (rolling z-score).</summary>
+    /// <summary>A value far above what is usual: a burst, a limit exceeded, or errors that occurred.</summary>
     Spike,
 
-    /// <summary>A statistically significant upward trend, such as a memory or handle leak (least-squares regression).</summary>
+    /// <summary>A steady climb, such as a memory or handle leak.</summary>
     Trend,
 
     /// <summary>A limit set by the user (<see cref="MetricRule"/>) that is, or a short while ago was, breached.</summary>
@@ -25,7 +25,7 @@ public enum FindingKind : byte
 /// </summary>
 public enum FindingSeverity : byte
 {
-    /// <summary>Worth a look.</summary>
+    /// <summary>Worth knowing, but no problem by itself.</summary>
     Info,
 
     /// <summary>Likely a problem.</summary>
@@ -42,6 +42,13 @@ public enum FindingSeverity : byte
 /// <param name="Severity">The urgency.</param>
 /// <param name="Metric">The metric path, e.g. <c>Process.WorkingSetBytes</c>.</param>
 /// <param name="Message">What was seen.</param>
-/// <param name="Score">The detector score: |z| for spikes, growth per minute for trends, distance past the limit for limits.</param>
-/// <param name="At">The Unix-millisecond time of the anomalous sample (latest sample for trends, latest breaching sample for limits).</param>
-public sealed record DiagnosticFinding(FindingKind Kind, FindingSeverity Severity, string Metric, Notice Message, double Score, long At);
+/// <param name="Score">The value for spikes, growth per minute for trends, distance past the limit for limits.</param>
+/// <param name="At">The Unix-millisecond time it was last seen: the latest sample while it goes on.</param>
+public sealed record DiagnosticFinding(FindingKind Kind, FindingSeverity Severity, string Metric, Notice Message, double Score, long At)
+{
+    /// <summary>
+    /// Gets the Unix-millisecond time it began. While an incident goes on <see cref="At"/> moves and this does not, so the
+    /// metric and this time together identify it.
+    /// </summary>
+    public long Since { get; init; } = At;
+}

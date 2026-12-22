@@ -26,4 +26,12 @@ public sealed class HealthVerdictTests
     [Fact]
     public void From_TooFewSamples_IsUnknown()
         => Assert.Equal(HealthLevel.Unknown, HealthVerdict.From([], HealthVerdict.MinimumSamples - 1).Level);
+
+    [Fact]
+    public void From_ThePast_DoesNotCount()
+    {
+        DiagnosticFinding old = new(FindingKind.Spike, FindingSeverity.Critical, "a", new Notice(NoticeCode.Raw, "m"), 1, 1_000);
+        Assert.Equal(HealthLevel.Critical, HealthVerdict.From([old], 100, 1_000 + HealthVerdict.RecentMs).Level);
+        Assert.Equal(HealthLevel.Healthy, HealthVerdict.From([old], 100, 1_001 + HealthVerdict.RecentMs).Level);
+    }
 }

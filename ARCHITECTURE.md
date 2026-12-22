@@ -73,16 +73,35 @@ takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
    stack and reusing cached strings, since the same names arrive every tick.
 4. `MetricHistory` appends every numeric leaf to a fixed-size ring buffer keyed by path
    (`Dispatch.MiddlewareMetrics[Auth].TotalExecutions`) and derives rates from cumulative counters
-   (CPU %, allocation rate, GC/s) through `ProcessRates`.
+   (CPU %, allocation rate, GC/s) through `ProcessRates`. Every other counter named in `Counters` gets its growth from
+   `MetricHistory.Rate(path)`, a `CounterRate` worked out when a view first asks for it. A counter that goes backwards means
+   the server restarted.
 5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
    `RenderOn`: a sample never re-renders the shell. Charts draw at most 240 points per line, keeping each bucket's
-   minimum and maximum so spikes survive.
+   minimum and maximum so spikes survive. A line breaks where samples are missing, and the pointer reads a dash there.
 
 ## Diagnostics and limits
 
-`DiagnosticsAnalyzer` runs over the kept samples when a view or the notifications ask `HealthMonitor` for it (every 5 s at most,
-never per sample, one result for all) and returns `DiagnosticFinding`s: spikes, trends, and breaches of the user's limits. A limit is a `MetricRule` in `DashboardSettings`:
-metric, above or below, value, hold, severity, on or off. There are none by default.
+`DiagnosticsAnalyzer` runs over the kept samples when a view or the notifications ask `HealthMonitor` for it (every 5 s at
+most, never per sample, one result for all) and returns `DiagnosticFinding`s: spikes, trends, and breaches of the user's limits.
+
+**What is found without being asked.** `MetricWatch` lists the watched metrics with every limit, and nothing else decides a
+severity.
+
+- Severity follows impact and duration: a value must be high in absolute terms and stay there (`LoadDetector`), errors or
+  drops must recur (`RecurrenceDetector`), and memory, threads or a queue must climb for minutes (`TrendDetector`). How
+  unusual a value is never decides by itself; bursts of allocation, traffic, GC or connections are `Info`, and so is memory
+  climbing in the first five minutes of a server.
+- A metric has one finding per incident; repeats within two minutes are folded. `At` moves while the incident goes on and
+  `Since` does not, so the metric, the kind and `Since` identify it, as long as its start is still in the kept history.
+- `HealthVerdict` counts what was seen in the last two minutes. Diagnostics lists the rest as earlier.
+- `DiagnosticsAnalyzerTests` runs a simulated server: calm must be healthy for 100 seeds, and each kind of trouble must be
+  found in time. A new watch has to pass both.
+- `Remarkable` marks values worth a look, such as an unhealthy pool or a pipeline that takes seconds. A mark is not a finding.
+
+**The user's limits.** A limit is a `MetricRule` in `DashboardSettings`: metric, above or below, value, hold, severity, on or
+off. There are none by default. When it is breached together with an automatic finding of the same metric that is no graver,
+only the limit is reported.
 
 - `LimitDetector` keeps no state; it reads the breach off the history, so a new rule applies to samples already kept, and
   switching servers, which drops the samples, starts every hold again. The rules are the same for every server.
@@ -122,7 +141,7 @@ metric, above or below, value, hold, severity, on or off. There are none by defa
 - **Connect screen** (`SignalField`): five looping traces that swing wider while connecting and go flat after a failure.
   Only transforms are animated, and nothing moves under `prefers-reduced-motion`.
 - **Cost.** `UiTracer` writes integer SVG coordinates by hand, because number formatting dominated a tick in the WASM
-  interpreter. Keep `string.Format`, `ToString("…")` and per-point allocations out of anything drawn per sample.
+  interpreter. Lines are `path` data with one `M` per unbroken run. Keep `string.Format`, `ToString("…")` and per-point allocations out of anything drawn per sample.
 - **Colour.** The interface is ink on grey; saturated colours are data (`--chart-*`) or state. The dark values stand
   twice in `tokens.css`, once for the OS preference and once for the explicit theme.
 
@@ -148,13 +167,13 @@ page has to stay open.
 
 - `AlertWatcher` (`Application/Alerts`) follows the store on every page and raises an `Alert` while the page is hidden. What happens
   while it is visible counts as seen. It asks `Domain/Alerts` for every decision; the numbers are in `AlertPolicy`.
-- `IncidentTracker` decides which findings are news: critical ones of any `FindingKind`, at most 2 minutes old, that the next
-  analysis still sees. A limit that is no longer breached is never news, and `SpikePersistence` drops a burst: the level has to
-  stay at least half way to the peak. A metric is one incident until it was quiet for 10 minutes.
+- `IncidentTracker` decides which findings are news: critical ones of any `FindingKind` that were seen since the last analysis.
+  That they last is up to the analysis. A limit that is no longer breached is never news. A metric is one incident until it was
+  quiet for 10 minutes; `Since` cannot tell, because it moves on when the start of a long incident leaves the kept history.
 - `AttentionBudget` allows 4 loud notifications an hour for findings, and 4 for the connection; what is held back joins the next
   one. Further metrics within a minute join without a sound.
-- `SettlingPeriod`: spikes in the first 30 samples after connecting or switching servers, or after a gap of more than 90 s, are
-  passed over, because counters jump over a gap. A leak or a breached limit that is still there afterwards is told then.
+- `SettlingPeriod`: what is seen in the first 30 samples after connecting or switching servers, or after a gap of more than 90 s,
+  is passed over. What still goes on afterwards is told then.
 - `LossTracker`: a lost connection is told after 30 s, with the next attempt to reconnect. Slow answers are no loss; it
   takes a closed socket or three failed samples in a row.
 - `AlertNotifier` (`Pages/Layout`) and `AlertText` put the alert into words. A server has one notification for findings and one
@@ -164,8 +183,8 @@ page has to stay open.
   without a reload, or opens a new one.
 
 Hidden pages: Chromium 159 lets a chained timer of a page fire once a minute after 5 minutes in the background. Sampling and
-reconnecting are not affected, because their timers start from network events: 60 samples a minute over 8 hidden minutes, a spike
-found after about 5 s and told with the analysis after that, a lost connection after about 35 s (the last two with that grace period cut to 10 s for the test). Keep it that way: do not add a timer that restarts itself. What cannot
+reconnecting are not affected, because their timers start from network events: 60 samples a minute over 8 hidden minutes,
+a lost connection told after about 35 s (with that grace period cut to 10 s for the test). Keep it that way: do not add a timer that restarts itself. What cannot
 be avoided is a frozen page: phones, sleeping computers and the energy savers of browsers stop it completely, and it goes on when
 woken. Firefox, Safari and real phones have not been measured.
 
@@ -227,7 +246,7 @@ dotnet test tests/Nalix.Dashboard.E2E.Tests -c Release                 # add --f
 - `SiteServer` serves the site like Cloudflare Pages, without its `_headers`: unknown paths get `index.html`. It can also stop, or publish a
   next version, for the offline and update tests.
 - `Nalix.Dashboard.FakeServer` hosts `Nalix.Hosting` with the two opcodes above and answers from `reports.json`, in a process
-  of its own so that a test can kill it. The key is generated for each run. `Nalix.Hosting` must have the version of `Nalix.SDK`.
+  of its own so that a test can kill it. The key is generated for each run; `N12D_FAKE_CONNECTIONS` tells two servers apart. `Nalix.Hosting` must have the version of `Nalix.SDK`.
 - Every page of `NavModel` is opened at 360 and 1440 px in both languages; a new page is covered without a new test.
 - Wait for a condition, never for a time, and find elements by role, label or id. `DashboardPage` is the one place that knows
   the connect form and the header.

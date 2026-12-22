@@ -70,7 +70,7 @@ public sealed class HealthMonitor
 
         long started = Stopwatch.GetTimestamp();
         Findings = _analyzer.Analyze(history, rules);
-        Verdict = HealthVerdict.From(Findings, samples);
+        Verdict = HealthVerdict.From(Findings, samples, sampledAt);
         _pauseMs = Math.Max(Interval.TotalMilliseconds, Stopwatch.GetElapsedTime(started).TotalMilliseconds * CostShare);
         _history = history;
         _rules = rules;

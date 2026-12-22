@@ -16,6 +16,7 @@ public sealed class MetricSeries
 {
     private readonly long[] _times;
     private readonly double[] _values;
+    private readonly List<long> _breaks = [];
     private int _start;
 
     /// <summary>
@@ -54,13 +55,28 @@ public sealed class MetricSeries
     /// <summary>Gets the time of the most recent value, or 0 when empty.</summary>
     public long LatestTime => Count == 0 ? 0 : _times[INDEX(Count - 1)];
 
+    /// <summary>Gets how many samples were ever added; sample <c>Added - 1</c> is the latest one.</summary>
+    internal long Added { get; private set; }
+
     /// <summary>
     /// Appends a sample, overwriting the oldest when full.
     /// </summary>
     /// <param name="time">The Unix-millisecond time.</param>
     /// <param name="value">The value.</param>
-    public void Add(long time, double value)
+    /// <param name="resumed">Whether nothing was measured between the previous sample and this one.</param>
+    public void Add(long time, double value, bool resumed = false)
     {
+        if (resumed && Count > 0)
+        {
+            while (_breaks.Count > 0 && _breaks[0] <= Added - Capacity)
+            {
+                _breaks.RemoveAt(0);
+            }
+
+            _breaks.Add(Added);
+        }
+
+        Added++;
         if (Count < _values.Length)
         {
             int index = INDEX(Count);
@@ -101,7 +117,58 @@ public sealed class MetricSeries
     /// <returns>Times and values, oldest first.</returns>
     public (long[] Times, double[] Values) Since(long time)
     {
-        // Times are ascending, so the first one to keep is found by bisection.
+        int low = FIRST(time);
+        long[] times = new long[Count - low];
+        double[] values = new double[times.Length];
+        COPY(_times, low, times);
+        COPY(_values, low, values);
+        return (times, values);
+    }
+
+    /// <summary>Finds where measuring had stopped, among the samples <see cref="Since"/> returns for the same time.</summary>
+    /// <param name="time">The earliest time, Unix milliseconds.</param>
+    /// <returns>The index of each sample that follows a gap, ascending; usually empty.</returns>
+    public int[] BreaksSince(long time)
+    {
+        if (_breaks.Count == 0)
+        {
+            return [];
+        }
+
+        // The first sample returned has nothing before it to be separated from.
+        long first = Added - Count + FIRST(time);
+        int skip = 0;
+        while (skip < _breaks.Count && _breaks[skip] <= first)
+        {
+            skip++;
+        }
+
+        int[] breaks = new int[_breaks.Count - skip];
+        for (int i = 0; i < breaks.Length; i++)
+        {
+            breaks[i] = (int)(_breaks[skip + i] - first);
+        }
+
+        return breaks;
+    }
+
+    /// <summary>Reads a sample by its number since the series began; it must still be kept.</summary>
+    /// <param name="number">The number, up to <see cref="Added"/> - 1.</param>
+    /// <returns>The sample.</returns>
+    internal (long Time, double Value) At(long number)
+    {
+        int index = INDEX((int)(number - (Added - Count)));
+        return (_times[index], _values[index]);
+    }
+
+    /// <summary>Tells whether a sample follows a gap.</summary>
+    /// <param name="number">The number of the sample.</param>
+    /// <returns><see langword="true"/> when nothing was measured just before it.</returns>
+    internal bool IsBreak(long number) => _breaks.Count > 0 && _breaks.BinarySearch(number) >= 0;
+
+    // Times are ascending, so the first one to keep is found by bisection.
+    private int FIRST(long time)
+    {
         int low = 0;
         int high = Count;
         while (low < high)
@@ -117,11 +184,7 @@ public sealed class MetricSeries
             }
         }
 
-        long[] times = new long[Count - low];
-        double[] values = new double[times.Length];
-        COPY(_times, low, times);
-        COPY(_values, low, values);
-        return (times, values);
+        return low;
     }
 
     // The ring holds at most two contiguous runs, so copying never needs a per-item index.

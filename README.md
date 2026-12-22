@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/Nalix.Dashboard/wwwroot/favicon.svg" width="88" alt="" />
+<img src="src/Nalix.Dashboard.Controls/wwwroot/brand/n12d-logo.svg" width="168" alt="N12D" />
 
 # n12d
 
@@ -27,7 +27,7 @@ and speaks the encrypted WebSocket your server already has.
 - **Nothing to add but one extension.** No agent, no HTTP endpoint, no metrics database.
 - **Every number has a chart.** Click any value in any of the 14 reports to follow it over time. New server fields appear on
   their own.
-- **It tells you what is wrong.** Spikes and leaks are found in your browser and summed up in one verdict.
+- **It tells you what is wrong.** Lasting overload, recurring errors and leaks are found in your browser and summed up in one verdict. A passing burst raises no alarm.
 - **Your own limits.** Say how high or low a number may go, and for how long, and a breach becomes part of that verdict.
 - **It calls you back.** With the dashboard open in the background, a notification tells you about a critical problem or a lost
   connection. No push service involved.

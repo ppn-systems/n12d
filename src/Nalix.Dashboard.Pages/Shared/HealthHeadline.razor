@@ -30,6 +30,9 @@
 
     private HealthVerdict Verdict => Health.Verdict;
 
+    // The findings come worst first.
+    private DiagnosticFinding Worst => Health.Findings.First(finding => HealthVerdict.IsRecent(finding, Health.AnalyzedAt));
+
     private ReportNode? Process => Store.GetSection(Sections.Process);
 
     private string ToneClass => Verdict.Level switch
@@ -59,7 +62,7 @@
     {
         HealthLevel.Healthy => L["Hea_HealthyText"],
         HealthLevel.Unknown => L["Hea_CollectingText"],
-        _ => $"{Fields.Of(Health.Findings[0].Metric[(Health.Findings[0].Metric.LastIndexOf('.') + 1)..])}: {L.Text(Health.Findings[0].Message)}",
+        _ => $"{L.MetricName(Fields, Worst.Metric)}: {L.Text(Worst.Message)}",
     };
 
     /// <inheritdoc/>

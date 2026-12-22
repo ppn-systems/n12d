@@ -9,6 +9,7 @@
   <data name="PoolCount" xml:space="preserve"><value>Số pool</value></data>
   <data name="PeakPoolCount" xml:space="preserve"><value>Số pool cao nhất</value></data>
   <data name="UnhealthyPoolCount" xml:space="preserve"><value>Pool có vấn đề</value></data>
+  <data name="UnhealthyPools" xml:space="preserve"><value>Các pool có vấn đề</value></data>
   <data name="DefaultMaxPoolSize" xml:space="preserve"><value>Cỡ pool tối đa mặc định</value></data>
   <data name="StartTime" xml:space="preserve"><value>Bắt đầu lúc</value></data>
   <data name="LastHealthCheckTicks" xml:space="preserve"><value>Kiểm tra gần nhất</value></data>
@@ -20,8 +21,8 @@
   <data name="TotalDisposed" xml:space="preserve"><value>Tổng đã huỷ</value></data>
   <data name="TotalLeaked" xml:space="preserve"><value>Tổng rò rỉ</value></data>
   <data name="CacheHitRate" xml:space="preserve"><value>Tỉ lệ trúng cache</value></data>
-  <data name="Throughput" xml:space="preserve"><value>Thông lượng</value></data>
-  <data name="CreationRate" xml:space="preserve"><value>Tốc độ tạo</value></data>
+  <data name="Throughput" xml:space="preserve"><value>Lượt lấy TB</value></data>
+  <data name="CreationRate" xml:space="preserve"><value>Tạo mới TB</value></data>
   <data name="NetObjects" xml:space="preserve"><value>Object đang tồn tại</value></data>
   <data name="Pools" xml:space="preserve"><value>Các pool</value></data>
   <data name="Type" xml:space="preserve"><value>Kiểu</value></data>
@@ -67,7 +68,7 @@
   <data name="ReturnCount" xml:space="preserve"><value>Lượt trả</value></data>
   <data name="TotalBytesRented" xml:space="preserve"><value>Dung lượng đã mượn</value></data>
   <data name="OutstandingCount" xml:space="preserve"><value>Chưa trả</value></data>
-  <data name="ThroughputMBps" xml:space="preserve"><value>Thông lượng</value></data>
+  <data name="ThroughputMBps" xml:space="preserve"><value>Thông lượng TB</value></data>
   <data name="MinAttributesForPersistence" xml:space="preserve"><value>Số thuộc tính tối thiểu để lưu</value></data>
   <data name="SessionTtl" xml:space="preserve"><value>Thời hạn phiên</value></data>
   <data name="TotalStoresAttempted" xml:space="preserve"><value>Lần lưu</value></data>
@@ -200,7 +201,7 @@
   <data name="TotalDropped" xml:space="preserve"><value>Tổng bị bỏ</value></data>
   <data name="MaxPerEndpoint" xml:space="preserve"><value>Tối đa mỗi địa chỉ</value></data>
   <data name="CleanupIntervalSeconds" xml:space="preserve"><value>Chu kỳ dọn dẹp</value></data>
-  <data name="CleanupIntervalSecs" xml:space="preserve"><value>Chu kỳ dọn dẹp (giây)</value></data>
+  <data name="CleanupIntervalSecs" xml:space="preserve"><value>Chu kỳ dọn dẹp</value></data>
   <data name="InactivityThresholdSeconds" xml:space="preserve"><value>Ngưỡng không hoạt động</value></data>
   <data name="TrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi</value></data>
   <data name="PeakTrackedEndpoints" xml:space="preserve"><value>Địa chỉ theo dõi cao nhất</value></data>
@@ -215,7 +216,7 @@
   <data name="PeakGlobalConnections" xml:space="preserve"><value>Kết nối toàn cục cao nhất</value></data>
   <data name="MaxGlobalConnections" xml:space="preserve"><value>Kết nối toàn cục tối đa</value></data>
   <data name="CurrentDifficulty" xml:space="preserve"><value>Độ khó hiện tại</value></data>
-  <data name="EWMARate" xml:space="preserve"><value>Tốc độ EWMA</value></data>
+  <data name="EWMARate" xml:space="preserve"><value>Tốc độ gần đây</value></data>
   <data name="AdaptiveActive" xml:space="preserve"><value>Đang thích ứng</value></data>
   <data name="CachedInstanceCount" xml:space="preserve"><value>Instance trong cache</value></data>
   <data name="InstanceCreationCount" xml:space="preserve"><value>Đã tạo</value></data>
@@ -225,12 +226,12 @@
   <data name="DisposableCount" xml:space="preserve"><value>Số disposable</value></data>
   <data name="SlotsInvalidated" xml:space="preserve"><value>Slot đã vô hiệu</value></data>
   <data name="TotalGetOrCreateCalls" xml:space="preserve"><value>Tổng lượt lấy hoặc tạo</value></data>
-  <data name="HitRatePermille" xml:space="preserve"><value>Tỉ lệ trúng (‰)</value></data>
+  <data name="HitRatePermille" xml:space="preserve"><value>Tỉ lệ trúng</value></data>
   <data name="Instances" xml:space="preserve"><value>Các instance</value></data>
   <data name="IsDisposable" xml:space="preserve"><value>Disposable</value></data>
   <data name="Source" xml:space="preserve"><value>Nguồn</value></data>
   <data name="DispatchLoops" xml:space="preserve"><value>Số vòng dispatch</value></data>
-  <data name="TotalPackets" xml:space="preserve"><value>Tổng gói tin</value></data>
+  <data name="TotalPackets" xml:space="preserve"><value>Gói tin đang chờ</value></data>
   <data name="PeakPackets" xml:space="preserve"><value>Gói tin cao nhất</value></data>
   <data name="ReadyConnections" xml:space="preserve"><value>Kết nối sẵn sàng</value></data>
   <data name="WakeSignals" xml:space="preserve"><value>Số lần đánh thức</value></data>

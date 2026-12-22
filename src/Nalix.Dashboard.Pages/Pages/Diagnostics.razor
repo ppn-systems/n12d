@@ -14,20 +14,36 @@
     </div>
 
     <UiStatGroup>
-        <UiStat Label="@L["Severity_Critical"]" Value="@Count(FindingSeverity.Critical)" Tone="@(Count(FindingSeverity.Critical) == "0" ? UiTone.Neutral : UiTone.Danger)" />
-        <UiStat Label="@L["Severity_Warning"]" Value="@Count(FindingSeverity.Warning)" Tone="@(Count(FindingSeverity.Warning) == "0" ? UiTone.Neutral : UiTone.Warn)" />
-        <UiStat Label="@L["Severity_Info"]" Value="@Count(FindingSeverity.Info)" />
+        @foreach (FindingSeverity severity in s_severities)
+        {
+            int recent = Count(_recent, severity);
+            int earlier = Count(_earlier, severity);
+            <UiStat Label="@L["Severity_" + severity]" Value="@recent.ToString(CultureInfo.InvariantCulture)" Tone="@(recent == 0 ? UiTone.Neutral : ToneOf(severity))" Hint="@(earlier == 0 ? null : L["Diag_EarlierCount", earlier].Value)" />
+        }
         <UiStat Label="@L["Diag_Window"]" Value="@UiFormat.Duration(WindowMs)" Hint="@L["Diag_Tracked", Store.History.Count]" />
     </UiStatGroup>
 
-    <UiCard Title="@L["Diag_Findings"]" Subtitle="@(Health.AnalyzedAt == 0 ? null : L["Diag_Analyzed", UiFormat.Time(Health.AnalyzedAt)].Value)">
-        @if (Health.Findings.Count == 0)
+    <UiCard Title="@L["Diag_Findings"]" Subtitle="@(_now == 0 ? null : L["Diag_Analyzed", UiFormat.Time(_now)].Value)">
+        @if (_recent.Count + _earlier.Count == 0)
         {
             <UiEmpty Title="@L["Diag_Clear"]" Message="@L["Diag_ClearText"]" />
         }
         else
         {
-            <FindingList Findings="@Health.Findings" ShowMetric="true" />
+            @if (_recent.Count > 0)
+            {
+                <FindingList Findings="@_recent" ShowMetric="true" Now="@_now" />
+            }
+            else
+            {
+                <p class="ui-muted">@L["Diag_NothingNow"]</p>
+            }
+
+            @if (_earlier.Count > 0)
+            {
+                <h3 class="earlier">@L["Diag_Earlier"]</h3>
+                <FindingList Findings="@_earlier" ShowMetric="true" Now="@_now" Past="true" />
+            }
         }
     </UiCard>
 
@@ -35,6 +51,13 @@
 </div>
 
 @code {
+    private static readonly FindingSeverity[] s_severities = [FindingSeverity.Critical, FindingSeverity.Warning, FindingSeverity.Info];
+
+    private IReadOnlyList<DiagnosticFinding>? _findings;
+    private List<DiagnosticFinding> _recent = [];
+    private List<DiagnosticFinding> _earlier = [];
+    private long _now;
+
     private double WindowMs
     {
         get
@@ -47,28 +70,38 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        _ = Health.Refresh();
+        Analyze();
     }
 
     protected override bool ShouldRender()
     {
-        _ = Health.Refresh();
+        Look();
         return true;
     }
 
-    private void Analyze() => _ = Health.Refresh(force: true);
+    private void Analyze() => Look(force: true);
 
-    private string Count(FindingSeverity severity)
+    // The analysis is shared, so another view may have made it.
+    private void Look(bool force = false)
     {
-        int count = 0;
-        foreach (DiagnosticFinding finding in Health.Findings)
+        _ = Health.Refresh(force);
+        if (ReferenceEquals(_findings, Health.Findings))
         {
-            if (finding.Severity == severity)
-            {
-                count++;
-            }
+            return;
         }
 
-        return count.ToString(CultureInfo.InvariantCulture);
+        _findings = Health.Findings;
+        _now = Health.AnalyzedAt;
+        _recent = [.. _findings.Where(finding => HealthVerdict.IsRecent(finding, _now))];
+        _earlier = [.. _findings.Where(finding => !HealthVerdict.IsRecent(finding, _now)).OrderByDescending(static finding => finding.At)];
     }
+
+    private static int Count(List<DiagnosticFinding> findings, FindingSeverity severity) => findings.Count(finding => finding.Severity == severity);
+
+    private static UiTone ToneOf(FindingSeverity severity) => severity switch
+    {
+        FindingSeverity.Critical => UiTone.Danger,
+        FindingSeverity.Warning => UiTone.Warn,
+        _ => UiTone.Neutral,
+    };
 }

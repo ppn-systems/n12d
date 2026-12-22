@@ -20,6 +20,7 @@ internal sealed class FakeServerProcess : IAsyncDisposable
     private static readonly TimeSpan s_startTimeout = TimeSpan.FromSeconds(60);
 
     private readonly string _home = Directory.CreateTempSubdirectory("n12d-e2e-").FullName;
+    private int? _connections;
     private Process? _process;
 
     /// <summary>Gets the access key, made for this run.</summary>
@@ -29,10 +30,11 @@ internal sealed class FakeServerProcess : IAsyncDisposable
     public int Port { get; private set; }
 
     /// <summary>Starts a server on a free port.</summary>
+    /// <param name="connections">The number of connections it reports; the usual 1,284 when omitted.</param>
     /// <returns>The running server.</returns>
-    public static async Task<FakeServerProcess> StartAsync()
+    public static async Task<FakeServerProcess> StartAsync(int? connections = null)
     {
-        FakeServerProcess server = new();
+        FakeServerProcess server = new() { _connections = connections };
         for (int attempt = 1; ; attempt++)
         {
             // Another program can take the port between finding and using it.
@@ -90,6 +92,11 @@ internal sealed class FakeServerProcess : IAsyncDisposable
             ArgumentList = { Paths.FakeServer, Port.ToString(CultureInfo.InvariantCulture) },
             Environment = { ["N12D_FAKE_KEY"] = Key, ["NALIX_BASE_PATH"] = _home },
         };
+
+        if (_connections is { } connections)
+        {
+            start.Environment["N12D_FAKE_CONNECTIONS"] = connections.ToString(CultureInfo.InvariantCulture);
+        }
 
         TaskCompletionSource<bool> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
         ConcurrentQueue<string> output = new();
