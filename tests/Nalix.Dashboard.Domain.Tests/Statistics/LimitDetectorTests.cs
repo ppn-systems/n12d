@@ -114,17 +114,17 @@ public sealed class LimitDetectorTests
         Assert.Null(Detect(s_rule with { Enabled = false }, Repeat(90, 10)));
     }
 
-    // Two samples on either side of a pause say nothing about the minutes between them.
+    // Two samples on either side of a pause say nothing about the time between them, be it minutes or seconds.
+    [Theory]
+    [InlineData(1000, 2000, 120_000, 121_000)]
+    [InlineData(1000, 2000, 9000, 10_000)]
+    [InlineData(1000, 9000, 10_000, 11_000)]
+    public void Detect_PauseInSampling_DoesNotCountAsHeld(long a, long b, long c, long d) => Assert.Null(Detect(s_rule, At(a, b, c, d)));
+
+    // Opening a view samples at once, between two regular samples.
     [Fact]
-    public void Detect_PauseInSampling_DoesNotCountAsHeld()
-    {
-        MetricHistory history = new(100);
-        Record(history, 1000, 90);
-        Record(history, 2000, 90);
-        Record(history, 120_000, 90);
-        Record(history, 121_000, 90);
-        Assert.Null(Detect(s_rule, history));
-    }
+    public void Detect_ExtraSample_IsNotFollowedByAPause()
+        => Assert.Equal(new Quantity("DurationMs", 20_000), Detect(s_rule, At(5000, 10_000, 15_000, 15_300, 20_000, 25_000))?.Message.Args[2]);
 
     [Fact]
     public void Detect_SlowSampling_IsNotAPause()
@@ -186,6 +186,17 @@ public sealed class LimitDetectorTests
         List<DiagnosticFinding> findings = [];
         new LimitDetector().Detect(rule, history, findings);
         return findings.SingleOrDefault();
+    }
+
+    private static MetricHistory At(params long[] times)
+    {
+        MetricHistory history = new(100);
+        foreach (long time in times)
+        {
+            Record(history, time, 90);
+        }
+
+        return history;
     }
 
     private static MetricHistory Fill(double[] values)

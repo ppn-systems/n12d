@@ -33,8 +33,8 @@ public sealed class LimitDetector
     /// <summary>How long a breach is still reported after it ended, in milliseconds.</summary>
     public const long RememberMs = 5 * 60_000;
 
-    // A step this long, and this many times the step before it, is a pause and not the sampling interval.
-    private const long MinPauseMs = 10_000;
+    // A step longer than this, and than this many times the usual step, is a pause and not the sampling interval.
+    private const long MinPauseMs = 3000;
     private const int PauseSteps = 3;
 
     /// <summary>
@@ -60,7 +60,11 @@ public sealed class LimitDetector
         Run ended = default;
         int calm = 0;
         long previous = 0;
-        long step = 0;
+
+        // The usual step is the longer of the last two: opening a view takes an extra sample, which cuts one step short.
+        // At the start only the next steps can tell, and the shorter one is the interval.
+        long last = series.Count > 2 ? Math.Min(times[1] - times[0], times[2] - times[1]) : 0;
+        long step = last;
 
         for (int i = 0; i < series.Count; i++)
         {
@@ -79,7 +83,8 @@ public sealed class LimitDetector
                     run = default;
                 }
 
-                step = time - previous;
+                step = Math.Max(last, time - previous);
+                last = time - previous;
             }
 
             previous = time;
