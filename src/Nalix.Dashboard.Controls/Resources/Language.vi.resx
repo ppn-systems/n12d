@@ -12,7 +12,10 @@
   <data name="Limit" xml:space="preserve"><value>Ngưỡng</value></data>
   <data name="Unit" xml:space="preserve"><value>Đơn vị</value></data>
   <data name="OverTime" xml:space="preserve"><value>{0} theo thời gian</value></data>
-  <data name="ShowAll" xml:space="preserve"><value>Xem cả {0}</value></data>
   <data name="Items" xml:space="preserve"><value>{0} mục</value></data>
+  <data name="Table_Find" xml:space="preserve"><value>Tìm trong danh sách</value></data>
+  <data name="Table_Rows" xml:space="preserve"><value>{0} dòng</value></data>
+  <data name="Table_Matches" xml:space="preserve"><value>{0}/{1} dòng</value></data>
+  <data name="Table_NoMatch" xml:space="preserve"><value>Không thấy “{1}” trong {0} dòng đã nhận.</value></data>
   <data name="Close" xml:space="preserve"><value>Đóng</value></data>
 </root>

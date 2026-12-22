@@ -1,0 +1,58 @@
+@using Nalix.Dashboard.Controls.Tables
+@inject FieldNames Names
+<thead>
+    <tr aria-rowindex="1">
+        @if (Columns.IsNamed)
+        {
+            <th scope="col">@Names.Of("Name")</th>
+        }
+        @for (int c = 0; c < Columns.Names.Length; c++)
+        {
+            string column = Columns.Names[c];
+            bool sorted = string.Equals(SortColumn, column, StringComparison.Ordinal);
+            <th scope="col" class="@(Columns.IsNumber[c] ? "is-number" : null)" aria-sort="@(!sorted ? "none" : IsDescending ? "descending" : "ascending")">
+                <button type="button" class="ui-table-sort" @onclick="@(() => OnSort.InvokeAsync(column))">
+                    <span>@Names.Of(column)</span>
+                    @if (sorted)
+                    {
+                        <span class="ui-table-mark @(IsDescending ? null : "ui-table-mark--asc")" aria-hidden="true"><UiIcon Name="chevron-down" Size="12" /></span>
+                    }
+                </button>
+            </th>
+        }
+    </tr>
+</thead>
+
+@code {
+    private UiTableColumns? _drawn;
+    private string? _drawnSort;
+    private bool _drawnDescending;
+    private bool _changed;
+
+    /// <summary>Gets or sets the columns.</summary>
+    [EditorRequired]
+    [Parameter]
+    public UiTableColumns Columns { get; set; } = UiTableColumns.None;
+
+    /// <summary>Gets or sets the column the rows are sorted by.</summary>
+    [Parameter] public string? SortColumn { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the largest value comes first.</summary>
+    [Parameter] public bool IsDescending { get; set; }
+
+    /// <summary>Gets or sets the callback invoked with the column to sort by.</summary>
+    [Parameter] public EventCallback<string> OnSort { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        _changed = !ReferenceEquals(_drawn, Columns) || _drawnDescending != IsDescending || !string.Equals(_drawnSort, SortColumn, StringComparison.Ordinal);
+        _drawn = Columns;
+        _drawnSort = SortColumn;
+        _drawnDescending = IsDescending;
+    }
+
+    // A sample changes the rows, hardly ever the header.
+    /// <inheritdoc />
+    protected override bool ShouldRender() => _changed;
+}

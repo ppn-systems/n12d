@@ -48,4 +48,20 @@ public sealed class ReportJsonReaderTests
         Assert.Equal(ReportNodeKind.Object, root.Kind);
         Assert.Empty(root.Children);
     }
+
+    [Fact]
+    public void Parse_ItemsThatDiffer_KeepTheirOwnNamesAndValues()
+    {
+        ReportNode root = ReportFixtures.Parse("""{"L":[{"A":1,"B":-2.5,"C":{"X":[1,2]}},{"A":123456789012345678,"Bb":3e2,"C":null},[],{"\u0041":7,"B":true}]}""");
+        IReadOnlyList<ReportNode> items = root.Get("L")!.Children;
+
+        Assert.Equal(-2.5, items[0].Get("B")!.Number, 0);
+        Assert.Equal(2, items[0].Find("C.X")!.Children.Count);
+        Assert.Equal(123456789012345678d, items[1].Get("A")!.Number, 0);
+        Assert.Equal(300, items[1].Get("Bb")!.Number, 0);
+        Assert.Null(items[1].Get("B"));
+        Assert.Empty(items[2].Children);
+        Assert.Equal(7, items[3].Get("A")!.Number, 0);
+        Assert.Equal(ReportNodeKind.Boolean, items[3].Get("B")!.Kind);
+    }
 }

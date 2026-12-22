@@ -25,9 +25,15 @@ public sealed class MetricSeries
     /// <param name="path">The metric path.</param>
     /// <param name="capacity">The number of samples kept.</param>
     public MetricSeries(string path, int capacity)
+        : this(path, isItem: false, capacity)
+    {
+    }
+
+    internal MetricSeries(string path, bool isItem, int capacity)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 2);
         Path = path;
+        IsItem = isItem;
         _times = new long[capacity];
         _values = new double[capacity];
         Values = new View<double>(this, _values);
@@ -36,6 +42,9 @@ public sealed class MetricSeries
 
     /// <summary>Gets the metric path, e.g. <c>Process.WorkingSetBytes</c>.</summary>
     public string Path { get; }
+
+    /// <summary>Gets a value indicating whether the metric belongs to an item of a list.</summary>
+    internal bool IsItem { get; }
 
     /// <summary>Gets the number of samples held.</summary>
     public int Count { get; private set; }

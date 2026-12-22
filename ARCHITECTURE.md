@@ -72,14 +72,20 @@ takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
    pipeline compresses it when worthwhile.
 3. `ReportJsonReader` parses the payload into an immutable `ReportNode` tree, decoding property names on the
    stack and reusing cached strings, since the same names arrive every tick.
-4. `MetricHistory` appends every numeric leaf to a fixed-size ring buffer keyed by path
+4. `MetricHistory` appends the numeric leaves to a fixed-size ring buffer keyed by path
    (`Dispatch.MiddlewareMetrics[Auth].TotalExecutions`) and derives rates from cumulative counters
    (CPU %, allocation rate, GC/s) through `ProcessRates`. Every other counter named in `Counters` gets its growth from
    `MetricHistory.Rate(path)`, a `CounterRate` worked out when a view first asks for it. A counter that goes backwards means
    the server restarted.
+
+   Lists of more than 32 items are not kept, except the items somebody opened (`Follow`, the last 16) or set a limit on
+   (`Require`). Values outside lists and items of lists have separate limits, so a server with a thousand object pools leaves
+   room for every other section. `MetricRecorder` reads long lists from the report itself, up to 4,096 columns, and counts
+   what it left out.
 5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
-   `RenderOn`: a sample never re-renders the shell. Charts draw at most 240 points per line, keeping each bucket's
-   minimum and maximum so spikes survive. A line breaks where samples are missing, and the pointer reads a dash there.
+   `RenderOn`: a sample never re-renders the shell. Views draw a report of more than 8 KB after the browser task that read
+   it, and one that takes over 20 ms ends the turn, so scrolling and typing come in between. Charts draw at most 240 points per line, keeping
+   each bucket's minimum and maximum so spikes survive. A line breaks where samples are missing, and the pointer reads a dash there.
 
 ## Diagnostics and limits
 
@@ -165,6 +171,10 @@ switches between the components that show them: choices, progress and result.
 - **Measurements** (`Controls/UiLanes`, `Pages/Shared/MetricLanes`): one lane per measurement over a shared time axis.
   Pointing, touching or using the arrow keys reads every lane at that moment. `js/plot.js` moves the guide line;
   .NET only supplies the values.
+- **Tables** (`Controls/UiTable`, `Controls/Tables`): `UiTableModel` holds the columns, order, search and row window
+  without any UI. Above 50 rows only those near the view are drawn, between two spacer rows, so rows have one fixed height
+  and columns a width that only grows. A row draws itself again only if a value changed. While the list is scrolled or a cell
+  has the focus, a sample changes values but not the order. `js/table.js` reports the scroll position and has the one click handler.
 - **Dialogs** (`Controls/UiDialog`) are the native `<dialog>`: the browser holds the focus and gives it back. The page decides
   when one closes, so Escape only asks. On a phone it is a sheet at the bottom.
 - **Names of metrics** come from `MetricNames`; the path stands beside a name wherever it is needed to find the metric elsewhere.

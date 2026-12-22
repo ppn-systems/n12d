@@ -98,6 +98,9 @@ public sealed class DashboardStore : IAsyncDisposable
         }
     }
 
+    // A limit is checked even if its metric is in a list too long to be kept in full.
+    private IEnumerable<string> RuleMetrics => Settings.Rules.Where(static rule => rule.Enabled).Select(static rule => rule.Metric);
+
     /// <summary>Gets the saved servers.</summary>
     public IReadOnlyList<SavedServer> Servers => _servers.Items;
 
@@ -152,7 +155,7 @@ public sealed class DashboardStore : IAsyncDisposable
 
         _initialized = true;
         Settings = (await _settingsStore.LoadAsync()).Normalize();
-        History = new MetricHistory(Settings.HistorySize);
+        History = CREATE_HISTORY();
         NOTIFY(StoreChange.All);
 
         await READ_SERVERS();
@@ -316,8 +319,10 @@ public sealed class DashboardStore : IAsyncDisposable
 
         if (Settings.HistorySize != previous.HistorySize)
         {
-            History = new MetricHistory(Settings.HistorySize);
+            History = new MetricHistory(Settings.HistorySize, History);
         }
+
+        History.Require(RuleMetrics);
 
         if (Settings.IntervalMs != previous.IntervalMs && Status == ConnectionStatus.Connected)
         {
@@ -352,7 +357,7 @@ public sealed class DashboardStore : IAsyncDisposable
     /// <summary>Clears the metric history.</summary>
     public void ClearHistory()
     {
-        History = new MetricHistory(Settings.HistorySize);
+        History = new MetricHistory(Settings.HistorySize, History);
         NOTIFY(StoreChange.Samples);
     }
 
@@ -361,6 +366,13 @@ public sealed class DashboardStore : IAsyncDisposable
     {
         await _supervisor.DisposeAsync();
         _loop.Dispose();
+    }
+
+    private MetricHistory CREATE_HISTORY()
+    {
+        MetricHistory history = new(Settings.HistorySize);
+        history.Require(RuleMetrics);
+        return history;
     }
 
     private void START_LOOP() => _loop.Start(TimeSpan.FromMilliseconds(Settings.IntervalMs));
@@ -406,7 +418,7 @@ public sealed class DashboardStore : IAsyncDisposable
         Latest = null;
         SampleCount = 0;
         _sections.Clear();
-        History = new MetricHistory(Settings.HistorySize);
+        History = CREATE_HISTORY();
         NOTIFY(StoreChange.All);
     }
 
@@ -481,7 +493,7 @@ public sealed class DashboardStore : IAsyncDisposable
         }
 
         History.Record(snapshot, Settings.IntervalMs);
-        Recorder.Capture(History, snapshot.SampledAt);
+        Recorder.Capture(History, snapshot);
     }
 
     private void NOTIFY(StoreChange change) => Changed?.Invoke(change);

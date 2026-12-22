@@ -35,7 +35,7 @@ builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxStringLocal
 | `UiStatGroup`, `UiStat` | Figures side by side: label, big value, sub-line, clickable. |
 | `UiLanes` | One lane per measurement over a shared time axis, read together at the pointer (`UiLane`). |
 | `UiLineChart` | One large multi-series chart with the same pointing (`UiChartSeries`) and limits (`UiChartLimit`). |
-| `UiTable`, `UiReportView` | Generic rendering of a JSON report (`ReportNode`) with sortable tables. |
+| `UiTable`, `UiReportView` | Generic rendering of a JSON report (`ReportNode`) with sortable tables. Long tables can be searched and draw only the rows in view. |
 | `UiButton`, `UiBadge`, `UiSegmented` | Actions, status pills, segmented choice. |
 | `UiDialog` | Modal dialog over the native `<dialog>`; a bottom sheet on phones. `Dismissible="false"` while something runs. |
 | `UiField`, `UiTextInput`, `UiNumberInput`, `UiQuantityInput`, `UiSelect`, `UiSwitch` | Form controls. |
