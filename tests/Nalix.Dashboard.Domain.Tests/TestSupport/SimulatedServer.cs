@@ -70,6 +70,13 @@ internal sealed class SimulatedServer(int seed)
         return this;
     }
 
+    /// <summary>Lets time pass without a sample, as when the computer with the browser sleeps.</summary>
+    public SimulatedServer Sleep(int seconds)
+    {
+        Second += seconds;
+        return this;
+    }
+
     private void STEP()
     {
         double cpu = CHANCE(0.04) ? BETWEEN(10, 40) : BETWEEN(0, 5);
