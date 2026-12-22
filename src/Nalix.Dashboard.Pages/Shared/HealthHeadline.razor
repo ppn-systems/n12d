@@ -1,4 +1,5 @@
 @inherits StoreComponent
+@inject HealthMonitor Health
 @inject FieldNames Fields
 
 <section class="health @ToneClass" aria-label="@L["Hea_Label"]">
@@ -27,7 +28,7 @@
     /// <inheritdoc/>
     protected override StoreChange RenderOn => StoreChange.Samples;
 
-    private HealthVerdict Verdict => Store.Health.Verdict;
+    private HealthVerdict Verdict => Health.Verdict;
 
     private ReportNode? Process => Store.GetSection(Sections.Process);
 
@@ -58,20 +59,20 @@
     {
         HealthLevel.Healthy => L["Hea_HealthyText"],
         HealthLevel.Unknown => L["Hea_CollectingText"],
-        _ => $"{Fields.Of(Store.Health.Findings[0].Metric[(Store.Health.Findings[0].Metric.LastIndexOf('.') + 1)..])}: {L.Text(Store.Health.Findings[0].Message)}",
+        _ => $"{Fields.Of(Health.Findings[0].Metric[(Health.Findings[0].Metric.LastIndexOf('.') + 1)..])}: {L.Text(Health.Findings[0].Message)}",
     };
 
     /// <inheritdoc/>
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        _ = Store.RefreshHealth();
+        _ = Health.Refresh();
     }
 
     /// <inheritdoc/>
     protected override bool ShouldRender()
     {
-        _ = Store.RefreshHealth();
+        _ = Health.Refresh();
         return true;
     }
 }

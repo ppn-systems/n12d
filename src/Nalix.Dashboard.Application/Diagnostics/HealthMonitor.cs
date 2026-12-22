@@ -22,11 +22,22 @@ public sealed class HealthMonitor
     // An analysis may take one part in this many of the time.
     private const int CostShare = 50;
 
+    private readonly DashboardStore _store;
     private readonly DiagnosticsAnalyzer _analyzer = new();
     private MetricHistory? _history;
     private IReadOnlyList<MetricRule>? _rules;
     private long _samples;
     private double _pauseMs;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="HealthMonitor"/> class.
+    /// </summary>
+    /// <param name="store">Holds the samples and the user's limits.</param>
+    public HealthMonitor(DashboardStore store)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        _store = store;
+    }
 
     /// <summary>Gets the findings of the latest analysis, worst first.</summary>
     public IReadOnlyList<DiagnosticFinding> Findings { get; private set; } = [];
@@ -38,17 +49,16 @@ public sealed class HealthMonitor
     public long AnalyzedAt { get; private set; }
 
     /// <summary>
-    /// Analyses <paramref name="history"/> unless the latest analysis still holds.
+    /// Analyses the samples unless the latest analysis still holds.
     /// </summary>
-    /// <param name="history">The metric history.</param>
-    /// <param name="rules">The user's limits.</param>
-    /// <param name="sampledAt">The time of the latest sample.</param>
-    /// <param name="samples">The number of samples since connecting.</param>
     /// <param name="force">Whether to analyse in any case.</param>
     /// <returns><see langword="true"/> when it was analysed again.</returns>
-    public bool Refresh(MetricHistory history, IReadOnlyList<MetricRule> rules, long sampledAt, long samples, bool force = false)
+    public bool Refresh(bool force = false)
     {
-        ArgumentNullException.ThrowIfNull(history);
+        MetricHistory history = _store.History;
+        IReadOnlyList<MetricRule> rules = _store.Settings.Rules;
+        long sampledAt = _store.Latest?.SampledAt ?? 0;
+        long samples = _store.SampleCount;
 
         // The first samples after connecting are few and quick to analyse, and the verdict is waited for.
         bool settling = Verdict.Level == HealthLevel.Unknown && samples != _samples;

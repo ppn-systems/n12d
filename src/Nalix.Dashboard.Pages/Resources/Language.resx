@@ -174,6 +174,7 @@
   <data name="Set_Alerts" xml:space="preserve"><value>Notifications</value></data>
   <data name="Alerts_Switch" xml:space="preserve"><value>Notify me about serious problems</value></data>
   <data name="Alerts_When" xml:space="preserve"><value>You get a notification when a critical problem appears or the connection stays lost while you are in another tab or app.</value></data>
+  <data name="Alerts_Rules" xml:space="preserve"><value>A limit you set notifies you only if its severity is {0}.</value></data>
   <data name="Alerts_Limit" xml:space="preserve"><value>This works only while the dashboard stays open in the background. Once it is closed, nothing arrives. Phones soon pause apps in the background, so there a notification may come late or not at all.</value></data>
   <data name="Alerts_NotAsked" xml:space="preserve"><value>Your browser will ask for permission when you turn this on.</value></data>
   <data name="Alerts_Unanswered" xml:space="preserve"><value>Permission was not given, so notifications stay off. Turn the switch on again to be asked once more.</value></data>
@@ -295,6 +296,7 @@
   <data name="Limit_ValueError" xml:space="preserve"><value>Enter a number, for example {0}.</value></data>
   <data name="Limit_Hold" xml:space="preserve"><value>For at least</value></data>
   <data name="Limit_Severity" xml:space="preserve"><value>Severity</value></data>
+  <data name="Limit_SeverityHint" xml:space="preserve"><value>Only {0} sends a notification, if notifications are on in Settings.</value></data>
   <data name="Limit_AboveFor" xml:space="preserve"><value>Above {0} for {1}</value></data>
   <data name="Limit_BelowFor" xml:space="preserve"><value>Below {0} for {1}</value></data>
   <data name="Limit_Seconds" xml:space="preserve"><value>{0} s</value></data>

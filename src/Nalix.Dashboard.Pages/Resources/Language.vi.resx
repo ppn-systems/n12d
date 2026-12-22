@@ -174,6 +174,7 @@
   <data name="Set_Alerts" xml:space="preserve"><value>Thông báo</value></data>
   <data name="Alerts_Switch" xml:space="preserve"><value>Báo cho tôi khi có vấn đề nghiêm trọng</value></data>
   <data name="Alerts_When" xml:space="preserve"><value>Khi bạn đang ở tab hoặc ứng dụng khác, máy sẽ hiện thông báo nếu có vấn đề nghiêm trọng hoặc mất kết nối quá lâu.</value></data>
+  <data name="Alerts_Rules" xml:space="preserve"><value>Ngưỡng bạn đặt chỉ gửi thông báo khi có mức độ {0}.</value></data>
   <data name="Alerts_Limit" xml:space="preserve"><value>Chỉ hoạt động khi dashboard vẫn đang mở ở chế độ nền; đóng lại là không còn thông báo. Điện thoại thường sớm tạm dừng ứng dụng chạy nền nên thông báo có thể đến muộn hoặc không đến.</value></data>
   <data name="Alerts_NotAsked" xml:space="preserve"><value>Khi bạn bật, trình duyệt sẽ hỏi quyền gửi thông báo.</value></data>
   <data name="Alerts_Unanswered" xml:space="preserve"><value>Chưa có quyền nên thông báo vẫn tắt. Bật lại để trình duyệt hỏi lần nữa.</value></data>
@@ -295,6 +296,7 @@
   <data name="Limit_ValueError" xml:space="preserve"><value>Nhập một con số, ví dụ {0}.</value></data>
   <data name="Limit_Hold" xml:space="preserve"><value>Kéo dài ít nhất</value></data>
   <data name="Limit_Severity" xml:space="preserve"><value>Mức độ</value></data>
+  <data name="Limit_SeverityHint" xml:space="preserve"><value>Chỉ mức {0} mới gửi thông báo, nếu bạn đã bật thông báo trong Cài đặt.</value></data>
   <data name="Limit_AboveFor" xml:space="preserve"><value>Trên {0} trong {1}</value></data>
   <data name="Limit_BelowFor" xml:space="preserve"><value>Dưới {0} trong {1}</value></data>
   <data name="Limit_Seconds" xml:space="preserve"><value>{0} giây</value></data>

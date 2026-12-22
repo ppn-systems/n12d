@@ -2,43 +2,78 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Application.Diagnostics;
+using Nalix.Dashboard.Application.Tests.TestSupport;
+using Nalix.Dashboard.Domain.Connection;
 using Nalix.Dashboard.Domain.Diagnostics;
-using Nalix.Dashboard.Domain.Metrics;
+using Nalix.Observability.Contracts;
 
 namespace Nalix.Dashboard.Application.Tests.Diagnostics;
 
 /// <summary>
 /// Tests for HealthMonitor.
 /// </summary>
-public sealed class HealthMonitorTests
+public sealed class HealthMonitorTests : IAsyncDisposable
 {
-    [Fact]
-    public void Refresh_AnalysesOnceForEveryoneWhoAsks()
-    {
-        HealthMonitor monitor = new();
-        MetricHistory history = new(60);
-        Assert.True(monitor.Refresh(history, [], 100_000, 10), "first");
-        Assert.Equal(HealthLevel.Healthy, monitor.Verdict.Level);
-        Assert.False(monitor.Refresh(history, [], 100_000, 10), "someone else, same sample");
-        Assert.False(monitor.Refresh(history, [], 104_000, 14), "too soon");
-        Assert.Equal(100_000, monitor.AnalyzedAt);
-        Assert.True(monitor.Refresh(history, [], 104_000, 14, force: true), "asked for");
+    private readonly FakeServer _server = new();
+    private readonly DashboardStore _store;
+    private readonly HealthMonitor _monitor;
 
-        // An analysis of an empty history costs next to nothing, but a busy test machine can stall it.
-        Assert.True(monitor.Refresh(history, [], 10_000_000, 20), "later");
+    public HealthMonitorTests()
+    {
+        _store = new DashboardStore(_server, _server, _server);
+        _monitor = new HealthMonitor(_store);
     }
 
+    public ValueTask DisposeAsync() => _store.DisposeAsync();
+
     [Fact]
-    public void Refresh_FollowsEverySampleUntilThereIsAVerdict_AndANewHistory()
+    public async Task Refresh_FollowsEverySampleUntilThereIsAVerdict_ThenAnalysesOnceForEveryoneWhoAsks()
     {
-        HealthMonitor monitor = new();
-        MetricHistory history = new(60);
-        for (int samples = 1; samples <= HealthVerdict.MinimumSamples; samples++)
+        await ConnectAsync();
+        while (_store.SampleCount < HealthVerdict.MinimumSamples)
         {
-            Assert.True(monitor.Refresh(history, [], 1000 * samples, samples), "still collecting");
+            Sample();
+            Assert.True(_monitor.Refresh(), "still collecting");
         }
 
-        Assert.False(monitor.Refresh(history, [], 6000, 6), "settled");
-        Assert.True(monitor.Refresh(new MetricHistory(60), [], 6000, 6), "cleared");
+        Assert.Equal(HealthLevel.Healthy, _monitor.Verdict.Level);
+        long analyzedAt = _monitor.AnalyzedAt;
+        Assert.False(_monitor.Refresh(), "someone else, same sample");
+        Sample();
+        Assert.False(_monitor.Refresh(), "too soon");
+        Assert.Equal(analyzedAt, _monitor.AnalyzedAt);
+        Assert.True(_monitor.Refresh(force: true), "asked for");
+
+        // An analysis of a few samples costs next to nothing, but a busy test machine can stall it.
+        _server.StepMs = 10_000_000;
+        Sample();
+        Assert.True(_monitor.Refresh(), "later");
+        _store.ClearHistory();
+        Assert.True(_monitor.Refresh(), "cleared");
     }
+
+    [Fact]
+    public async Task Refresh_FollowsTheLimits()
+    {
+        await ConnectAsync();
+        for (int i = 0; i < 20; i++)
+        {
+            Sample();
+        }
+
+        _ = _monitor.Refresh();
+        Assert.Empty(_monitor.Findings);
+        await _store.SetRulesAsync([new("Process.UptimeMs", RuleDirection.Above, 1, HoldSeconds: 5)]);
+        Assert.True(_monitor.Refresh(), "at once");
+        Assert.Equal(FindingKind.Limit, Assert.Single(_monitor.Findings).Kind);
+    }
+
+    private async Task ConnectAsync()
+    {
+        await _store.InitializeAsync();
+        Assert.True(await _store.ConnectAsync(new ServerEndpoint(), FakeServer.Key, false), "connected");
+    }
+
+    // Watching a section samples at once.
+    private void Sample() => _store.Watch(RuntimeObservationTargets.TASKS).Dispose();
 }

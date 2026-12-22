@@ -57,8 +57,9 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 | `INotificationCenter` | `BrowserNotificationCenter` |
 
 `DashboardStore` is a facade. The work is in `ConnectionSupervisor` (status, reconnect), `SamplingLoop` (timer),
-`SectionWatchList` (which sections the open views need), `MetricRecorder` and `HealthMonitor` (one shared analysis of the
-samples, on demand and at most every 5 s; with a long history less often, so that it takes no more than about 2 % of the time).
+`SectionWatchList` (which sections the open views need) and `MetricRecorder`. Two use cases read the store from outside:
+`HealthMonitor` (one shared analysis of the samples, on demand and at most every 5 s; with a long history less often, so that it
+takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
 
 ## Data flow
 
@@ -145,22 +146,26 @@ with `Language.resx` and `Language.vi.resx`, and components read `L["Key"]` from
 Off by default (`DashboardSettings.Notifications`). They are local notifications of the browser: there is no push service, so the
 page has to stay open.
 
-- `AlertWatcher` (`Application/Alerts`) follows the store on every page and raises an `Alert` while the page is hidden.
-  What happens while it is visible counts as seen. `IncidentTracker` (`Domain/Diagnostics`) decides what is news: a metric with
-  a new critical finding of any `FindingKind` that had none for 10 minutes. A problem that lasts, or keeps coming back within
-  that time, is one incident.
-- Spikes in the first 30 samples after connecting or switching servers, or after a gap of more than 90 s, are passed over:
-  counters jump over a gap, and that looks like a spike. A leak or a breached limit that is still there afterwards is told then.
-- A lost connection is told after 30 s, with the next attempt to reconnect.
+- `AlertWatcher` (`Application/Alerts`) follows the store on every page and raises an `Alert` while the page is hidden. What happens
+  while it is visible counts as seen. It asks `Domain/Alerts` for every decision; the numbers are in `AlertPolicy`.
+- `IncidentTracker` decides which findings are news: critical ones of any `FindingKind`, at most 2 minutes old, that the next
+  analysis still sees. A limit that is no longer breached is never news, and `SpikePersistence` drops a burst: the level has to
+  stay at least half way to the peak. A metric is one incident until it was quiet for 10 minutes.
+- `AttentionBudget` allows 4 loud notifications an hour for findings, and 4 for the connection; what is held back joins the next
+  one. Further metrics within a minute join without a sound.
+- `SettlingPeriod`: spikes in the first 30 samples after connecting or switching servers, or after a gap of more than 90 s, are
+  passed over, because counters jump over a gap. A leak or a breached limit that is still there afterwards is told then.
+- `LossTracker`: a lost connection is told after 30 s, with the next attempt to reconnect. Slow answers are no loss; it
+  takes a closed socket or three failed samples in a row.
 - `AlertNotifier` (`Pages/Layout`) and `AlertText` put the alert into words. A server has one notification for findings and one
-  for its connection, replaced by `tag`; further metrics within a minute join without a sound. All go away when the page is visible.
+  for its connection, replaced by `tag`. All go away when the page is visible.
 - `js/notifications.js` asks for permission and hands the notification to the service worker, since Android has no
   `new Notification`. Both workers import `js/notification-click.js`: a click brings back the tab that sent it and moves there
   without a reload, or opens a new one.
 
 Hidden pages: Chromium 159 lets a chained timer of a page fire once a minute after 5 minutes in the background. Sampling and
 reconnecting are not affected, because their timers start from network events: 60 samples a minute over 8 hidden minutes, a spike
-told after about 5 s, a lost connection after about 35 s (the last two with that grace period cut to 10 s for the test). Keep it that way: do not add a timer that restarts itself. What cannot
+found after about 5 s and told with the analysis after that, a lost connection after about 35 s (the last two with that grace period cut to 10 s for the test). Keep it that way: do not add a timer that restarts itself. What cannot
 be avoided is a frozen page: phones, sleeping computers and the energy savers of browsers stop it completely, and it goes on when
 woken. Firefox, Safari and real phones have not been measured.
 

@@ -5,7 +5,7 @@
 @* The switch is on only when notifications are both wanted and allowed; the line below says what stands in the way. *@
 <div class="notify">
     <UiSwitch Class="notify__switch" Label="@L["Alerts_Switch"]" Value="@IsOn" ValueChanged="SetAsync" Disabled="@(!CanAsk)" />
-    <p>@L["Alerts_When"]</p>
+    <p>@L["Alerts_When"] @L["Alerts_Rules", L["Severity_Critical"].Value]</p>
     <p class="@(IsProblem ? "notify__problem" : null)" role="status">@State</p>
     <p>@L["Alerts_Limit"]</p>
 </div>

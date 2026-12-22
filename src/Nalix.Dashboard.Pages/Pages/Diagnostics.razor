@@ -1,5 +1,6 @@
 @page "/diagnostics"
 @inherits StoreComponent
+@inject HealthMonitor Health
 
 <PageTitle>@L["Nav_Diagnostics"] · Nalix</PageTitle>
 
@@ -19,14 +20,14 @@
         <UiStat Label="@L["Diag_Window"]" Value="@UiFormat.Duration(WindowMs)" Hint="@L["Diag_Tracked", Store.History.Count]" />
     </UiStatGroup>
 
-    <UiCard Title="@L["Diag_Findings"]" Subtitle="@(Store.Health.AnalyzedAt == 0 ? null : L["Diag_Analyzed", UiFormat.Time(Store.Health.AnalyzedAt)].Value)">
-        @if (Store.Health.Findings.Count == 0)
+    <UiCard Title="@L["Diag_Findings"]" Subtitle="@(Health.AnalyzedAt == 0 ? null : L["Diag_Analyzed", UiFormat.Time(Health.AnalyzedAt)].Value)">
+        @if (Health.Findings.Count == 0)
         {
             <UiEmpty Title="@L["Diag_Clear"]" Message="@L["Diag_ClearText"]" />
         }
         else
         {
-            <FindingList Findings="@Store.Health.Findings" ShowMetric="true" />
+            <FindingList Findings="@Health.Findings" ShowMetric="true" />
         }
     </UiCard>
 
@@ -46,21 +47,21 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        _ = Store.RefreshHealth();
+        _ = Health.Refresh();
     }
 
     protected override bool ShouldRender()
     {
-        _ = Store.RefreshHealth();
+        _ = Health.Refresh();
         return true;
     }
 
-    private void Analyze() => _ = Store.RefreshHealth(force: true);
+    private void Analyze() => _ = Health.Refresh(force: true);
 
     private string Count(FindingSeverity severity)
     {
         int count = 0;
-        foreach (DiagnosticFinding finding in Store.Health.Findings)
+        foreach (DiagnosticFinding finding in Health.Findings)
         {
             if (finding.Severity == severity)
             {

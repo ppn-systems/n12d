@@ -2,9 +2,11 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Application.Alerts;
+using Nalix.Dashboard.Application.Diagnostics;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Application.Tests.TestSupport;
+using Nalix.Dashboard.Domain.Alerts;
 using Nalix.Dashboard.Domain.Connection;
 using Nalix.Dashboard.Domain.Diagnostics;
 using Nalix.Observability.Contracts;
@@ -21,12 +23,14 @@ public sealed class AlertWatcherTests : IAsyncDisposable
     private readonly ManualTime _time = new();
     private readonly List<Alert> _alerts = [];
     private readonly DashboardStore _store;
+    private readonly HealthMonitor _health;
     private readonly AlertWatcher _watcher;
 
     public AlertWatcherTests()
     {
         _store = new DashboardStore(_server, _server, _server);
-        _watcher = new AlertWatcher(_store, _center, AlertPolicy.Default, _time);
+        _health = new HealthMonitor(_store);
+        _watcher = new AlertWatcher(_store, _health, _center, AlertPolicy.Default, _time);
         _watcher.Raised += _alerts.Add;
     }
 
@@ -37,11 +41,12 @@ public sealed class AlertWatcherTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task ASpike_WhileHidden_IsToldOnce()
+    public async Task AProblem_WhileHidden_IsToldOnceItLasts()
     {
         await StartAsync();
         _center.Set(hidden: true);
         Sample(40);
+        Sample(5, pending: 5000);
         Assert.Empty(_alerts);
         Sample(6, pending: 5000);
         Sample(60);
@@ -52,11 +57,57 @@ public sealed class AlertWatcherTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ShortBursts_AreNeverTold()
+    {
+        await StartAsync();
+        _center.Set(hidden: true);
+        Sample(40);
+        for (int burst = 0; burst < 20; burst++)
+        {
+            Sample(2, pending: 5000);
+            Sample(40);
+        }
+
+        Assert.Contains(_health.Findings, static f => f.Severity == FindingSeverity.Critical);
+        Assert.Empty(_alerts);
+    }
+
+    [Fact]
+    public async Task ManyProblemsInAnHour_AreCapped()
+    {
+        await StartAsync();
+        _center.Set(hidden: true);
+        for (int problem = 0; problem < 12; problem++)
+        {
+            // Each metric in turn, so that none is in its cool-down.
+            Sample(300);
+            Sample(15, pending: problem % 3 == 0 ? 5000 : 0, connections: problem % 3 == 1 ? 9000 : 0, bytes: problem % 3 == 2 ? 90_000_000 : 0);
+        }
+
+        Assert.Equal(AlertPolicy.Default.AttentionPerHour, _alerts.Count(static a => !a.Silent));
+    }
+
+    [Fact]
+    public async Task SlowAnswersAndSingleFailures_AreNotALoss()
+    {
+        await StartAsync();
+        _center.Set(hidden: true);
+        for (int i = 0; i < 30; i++)
+        {
+            _server.SampleError = i % 2 == 0 ? "too slow" : null;
+            Sample(1);
+            _time.Advance(TimeSpan.FromSeconds(5));
+        }
+
+        Assert.Empty(_alerts);
+    }
+
+    [Fact]
     public async Task WhatHappensWhileVisible_IsNeverTold()
     {
         await StartAsync();
         Sample(40);
-        Sample(6, pending: 5000);
+        Sample(12, pending: 5000);
         _center.Set(hidden: true);
         Sample(60);
         Assert.Empty(_alerts);
@@ -67,8 +118,8 @@ public sealed class AlertWatcherTests : IAsyncDisposable
     {
         await StartAsync();
         _center.Set(hidden: true);
-        Sample(20);
-        Sample(5, pending: 5000);
+        Sample(15);
+        Sample(12, pending: 5000);
         Sample(60);
         Assert.Empty(_alerts);
     }
@@ -105,15 +156,15 @@ public sealed class AlertWatcherTests : IAsyncDisposable
         await StartAsync();
         _center.Set(hidden: true);
         Sample(40);
-        Sample(6, pending: 5000);
-        Sample(6, pending: 5000, connections: 9000);
+        Sample(11, pending: 5000);
+        Sample(11, pending: 5000, connections: 9000);
         Assert.Equal([1, 2], _alerts.Select(static a => ((FindingsAlert)a).Findings.Count));
         Assert.Equal([false, true], _alerts.Select(static a => a.Silent));
 
         // Once seen, the count starts over.
         _center.Set(hidden: false);
         _center.Set(hidden: true);
-        Sample(6, pending: 5000, connections: 9000, bytes: 90_000_000);
+        Sample(11, pending: 5000, connections: 9000, bytes: 90_000_000);
         Assert.Equal("Connections.IngressBytesPerSecond", Assert.Single(((FindingsAlert)_alerts[^1]).Findings).Metric);
     }
 
@@ -124,11 +175,11 @@ public sealed class AlertWatcherTests : IAsyncDisposable
     {
         await StartAsync(wanted);
         _center.Set(hidden: true, access);
-        long analyzedAt = _store.Health.AnalyzedAt;
+        long analyzedAt = _health.AnalyzedAt;
         Sample(40);
-        Sample(6, pending: 5000);
+        Sample(12, pending: 5000);
         Assert.Empty(_alerts);
-        Assert.Equal(analyzedAt, _store.Health.AnalyzedAt);
+        Assert.Equal(analyzedAt, _health.AnalyzedAt);
     }
 
     [Fact]
@@ -136,7 +187,7 @@ public sealed class AlertWatcherTests : IAsyncDisposable
     {
         await StartAsync(wanted: false);
         Sample(40);
-        Sample(6, pending: 5000);
+        Sample(12, pending: 5000);
         await _store.UpdateSettingsAsync(_store.Settings with { Notifications = true });
         _center.Set(hidden: true);
         Sample(60);
@@ -201,13 +252,13 @@ public sealed class AlertWatcherTests : IAsyncDisposable
         await StartAsync();
         _center.Set(hidden: true);
         Sample(40);
-        Sample(6, pending: 5000);
+        Sample(11, pending: 5000);
         Assert.True(await _store.ConnectAsync(new ServerEndpoint { Host = "other" }, FakeServer.Key, false), "switched");
-        Sample(20);
-        Sample(5, pending: 5000);
+        Sample(15);
+        Sample(12, pending: 5000);
         Assert.Single(_alerts);
         Sample(60);
-        Sample(6, pending: 9000, connections: 9000);
+        Sample(11, connections: 9000);
         Assert.Equal("other", _alerts[^1].Server.Label);
         Assert.Equal(2, _alerts.Count);
     }

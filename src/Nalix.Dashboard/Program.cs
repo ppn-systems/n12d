@@ -7,9 +7,11 @@ using Microsoft.Extensions.Localization;
 using Nalix.Dashboard;
 using Nalix.Dashboard.Application;
 using Nalix.Dashboard.Application.Alerts;
+using Nalix.Dashboard.Application.Diagnostics;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Controls.Localization;
+using Nalix.Dashboard.Domain.Alerts;
 using Nalix.Dashboard.Infrastructure.Browser;
 using Nalix.Dashboard.Infrastructure.Export;
 using Nalix.Dashboard.Transport;
@@ -28,8 +30,9 @@ _ = builder.Services.AddSingleton<ISettingsStore, BrowserSettingsStore>();
 _ = builder.Services.AddSingleton<IFileSaver, BrowserFileSaver>();
 _ = builder.Services.AddSingleton<INotificationCenter, BrowserNotificationCenter>();
 _ = builder.Services.AddSingleton<DashboardStore>();
+_ = builder.Services.AddSingleton<HealthMonitor>();
 _ = builder.Services.AddSingleton(static s => new AlertWatcher(
-    s.GetRequiredService<DashboardStore>(), s.GetRequiredService<INotificationCenter>(), AlertPolicy.Default, TimeProvider.System));
+    s.GetRequiredService<DashboardStore>(), s.GetRequiredService<HealthMonitor>(), s.GetRequiredService<INotificationCenter>(), AlertPolicy.Default, TimeProvider.System));
 
 // One language for the whole app; every text comes from the resx files beside the components.
 _ = builder.Services.AddSingleton<UiLanguage>();
