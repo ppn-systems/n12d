@@ -11,8 +11,9 @@ using Nalix.Hosting.Protocols;
 
 // Nalix.Dashboard.FakeServer [port]
 //
-//   N12D_FAKE_KEY    the access key; without it one is generated and printed
-//   NALIX_BASE_PATH  where Nalix keeps its configuration and certificate; without it a new temporary folder
+//   N12D_FAKE_KEY          the access key; without it one is generated and printed
+//   N12D_FAKE_CONNECTIONS  the number of connections it reports, to tell two servers apart
+//   NALIX_BASE_PATH        where Nalix keeps its configuration and certificate; without it a new temporary folder
 //
 // Prints READY once it accepts connections, and stops at the end of its input or on Ctrl+C.
 ushort port = args.Length > 0 ? ushort.Parse(args[0], CultureInfo.InvariantCulture) : (ushort)57207;
@@ -23,7 +24,8 @@ string home = Environment.GetEnvironmentVariable("NALIX_BASE_PATH") ?? Directory
 Environment.SetEnvironmentVariable("NALIX_BASE_PATH", home);
 
 Bytes32 accessKey = new(Convert.FromHexString(key));
-FakeReports reports = new();
+string? connections = Environment.GetEnvironmentVariable("N12D_FAKE_CONNECTIONS");
+FakeReports reports = new(connections is null ? null : int.Parse(connections, CultureInfo.InvariantCulture));
 FakeHistory history = new(reports);
 
 await using NetworkApplication server = NetworkApplication.CreateBuilder()

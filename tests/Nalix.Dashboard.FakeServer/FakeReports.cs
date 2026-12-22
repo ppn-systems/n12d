@@ -45,11 +45,17 @@ public sealed class FakeReports
     private readonly long _startedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
     /// <summary>Initializes a new instance of the <see cref="FakeReports"/> class.</summary>
-    public FakeReports()
+    /// <param name="connections">The number of connections to report instead of the one in the file, to tell two servers apart.</param>
+    public FakeReports(int? connections = null)
     {
         using Stream file = typeof(FakeReports).Assembly.GetManifestResourceStream("reports.json")!;
-        using JsonDocument json = JsonDocument.Parse(file);
-        _reports = json.RootElement.Clone();
+        JsonNode reports = JsonNode.Parse(file)!;
+        if (connections is { } count)
+        {
+            reports[RuntimeObservationSections.Connections]!["TotalConnections"] = count;
+        }
+
+        _reports = JsonSerializer.SerializeToElement(reports);
     }
 
     /// <summary>Writes the requested sections as they are at a moment.</summary>
