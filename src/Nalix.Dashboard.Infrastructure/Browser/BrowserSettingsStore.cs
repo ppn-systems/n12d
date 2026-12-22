@@ -3,7 +3,8 @@
 
 using System.Text.Json;
 using Microsoft.JSInterop;
-using Nalix.Dashboard.Abstractions.Settings;
+using Nalix.Dashboard.Application.Ports;
+using Nalix.Dashboard.Application.Settings;
 
 namespace Nalix.Dashboard.Infrastructure.Browser;
 

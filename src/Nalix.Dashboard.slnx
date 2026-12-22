@@ -1,9 +1,9 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="Nalix.Dashboard.Abstractions/Nalix.Dashboard.Abstractions.csproj" />
+    <Project Path="Nalix.Dashboard.Domain/Nalix.Dashboard.Domain.csproj" />
     <Project Path="Nalix.Dashboard.Infrastructure/Nalix.Dashboard.Infrastructure.csproj" />
     <Project Path="Nalix.Dashboard.Transport/Nalix.Dashboard.Transport.csproj" />
-    <Project Path="Nalix.Dashboard.State/Nalix.Dashboard.State.csproj" />
+    <Project Path="Nalix.Dashboard.Application/Nalix.Dashboard.Application.csproj" />
     <Project Path="Nalix.Dashboard.Controls/Nalix.Dashboard.Controls.csproj" />
     <Project Path="Nalix.Dashboard.Pages/Nalix.Dashboard.Pages.csproj" />
     <Project Path="Nalix.Dashboard/Nalix.Dashboard.csproj" />

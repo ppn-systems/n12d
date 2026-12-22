@@ -36,7 +36,7 @@ else
                     {
                         if (Series(path) is { } series)
                         {
-                            <UiStat Slot="@slot" Label="@label" Value="@Show(path)" Series="@series.Values" OnClick="@(() => Open(path))" />
+                            <UiStat Slot="@slot" Label="@label" Value="@Show(path)" Series="@series.Tail(120)" OnClick="@(() => Open(path))" />
                         }
                     }
                 </UiStatGroup>
@@ -57,6 +57,9 @@ else
 
 @code {
     private bool _raw;
+
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Samples;
 
     [Parameter]
     public string? Slug { get; set; }

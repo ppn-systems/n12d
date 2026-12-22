@@ -3,7 +3,7 @@
 
 using System.Text;
 using System.Text.Json;
-using Nalix.Dashboard.Abstractions.Reports;
+using Nalix.Dashboard.Domain.Reports;
 
 namespace Nalix.Dashboard.Transport;
 

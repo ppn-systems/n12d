@@ -12,6 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Nalix.Dashboard.Abstractions\Nalix.Dashboard.Abstractions.csproj" />
+    <ProjectReference Include="..\Nalix.Dashboard.Domain\Nalix.Dashboard.Domain.csproj" />
   </ItemGroup>
 </Project>

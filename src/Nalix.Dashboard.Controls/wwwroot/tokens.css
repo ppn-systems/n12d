@@ -338,12 +338,20 @@ html[lang="vi"] {
   --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
   --radius-sm: 6px;                          /* overrides the AtmosOS value above */
   --gap: 16px;                               /* default gap between blocks */
+  --rail-bg: hsl(var(--sidebar-background));  /* navigation rail, dark in both themes */
+  --rail-line: rgb(255 255 255 / .09);
+  --rail-hover: rgb(255 255 255 / .07);
+  --rail-active: rgb(255 255 255 / .14);
+  --rail-text: #b9c9da;
+  --rail-text-muted: #8ba1b8;
+  --rail-text-strong: #ffffff;
   --shadow: 0 1px 2px rgb(16 24 40 / .06), 0 1px 3px rgb(16 24 40 / .08);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 1px 3px rgb(0 0 0 / .3); /* deeper shadow in dark */
+    --rail-bg: #0c1219;
   }
 }
 
@@ -351,4 +359,5 @@ html[lang="vi"] {
 [data-theme="dark"],
 .dark {
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 1px 3px rgb(0 0 0 / .3);
+  --rail-bg: #0c1219;
 }

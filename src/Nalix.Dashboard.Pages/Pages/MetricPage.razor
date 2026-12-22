@@ -28,7 +28,7 @@ else
             </UiStatGroup>
 
             <UiCard Title="History">
-                <UiLineChart Series="@([new UiChartSeries(Name, data.Times, data.Values, UiTone.Accent)])" Height="320" Formatter="@Format" Binary="@UiFormat.IsBytes(Name)" />
+                <UiLineChart Series="@([ChartWindow.Slice(data, Name, 1, 0)!])" Height="320" Formatter="@Format" Binary="@UiFormat.IsBytes(Name)" />
             </UiCard>
 
             <UiCard Title="Anomalies" Subtitle="Rolling z-score spikes and least-squares trend on this series.">
@@ -67,6 +67,9 @@ else
         }
     }
 
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Samples;
+
     protected override RuntimeObservationTargets WatchedTargets => SectionOf(Path)?.Target ?? RuntimeObservationTargets.NONE;
 
     protected override void OnParametersSet()
@@ -104,11 +107,11 @@ else
             _max = Math.Max(_max, value);
         }
 
-        _mean = Nalix.Dashboard.Infrastructure.Statistics.SeriesMath.Mean(values);
+        _mean = Nalix.Dashboard.Domain.Statistics.SeriesMath.Mean(values);
         _delta = values[^1] - values[0];
 
         _findings.Clear();
-        new Nalix.Dashboard.Infrastructure.Statistics.SpikeDetector().Detect(Path!, times, values, _findings);
-        new Nalix.Dashboard.Infrastructure.Statistics.TrendDetector().Detect(Path!, times, values, _findings);
+        new Nalix.Dashboard.Domain.Statistics.SpikeDetector().Detect(Path!, times, values, _findings);
+        new Nalix.Dashboard.Domain.Statistics.TrendDetector().Detect(Path!, times, values, _findings);
     }
 }

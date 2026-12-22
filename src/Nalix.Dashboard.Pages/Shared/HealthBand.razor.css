@@ -1,0 +1,93 @@
+/* HealthBand: the one-line answer to "is the server all right?", with the facts that qualify it. */
+
+.health {
+  --health-c: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  padding: 18px 20px;
+  background: color-mix(in srgb, var(--health-c) 7%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--health-c) 28%, var(--border-subtle));
+  border-radius: var(--radius-lg);
+}
+
+.health.is-ok { --health-c: var(--success); }
+.health.is-warn { --health-c: var(--warning); }
+.health.is-danger { --health-c: var(--danger); }
+
+.health__verdict {
+  display: flex;
+  flex: 1 1 22rem;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.health__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--health-c) 18%, transparent);
+  color: color-mix(in srgb, var(--health-c) 80%, var(--text-primary));
+}
+
+.health__words {
+  min-width: 0;
+}
+
+.health__title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.health__detail {
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.health__detail a {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.health__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0;
+}
+
+.health__facts dt {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.health__facts dd {
+  margin: 0;
+  max-width: 16rem;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .health {
+    padding: 14px;
+  }
+
+  .health__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}

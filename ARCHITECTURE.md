@@ -8,43 +8,57 @@ n12d/
 │   ├── Nalix.Dashboard/                   # Blazor WebAssembly host: Program.cs, App.razor, wwwroot (index.html, css, 1 small js)
 │   ├── Nalix.Dashboard.Pages/             # Razor pages and layout (Overview, Section, Metric, Diagnostics, Recordings, Log, Settings)
 │   ├── Nalix.Dashboard.Controls/          # Design system: tokens.css, ui.css, Ui* components, SVG sparkline/line chart, UiFormat
-│   ├── Nalix.Dashboard.State/             # DashboardStore (connection, sampling loop, reconnect), MetricHistory, MetricRecorder, DiagnosticsAnalyzer
-│   ├── Nalix.Dashboard.Transport/         # NalixObservabilityClient (Nalix.SDK WebSocketSession), ReportJsonReader
-│   ├── Nalix.Dashboard.Infrastructure/    # Statistics (z-score, OLS, Student-t), CSV export, browser storage and download
-│   └── Nalix.Dashboard.Abstractions/      # ReportNode, SectionInfo catalog, ObservationSnapshot, client/settings interfaces
+│   ├── Nalix.Dashboard.Application/       # Use cases: DashboardStore facade, connection supervisor, sampling, history explorer, ports
+│   ├── Nalix.Dashboard.Transport/         # Adapter: Nalix.SDK WebSocketSession behind the connection, snapshot and history ports
+│   ├── Nalix.Dashboard.Infrastructure/    # Adapter: CSV export, browser storage and download
+│   └── Nalix.Dashboard.Domain/            # Reports, metrics, history, diagnostics, statistics, recording; no I/O, no UI
 ├── tests/Nalix.Dashboard.Tests/           # Dependency-free test runner (dotnet run)
 ├── library/                               # Vendored Nalix.Observability.Contracts.dll (not on NuGet)
 └── Directory.Build.props · Directory.Packages.props · Version.props · global.json
 ```
 
-Dependencies point downward only:
+Dependencies point inward (`LayeringTests` checks the two inner layers):
 
 ```text
-Nalix.Dashboard (host)
- ├── Pages ──► Controls ──► Abstractions
- │     └────► State ──► Infrastructure ──► Abstractions
- └── Transport ──► Abstractions ──► Nalix.SDK, Nalix.Observability.Contracts
+Nalix.Dashboard (host, composition root)
+ ├── Pages ───────────► Controls ──► Domain
+ │     └──────────────► Application ──► Domain
+ ├── Transport ───────► Application
+ └── Infrastructure ──► Application
 ```
 
-`State` knows the transport only through `IObservabilityClient`; the host wires `NalixObservabilityClient`.
-Pages never touch the socket.
+`Domain` references only the Nalix contracts, which are its shared kernel with the server. `Application` owns the
+ports; the host's `Program.cs` is the only place that names their adapters:
+
+| Port | Adapter |
+| :--- | :--- |
+| `IObservabilityConnection` | `NalixObservabilityConnection` |
+| `ISnapshotSource` | `NalixSnapshotSource` |
+| `IHistoryReader` | `NalixHistoryReader` |
+| `IRecordingExporter` | `CsvRecordingExporter` |
+| `ISettingsStore`, `IFileSaver` | `BrowserSettingsStore`, `BrowserFileSaver` |
+
+`DashboardStore` is a facade. The work is in `ConnectionSupervisor` (status, reconnect), `SamplingLoop` (timer),
+`SectionWatchList` (which sections the open views need) and `MetricRecorder`.
 
 ## Data flow
 
-1. `DashboardStore` runs one `PeriodicTimer`. Each tick it builds a target mask: the overview basics
+1. `SamplingLoop` runs one `PeriodicTimer`. Each tick `DashboardStore` builds a target mask: the overview basics
    (`PROCESS | CONNECTIONS | DISPATCH`), plus whatever the open views registered with `Watch(...)`, or `ALL`
    while recording.
-2. `NalixObservabilityClient` sends one encrypted `RuntimeObservation` request. The server
+2. `NalixSnapshotSource` sends one encrypted `RuntimeObservation` request. The server
    (`Nalix.Observability`) writes every requested section into one JSON object and replies; the Nalix frame
    pipeline compresses it when worthwhile.
 3. `ReportJsonReader` parses the payload into an immutable `ReportNode` tree, decoding property names on the
    stack and reusing cached strings, since the same names arrive every tick.
 4. `MetricHistory` appends every numeric leaf to a fixed-size ring buffer keyed by path
    (`Dispatch.MiddlewareMetrics[Auth].TotalExecutions`) and derives rates from cumulative counters
-   (CPU %, allocation rate, GC/s). Charts bind to the ring buffers' allocation-free views.
-5. Views re-render on `DashboardStore.Changed`.
+   (CPU %, allocation rate, GC/s) through `ProcessRates`.
+5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
+   `RenderOn`: a sample never re-renders the shell. Charts draw at most 240 points per line, keeping each bucket's
+   minimum and maximum so spikes survive.
 
-On a dropped connection or three consecutive failed samples the store reconnects with exponential backoff
+On a dropped connection or three consecutive failed samples `ConnectionSupervisor` reconnects with exponential backoff
 (1 s → 30 s) using the in-memory key.
 
 ## Protocol

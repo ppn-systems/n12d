@@ -1,0 +1,56 @@
+@inherits StoreComponent
+
+<UiCard Title="@Title" Subtitle="@Subtitle">
+    <UiLineChart Series="@Slice()" Formatter="@Formatter" Binary="@Binary" AriaLabel="@Title" />
+</UiCard>
+
+@code {
+    /// <summary>One line of the chart.</summary>
+    /// <param name="Name">The legend name.</param>
+    /// <param name="Path">The metric path.</param>
+    /// <param name="Slot">The palette slot (1 to 7).</param>
+    public sealed record Line(string Name, string Path, int Slot);
+
+    /// <summary>Gets or sets the card title.</summary>
+    [EditorRequired]
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the line under the title.</summary>
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    /// <summary>Gets or sets the lines to draw.</summary>
+    [EditorRequired]
+    [Parameter]
+    public IReadOnlyList<Line> Lines { get; set; } = [];
+
+    /// <summary>Gets or sets the window in seconds; 0 shows everything kept.</summary>
+    [Parameter]
+    public int WindowSeconds { get; set; }
+
+    /// <summary>Gets or sets the value formatter.</summary>
+    [Parameter]
+    public Func<double, string>? Formatter { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the values are bytes.</summary>
+    [Parameter]
+    public bool Binary { get; set; }
+
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Samples;
+
+    private List<UiChartSeries> Slice()
+    {
+        List<UiChartSeries> series = new(Lines.Count);
+        foreach (Line line in Lines)
+        {
+            if (ChartWindow.Slice(Series(line.Path), line.Name, line.Slot, WindowSeconds) is { } data)
+            {
+                series.Add(data);
+            }
+        }
+
+        return series;
+    }
+}

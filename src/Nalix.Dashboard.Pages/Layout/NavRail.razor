@@ -1,6 +1,6 @@
 @inherits StoreComponent
 
-@* Module rail, after AtmosOS AdminNavRail: the brand block doubles as the collapse control (it is
+@* Page rail, after AtmosOS AdminNavRail: the brand block doubles as the collapse control (it is
    revealed on hover, and always on touch screens), items are icon + label (icon only when
    collapsed), and at 768px and below the rail becomes an off-canvas drawer over a backdrop. *@
 
@@ -22,28 +22,39 @@
         </button>
     </div>
 
-    <nav class="nx-nav" aria-label="Modules" @onclick="() => OnNavigate.InvokeAsync()">
-        @foreach (NavModule module in NavModel.Modules)
+    <nav class="nx-nav" aria-label="Pages" @onclick="() => OnNavigate.InvokeAsync()">
+        @foreach (NavGroup group in NavModel.Groups)
         {
-            bool active = module == SelectedModule;
-            <a class="nx-item @(active ? "active" : null)" href="@module.Pages[0].Href" aria-label="@module.Label"
-               aria-current="@(active ? "true" : null)" title="@(Collapsed ? module.Label : null)">
-                <UiIcon Name="@module.Icon" Size="20" /><span class="nx-rail__label">@module.Label</span>
-                @if (module.Id == "analysis" && Store.Recorder.IsRecording)
+            <div class="nx-group" role="group" aria-label="@group.Label">
+                @if (group.Label is not null)
                 {
-                    <span class="nx-rec-dot" role="img" aria-label="Recording"></span>
+                    <span class="nx-tier" aria-hidden="true">@group.Label</span>
                 }
-            </a>
+                @foreach (NavPage page in group.Pages)
+                {
+                    @Item(page)
+                }
+            </div>
         }
     </nav>
     <div class="nx-foot" @onclick="() => OnNavigate.InvokeAsync()">
-        <a class="nx-item @(SelectedModule == NavModel.Settings ? "active" : null)" href="settings" aria-label="Settings" title="@(Collapsed ? "Settings" : null)">
-            <UiIcon Name="settings" Size="20" /><span class="nx-rail__label">Settings</span>
-        </a>
+        @Item(NavModel.Settings)
     </div>
 </aside>
 
 @code {
+    private RenderFragment Item(NavPage entry) => @<a class="nx-item @(entry == SelectedPage ? "active" : null)" href="@entry.Href"
+        aria-label="@entry.Label" aria-current="@(entry == SelectedPage ? "page" : null)" title="@(Collapsed ? entry.Label : null)">
+        <UiIcon Name="@entry.Icon" Size="18" /><span class="nx-rail__label">@entry.Label</span>
+        @if (entry == NavModel.Recordings && Store.Recorder.IsRecording)
+        {
+            <span class="nx-rec-dot" role="img" aria-label="Recording"></span>
+        }
+    </a>;
+
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Recording;
+
     /// <summary>Gets or sets whether the rail shows icons only.</summary>
     [Parameter]
     public bool Collapsed { get; set; }
@@ -52,9 +63,9 @@
     [Parameter]
     public bool MobileOpen { get; set; }
 
-    /// <summary>Gets or sets the module of the current page.</summary>
+    /// <summary>Gets or sets the current page.</summary>
     [Parameter]
-    public NavModule? SelectedModule { get; set; }
+    public NavPage? SelectedPage { get; set; }
 
     /// <summary>Raised when the brand block's collapse control is pressed.</summary>
     [Parameter]

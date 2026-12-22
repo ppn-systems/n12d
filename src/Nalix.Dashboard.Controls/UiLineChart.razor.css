@@ -73,10 +73,10 @@
 .uilc__grid {
     stroke: var(--chart-track);
     stroke-width: 1;
+    stroke-dasharray: 3 4;
 }
 
 .uilc__area {
-    fill-opacity: 0.09;
     stroke: none;
 }
 
@@ -85,19 +85,6 @@
     stroke-width: 2;
     stroke-linejoin: round;
     stroke-linecap: round;
-}
-
-/* Hit buckets cover the canvas and catch the pointer. The guide and tooltip come after them in the DOM. */
-.uilc__hits {
-    position: absolute;
-    inset: 0;
-    display: flex;
-}
-
-.uilc__hit {
-    flex: 1 1 0;
-    min-width: 0;
-    height: 100%;
 }
 
 .uilc__guide {

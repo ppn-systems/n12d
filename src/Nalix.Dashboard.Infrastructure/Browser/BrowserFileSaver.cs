@@ -2,7 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Microsoft.JSInterop;
-using Nalix.Dashboard.Abstractions.Settings;
+using Nalix.Dashboard.Application.Ports;
 
 namespace Nalix.Dashboard.Infrastructure.Browser;
 

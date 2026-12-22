@@ -1,0 +1,77 @@
+@using Nalix.Dashboard.Domain.History
+
+<UiCard Class="history-card" Title="@Path" Subtitle="@(StepMs > 0 ? $"avg / max per {UiFormat.Duration(StepMs)}" : "avg / max")">
+    @if (Metric is not null)
+    {
+        <UiLineChart Series="@_lines" Height="220" Formatter="Format" Binary="@UiFormat.IsBytes(Path)" AriaLabel="@Path" />
+        @if (_summary is not null)
+        {
+            <dl class="nx-facts history-summary">
+                <div><dt>Min</dt><dd>@Format(_summary.Minimum)</dd></div>
+                <div><dt>Average</dt><dd>@Format(_summary.Average)</dd></div>
+                <div><dt>Max</dt><dd>@Format(_summary.Maximum)</dd></div>
+                <div><dt>Max at</dt><dd>@UiFormat.Time(_summary.MaximumAt)</dd></div>
+            </dl>
+        }
+    }
+    else if (Loading)
+    {
+        <UiSkeleton Height="220px" />
+    }
+    else
+    {
+        <p class="ui-muted">Nothing recorded for this metric in the range.</p>
+    }
+</UiCard>
+
+@code {
+    private HistoryMetric? _built;
+    private int _builtSlot;
+    private UiChartSeries[] _lines = [];
+    private HistorySummary? _summary;
+
+    /// <summary>Gets or sets the metric path.</summary>
+    [EditorRequired]
+    [Parameter]
+    public string Path { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the palette slot (1 to 7).</summary>
+    [Parameter]
+    public int Slot { get; set; } = 1;
+
+    /// <summary>Gets or sets the bucket times.</summary>
+    [Parameter]
+    public long[] Times { get; set; } = [];
+
+    /// <summary>Gets or sets the bucket length in milliseconds.</summary>
+    [Parameter]
+    public long StepMs { get; set; }
+
+    /// <summary>Gets or sets the recorded values, or <see langword="null"/> when there are none.</summary>
+    [Parameter]
+    public HistoryMetric? Metric { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether values are on their way.</summary>
+    [Parameter]
+    public bool Loading { get; set; }
+
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
+    {
+        if (Metric is null || (ReferenceEquals(Metric, _built) && Slot == _builtSlot))
+        {
+            return;
+        }
+
+        _built = Metric;
+        _builtSlot = Slot;
+        _summary = HistorySummary.Of(Times, Metric);
+        _lines =
+        [
+            new UiChartSeries("max", Times, Metric.Maximum, UiTone.Neutral),
+            new UiChartSeries("avg", Times, Metric.Average, UiTone.Accent, Slot),
+        ];
+    }
+
+    private string Format(double value) => UiFormat.Auto(Path[(Path.LastIndexOf('.') + 1)..], value);
+}

@@ -2,7 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using System.Text;
-using Nalix.Dashboard.Abstractions.Reports;
+using Nalix.Dashboard.Domain.Reports;
 using Nalix.Dashboard.Transport;
 using Nalix.Observability.Contracts;
 

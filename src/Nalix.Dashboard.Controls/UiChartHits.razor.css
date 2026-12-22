@@ -1,0 +1,13 @@
+/* UiChartHits: invisible columns over the plot that catch the pointer. */
+
+.uichits {
+    position: absolute;
+    inset: 0;
+    display: flex;
+}
+
+.uichits__hit {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+}

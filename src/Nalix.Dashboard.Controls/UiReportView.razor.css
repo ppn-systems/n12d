@@ -91,6 +91,26 @@
     border-radius: 2px;
 }
 
+/* A flag is a fact, not a status: a filled or hollow dot, never green or red. */
+.ui-report__flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.ui-report__flag::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 50%;
+}
+
+.ui-report__flag.is-on::before {
+    background: var(--accent-text);
+    border-color: var(--accent-text);
+}
+
 .ui-report__text {
     font-family: var(--mono);
     font-size: 0.8125rem;
@@ -168,4 +188,26 @@
 .ui-report--nested .ui-report__summary {
     font-size: 0.8125rem;
     color: var(--text-secondary);
+}
+
+/* Inside a card: one dense row per value, label left and value right, flowing into columns when wide. */
+.ui-report--nested > .ui-report__defs {
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: 0 2rem;
+    overflow: hidden;
+}
+
+.ui-report--nested > .ui-report__defs > .ui-report__def {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: -1px; /* the last row's rule falls outside the clipped grid */
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.ui-report--nested > .ui-report__defs .ui-report__value {
+    font-size: 0.875rem;
+    text-align: right;
 }

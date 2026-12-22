@@ -1,3 +1,4 @@
+@using Nalix.Dashboard.Controls.Charting
 <figure class="uilc @Class">
     @if (!_hasData)
     {
@@ -15,6 +16,15 @@
             <div class="uilc__canvas" @onmouseleave="ClearHover">
                 <svg class="uilc__svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="@AriaLabel" focusable="false">
                     <title>@AriaLabel</title>
+                    <defs>
+                        @for (int s = 0; s < Series.Count; s++)
+                        {
+                            <linearGradient id="@GradientId(s)" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" style="stop-color: @_seriesColor[s]; stop-opacity: @(Series.Count > 1 ? "0.16" : "0.28")" />
+                                <stop offset="1" style="stop-color: @_seriesColor[s]; stop-opacity: 0" />
+                            </linearGradient>
+                        }
+                    </defs>
                     @for (int g = 0; g < GridLineCount; g++)
                     {
                         <line class="uilc__grid" x1="0" x2="1000" y1="@_gridY[g]" y2="@_gridY[g]" vector-effect="non-scaling-stroke" />
@@ -23,7 +33,7 @@
                     {
                         if (_seriesArea[s].Length > 0)
                         {
-                            <polygon class="uilc__area" points="@_seriesArea[s]" style="fill: @_seriesColor[s]" />
+                            <polygon class="uilc__area" points="@_seriesArea[s]" fill="url(#@GradientId(s))" />
                         }
                     }
                     @for (int s = 0; s < Series.Count; s++)
@@ -34,13 +44,7 @@
                         }
                     }
                 </svg>
-                <div class="uilc__hits" aria-hidden="true">
-                    @for (int b = 0; b < HitCount; b++)
-                    {
-                        int bucket = b;
-                        <span class="uilc__hit" @onmouseenter="() => Hover(bucket)"></span>
-                    }
-                </div>
+                <UiChartHits Count="HitCount" OnHover="Hover" />
                 @if (_hover >= 0)
                 {
                     <span class="uilc__guide" style="left: @_guideLeftText%"></span>
@@ -84,8 +88,13 @@
     private const int HitCount = 120;
     private const double ViewSize = 1000d;
 
-    private static readonly double[] s_niceFactors = [1d, 1.5d, 2d, 2.5d, 3d, 4d, 5d, 6d, 7.5d, 10d];
+    // About one point per two pixels of a wide chart; more cannot be seen.
+    private const int MaxPoints = 240;
 
+    private static int s_nextId;
+
+    private readonly string _id = "uilc" + (++s_nextId).ToString(CultureInfo.InvariantCulture) + "-";
+    private readonly List<int> _picked = [];
     private readonly StringBuilder _points = new();
     private readonly string[] _gridY = new string[GridLineCount];
     private readonly string[] _gridPercent = new string[GridLineCount];
@@ -129,6 +138,8 @@
     {
         Build();
     }
+
+    private string GradientId(int series) => _id + series.ToString(CultureInfo.InvariantCulture);
 
     private static string FormatDefault(double value) => UiFormat.Number(value);
 
@@ -195,27 +206,6 @@
         }
     }
 
-    /// <summary>The smallest readable axis step that is at least <paramref name="raw"/>.</summary>
-    private static double NiceStep(double raw, bool binary)
-    {
-        if (binary)
-        {
-            double power = Math.Pow(2d, Math.Floor(Math.Log2(Math.Max(raw, 1d))));
-            return raw <= power ? power : raw <= power * 1.5d ? power * 1.5d : power * 2d;
-        }
-
-        double magnitude = Math.Pow(10d, Math.Floor(Math.Log10(raw)));
-        foreach (double factor in s_niceFactors)
-        {
-            if (raw <= factor * magnitude * (1d + 1e-9))
-            {
-                return factor * magnitude;
-            }
-        }
-
-        return 10d * magnitude;
-    }
-
     /// <summary>The index of the sample whose time is closest to <paramref name="target"/>; times are ascending.</summary>
     private static int NearestIndex(IReadOnlyList<long> times, int count, long target)
     {
@@ -246,131 +236,126 @@
     {
         _format = Formatter ?? FormatDefault;
         int seriesCount = Series.Count;
-        _seriesPoints = new string[seriesCount];
-        _seriesArea = new string[seriesCount];
-        _seriesColor = new string[seriesCount];
-        _latest = new string[seriesCount];
-        _hoverValue = new string[seriesCount];
+        if (_seriesColor.Length != seriesCount)
+        {
+            _seriesPoints = new string[seriesCount];
+            _seriesArea = new string[seriesCount];
+            _seriesColor = new string[seriesCount];
+            _latest = new string[seriesCount];
+            _hoverValue = new string[seriesCount];
+        }
+
         for (int s = 0; s < seriesCount; s++)
         {
             _seriesColor[s] = ColorOf(Series[s]);
+            _seriesPoints[s] = string.Empty;
+            _seriesArea[s] = string.Empty;
+            _latest[s] = UiFormat.Dash;
         }
 
-        double min = double.PositiveInfinity;
-        double max = double.NegativeInfinity;
-        long minTime = long.MaxValue;
-        long maxTime = long.MinValue;
-        bool any = false;
-        for (int s = 0; s < seriesCount; s++)
-        {
-            UiChartSeries series = Series[s];
-            int count = Math.Min(series.Times.Count, series.Values.Count);
-            for (int i = 0; i < count; i++)
-            {
-                double value = series.Values[i];
-                if (!double.IsFinite(value))
-                {
-                    continue;
-                }
-
-                long time = series.Times[i];
-                any = true;
-                min = Math.Min(min, value);
-                max = Math.Max(max, value);
-                minTime = Math.Min(minTime, time);
-                maxTime = Math.Max(maxTime, time);
-            }
-        }
-
-        _hasData = any;
-        if (!any)
+        _hasData = Measure(out double min, out double max);
+        if (!_hasData)
         {
             _hover = -1;
-            for (int s = 0; s < seriesCount; s++)
-            {
-                _seriesPoints[s] = string.Empty;
-                _latest[s] = UiFormat.Dash;
-            }
-
             return;
         }
 
-        _minTime = minTime;
-        _maxTime = maxTime;
-
-        double range = max - min;
-        double pad = range > 0 ? range * 0.05 : Math.Max(Math.Abs(max) * 0.05, 1d);
-        // Non-negative metrics (bytes, counts, percentages) are anchored at zero, as AtmosOS charts are.
-        double low = min >= 0 ? 0d : min - pad;
-        double high = min >= 0 ? NiceStep((max > 0 ? max : 1d) / (GridLineCount - 1), Binary) * (GridLineCount - 1) : max + pad;
-        double span = high - low;
-        double timeSpan = maxTime - minTime;
-
+        UiAxis axis = UiAxis.Fit(min, max, GridLineCount - 1, Binary);
         for (int g = 0; g < GridLineCount; g++)
         {
             double fraction = (double)g / (GridLineCount - 1);
             _gridY[g] = (fraction * ViewSize).ToString("0.0", CultureInfo.InvariantCulture);
             _gridPercent[g] = (fraction * 100d).ToString("0.0", CultureInfo.InvariantCulture);
-            _gridLabel[g] = _format(high - fraction * span);
+            _gridLabel[g] = _format(axis.High - fraction * axis.Span);
         }
 
         for (int s = 0; s < seriesCount; s++)
         {
-            UiChartSeries series = Series[s];
-            int count = Math.Min(series.Times.Count, series.Values.Count);
-            bool hasLast = false;
-            double lastValue = 0d;
-            double firstX = 0d;
-            double lastX = 0d;
-
-            _points.Clear();
-            for (int i = 0; i < count; i++)
-            {
-                double value = series.Values[i];
-                if (!double.IsFinite(value))
-                {
-                    continue;
-                }
-
-                double x = timeSpan > 0 ? (series.Times[i] - minTime) / timeSpan * ViewSize : ViewSize / 2;
-                double y = (high - value) / span * ViewSize;
-
-                if (_points.Length > 0)
-                {
-                    _points.Append(' ');
-                }
-
-                UiSvg.AppendPoint(_points, x, y);
-                firstX = hasLast ? firstX : x;
-                lastX = x;
-                hasLast = true;
-                lastValue = value;
-            }
-
-            _seriesPoints[s] = _points.ToString();
-            if (lastX > firstX)
-            {
-                _points.Append(' ');
-                UiSvg.AppendPoint(_points, lastX, ViewSize);
-                _points.Append(' ');
-                UiSvg.AppendPoint(_points, firstX, ViewSize);
-                _seriesArea[s] = _points.ToString();
-            }
-            else
-            {
-                _seriesArea[s] = string.Empty;
-            }
-
-            _latest[s] = hasLast ? _format(lastValue) : UiFormat.Dash;
+            Trace(s, axis);
         }
 
-        _startLabel = UiFormat.Time(minTime);
-        _middleLabel = UiFormat.Time(minTime + (maxTime - minTime) / 2);
-        _endLabel = UiFormat.Time(maxTime);
+        _startLabel = UiFormat.Time(_minTime);
+        _middleLabel = UiFormat.Time(_minTime + (_maxTime - _minTime) / 2);
+        _endLabel = UiFormat.Time(_maxTime);
 
         if (_hover >= 0)
         {
             Readout();
         }
+    }
+
+    /// <summary>Finds the value and time range over every series; false when there is nothing to draw.</summary>
+    private bool Measure(out double min, out double max)
+    {
+        min = double.PositiveInfinity;
+        max = double.NegativeInfinity;
+        _minTime = long.MaxValue;
+        _maxTime = long.MinValue;
+        foreach (UiChartSeries series in Series)
+        {
+            int count = Math.Min(series.Times.Count, series.Values.Count);
+            for (int i = 0; i < count; i++)
+            {
+                double value = series.Values[i];
+                if (double.IsFinite(value))
+                {
+                    long time = series.Times[i];
+                    min = Math.Min(min, value);
+                    max = Math.Max(max, value);
+                    _minTime = Math.Min(_minTime, time);
+                    _maxTime = Math.Max(_maxTime, time);
+                }
+            }
+        }
+
+        return max >= min;
+    }
+
+    /// <summary>Writes the line and the area under it for one series.</summary>
+    private void Trace(int index, UiAxis axis)
+    {
+        UiChartSeries series = Series[index];
+        UiDecimator.Pick(series.Values, Math.Min(series.Times.Count, series.Values.Count), MaxPoints, _picked);
+        if (_picked.Count == 0)
+        {
+            return;
+        }
+
+        double timeSpan = _maxTime - _minTime;
+        double X(int i) => timeSpan > 0 ? (series.Times[i] - _minTime) / timeSpan * ViewSize : ViewSize / 2;
+
+        _points.Clear();
+        foreach (int i in _picked)
+        {
+            if (_points.Length > 0)
+            {
+                _points.Append(' ');
+            }
+
+            UiSvg.AppendPoint(_points, X(i), (axis.High - series.Values[i]) / axis.Span * ViewSize);
+        }
+
+        _seriesPoints[index] = _points.ToString();
+        if (_picked.Count > 1)
+        {
+            _points.Append(' ');
+            UiSvg.AppendPoint(_points, X(_picked[^1]), ViewSize);
+            _points.Append(' ');
+            UiSvg.AppendPoint(_points, X(_picked[0]), ViewSize);
+            _seriesArea[index] = _points.ToString();
+        }
+
+        _latest[index] = _format(series.Values[LastFinite(series.Values)]);
+    }
+
+    private static int LastFinite(IReadOnlyList<double> values)
+    {
+        int i = values.Count - 1;
+        while (i > 0 && !double.IsFinite(values[i]))
+        {
+            i--;
+        }
+
+        return i;
     }
 }

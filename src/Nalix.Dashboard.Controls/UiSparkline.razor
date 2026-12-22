@@ -96,7 +96,7 @@
 
         double Y(double value) => span > 0
             ? height - Pad - (value - min) / span * (height - 2 * Pad)
-            : height / 2;
+            : height - Pad;
 
         _points.Clear();
         for (int i = 0; i < count; i++)
@@ -120,7 +120,8 @@
         double firstX = first * step;
         double lastX = last * step;
 
-        if (Area && first != last)
+        // A flat series has no shape to fill: a block of colour would read as a value.
+        if (Area && span > 0 && first != last)
         {
             _area = _line
                 + " " + lastX.ToString("0.0", CultureInfo.InvariantCulture) + "," + height.ToString("0.0", CultureInfo.InvariantCulture)

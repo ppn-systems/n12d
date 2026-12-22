@@ -13,6 +13,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Nalix.Dashboard.Controls\Nalix.Dashboard.Controls.csproj" />
-    <ProjectReference Include="..\Nalix.Dashboard.State\Nalix.Dashboard.State.csproj" />
+    <ProjectReference Include="..\Nalix.Dashboard.Application\Nalix.Dashboard.Application.csproj" />
   </ItemGroup>
 </Project>

@@ -3,6 +3,9 @@
 <span class="nx-pill @Tone" role="status"><span class="nx-pill__dot" aria-hidden="true"></span>@Text</span>
 
 @code {
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Samples | StoreChange.Connection | StoreChange.Settings;
+
     private string Tone => Store.Status switch
     {
         ConnectionStatus.Connected when Store.IsPaused => "is-warn",

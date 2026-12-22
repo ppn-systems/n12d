@@ -2,7 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using System.Text.Json.Serialization;
-using Nalix.Dashboard.Abstractions.Settings;
+using Nalix.Dashboard.Application.Settings;
 
 namespace Nalix.Dashboard.Infrastructure.Browser;
 

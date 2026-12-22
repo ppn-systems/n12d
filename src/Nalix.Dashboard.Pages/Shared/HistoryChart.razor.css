@@ -1,0 +1,13 @@
+/* HistoryChart: one recorded metric, average over maximum. */
+
+/* The chart card title is the metric path in mono. */
+::deep .history-card .ui-card__title {
+  font-family: var(--mono);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.history-summary {
+  grid-template-columns: repeat(auto-fit, minmax(min(100px, 100%), 1fr));
+  margin-top: 12px;
+}

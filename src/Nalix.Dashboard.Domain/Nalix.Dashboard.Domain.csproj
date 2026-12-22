@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Nalix.Dashboard.Domain</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nalix.Dashboard.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Nalix.SDK" />
+  </ItemGroup>
+</Project>

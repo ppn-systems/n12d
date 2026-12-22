@@ -1,0 +1,167 @@
+/* Topbar: which server, whether it is live, and the session actions. */
+
+.nx-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky, 10);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 22px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--surface-page) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.nx-topbar__title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.nx-topbar__endpoint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.nx-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Overflow menu: secondary actions live here so the topbar stays short (AtmosOS user menu). */
+.nx-menuwrap {
+  position: relative;
+}
+
+.nx-menu__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dropdown, 20);
+}
+
+.nx-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: calc(var(--z-dropdown, 20) + 1);
+  min-width: 232px;
+  padding: 6px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgb(16 24 40 / .14);
+}
+
+.nx-menu__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 4px;
+}
+
+.nx-menu__label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.nx-menu__endpoint {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.nx-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nx-menu__item:hover {
+  background: var(--state-hover);
+}
+
+.nx-menu__item--danger {
+  color: var(--danger);
+}
+
+.nx-menu__sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border-subtle);
+}
+
+.nx-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.nx-icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+.nx-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring, 0 0 0 2px var(--accent));
+}
+
+.nx-icon-btn.is-recording {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+}
+
+.nx-hamburger {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .nx-hamburger {
+    display: inline-flex;
+  }
+
+  .nx-topbar {
+    gap: 8px;
+    padding: 0 14px;
+  }
+}

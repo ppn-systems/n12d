@@ -23,7 +23,7 @@ else
                                 }
                                 else if (child.Kind == ReportNodeKind.Boolean)
                                 {
-                                    <UiBadge Tone="@(child.Number != 0 ? UiTone.Ok : UiTone.Neutral)">@(child.Number != 0 ? "yes" : "no")</UiBadge>
+                                    <span class="ui-report__flag @(child.Number != 0 ? "is-on" : null)">@(child.Number != 0 ? "Yes" : "No")</span>
                                 }
                                 else if (child.Kind == ReportNodeKind.String)
                                 {

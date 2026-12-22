@@ -1,0 +1,22 @@
+@* The pointer targets of a chart. They never change after the first render, so a live chart does not
+   diff a hundred event handlers on every tick. *@
+<div class="uichits" aria-hidden="true">
+    @for (int b = 0; b < Count; b++)
+    {
+        int bucket = b;
+        <span class="uichits__hit" @onmouseenter="() => OnHover.InvokeAsync(bucket)"></span>
+    }
+</div>
+
+@code {
+    /// <summary>Gets or sets the number of targets across the chart.</summary>
+    [EditorRequired]
+    [Parameter]
+    public int Count { get; set; }
+
+    /// <summary>Raised with the target's index when the pointer enters it.</summary>
+    [Parameter] public EventCallback<int> OnHover { get; set; }
+
+    /// <inheritdoc />
+    protected override bool ShouldRender() => false;
+}

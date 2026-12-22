@@ -1,0 +1,95 @@
+@inherits StoreComponent
+
+<section class="health @ToneClass" aria-label="Server health">
+    <div class="health__verdict">
+        <span class="health__mark" aria-hidden="true"><UiIcon Name="@Icon" Size="22" /></span>
+        <div class="health__words">
+            <h2 class="health__title">@Title</h2>
+            <p class="health__detail">
+                @Detail
+                @if (_verdict.Level is HealthLevel.Attention or HealthLevel.Critical)
+                {
+                    <a href="diagnostics">See all findings</a>
+                }
+            </p>
+        </div>
+    </div>
+    <dl class="health__facts">
+        <div><dt>Uptime</dt><dd>@Show("Process.UptimeMs")</dd></div>
+        <div><dt>Round-trip</dt><dd>@Show(MetricPaths.RoundTripMs)</dd></div>
+        <div><dt>Runtime</dt><dd>@(Process?.Get("Runtime")?.Text ?? UiFormat.Dash)</dd></div>
+        <div><dt>System</dt><dd>@(Process?.Get("Os")?.Text ?? UiFormat.Dash)</dd></div>
+    </dl>
+</section>
+
+@code {
+    // The detectors walk every kept sample, and a verdict does not change from one tick to the next.
+    private static readonly TimeSpan s_interval = TimeSpan.FromSeconds(5);
+
+    private readonly DiagnosticsAnalyzer _analyzer = new();
+    private IReadOnlyList<DiagnosticFinding> _findings = [];
+    private HealthVerdict _verdict;
+    private long _judgedAt;
+
+    /// <inheritdoc/>
+    protected override StoreChange RenderOn => StoreChange.Samples;
+
+    private ReportNode? Process => Store.GetSection(Sections.Process);
+
+    private string ToneClass => _verdict.Level switch
+    {
+        HealthLevel.Healthy => "is-ok",
+        HealthLevel.Attention => "is-warn",
+        HealthLevel.Critical => "is-danger",
+        _ => "is-unknown",
+    };
+
+    private string Icon => _verdict.Level switch
+    {
+        HealthLevel.Healthy => "check",
+        HealthLevel.Unknown => "clock",
+        _ => "alert",
+    };
+
+    private string Title => _verdict.Level switch
+    {
+        HealthLevel.Healthy => "Healthy",
+        HealthLevel.Attention => _verdict.Findings == 1 ? "1 warning" : $"{_verdict.Findings} warnings",
+        HealthLevel.Critical => _verdict.Findings == 1 ? "1 critical finding" : $"{_verdict.Findings} critical findings",
+        _ => "Collecting samples",
+    };
+
+    private string Detail => _verdict.Level switch
+    {
+        HealthLevel.Healthy => "No spikes or leaks in the samples kept so far.",
+        HealthLevel.Unknown => "A verdict appears after a few samples.",
+        _ => $"{_findings[0].Metric}: {_findings[0].Message}",
+    };
+
+    /// <inheritdoc/>
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Judge();
+    }
+
+    /// <inheritdoc/>
+    protected override bool ShouldRender()
+    {
+        Judge();
+        return true;
+    }
+
+    private void Judge()
+    {
+        long now = Store.Latest?.SampledAt ?? 0;
+        if (_verdict.Level != HealthLevel.Unknown && now - _judgedAt < s_interval.TotalMilliseconds)
+        {
+            return;
+        }
+
+        _judgedAt = now;
+        _findings = _analyzer.Analyze(Store.History);
+        _verdict = HealthVerdict.From(_findings, Store.SampleCount);
+    }
+}

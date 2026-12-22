@@ -33,7 +33,7 @@
 </div>
 
 @code {
-    private readonly Nalix.Dashboard.State.Diagnostics.DiagnosticsAnalyzer _analyzer = new();
+    private readonly DiagnosticsAnalyzer _analyzer = new();
     private List<DiagnosticFinding> _findings = [];
     private DateTimeOffset? _lastRun;
 

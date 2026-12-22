@@ -268,6 +268,12 @@ public static class UiFormat
             return string.Empty;
         }
 
+        // Transport names arrive as enum constants, which the word splitter would leave shouting.
+        if (s_names.TryGetValue(name, out string? known))
+        {
+            return known;
+        }
+
         StringBuilder spaced = new(name.Length + 8);
         for (int i = 0; i < name.Length; i++)
         {
@@ -320,6 +326,13 @@ public static class UiFormat
 
         return result.ToString();
     }
+
+    private static readonly Dictionary<string, string> s_names = new(StringComparer.Ordinal)
+    {
+        ["WEBSOCKET"] = "WebSocket",
+        ["WebSocket"] = "WebSocket",
+        ["DATAGRAM"] = "Datagram",
+    };
 
     private static readonly HashSet<string> s_unitSuffixes = new(StringComparer.OrdinalIgnoreCase)
     {
