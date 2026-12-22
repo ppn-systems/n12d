@@ -1,0 +1,123 @@
+@using Nalix.Dashboard.Application.History.Export
+@using Nalix.Dashboard.Domain.History
+@using Nalix.Dashboard.Domain.History.Export
+
+<div class="export-form">
+    @if (Error is not null)
+    {
+        <p class="export-error" role="alert">@L.Text(Error)</p>
+    }
+
+    <HistoryExportMetrics Form="Form" Catalog="Catalog" Selected="Selected" Search="@Search" SearchChanged="SearchChanged" />
+
+    <div class="export-pair">
+        <UiField Label="@L["Exp_Period"]" For="export-period">
+            <UiSelect Id="export-period" Options="@_periods" Value="@PeriodKey" ValueChanged="SetPeriod" />
+        </UiField>
+        <UiField Label="@L["Exp_Detail"]" For="export-detail">
+            <UiSelect Id="export-detail" Options="@_details" Value="@Key(Form.StepMs)" ValueChanged="v => Form.SetStep(long.Parse(v, CultureInfo.InvariantCulture))" />
+        </UiField>
+        @if (Form.Period is { First: { } first, Last: { } last })
+        {
+            <UiField Label="@L["Exp_FromDay"]" For="export-from">
+                <UiSelect Id="export-from" Options="@_dates" Value="@Key(first)" ValueChanged="v => Form.SetPeriod(HistoryExportPeriod.Between(Date(v), last))" />
+            </UiField>
+            <UiField Label="@L["Exp_UntilDay"]" For="export-to">
+                <UiSelect Id="export-to" Options="@_dates" Value="@Key(last)" ValueChanged="v => Form.SetPeriod(HistoryExportPeriod.Between(first, Date(v)))" />
+            </UiField>
+        }
+    </div>
+    @if (Form.StepMs == 0)
+    {
+        <p class="ui-muted">@L["Exp_SampleHint", L.Interval(Catalog.IntervalMs / 2)]</p>
+    }
+    else
+    {
+        <div class="export-minimum">
+            <UiSwitch Label="@L["Exp_Minimum"]" Value="@Form.Minimum" ValueChanged="Form.SetMinimum" />
+            <p class="ui-muted">@L["Exp_MinimumHint"]</p>
+        </div>
+    }
+
+    <fieldset class="export-part">
+        <legend class="export-title">@L["Exp_Format"]</legend>
+        <div class="export-formats">
+            @foreach (HistoryFileFormat format in Enum.GetValues<HistoryFileFormat>())
+            {
+                <label class="export-format">
+                    <input type="radio" name="export-format" checked="@(Form.Format == format)" @onchange="() => Form.SetFormat(format)" />
+                    <span>
+                        <strong>@L["Format_" + format]</strong>
+                        <small>@L[$"Format_{format}_Hint"]</small>
+                    </span>
+                </label>
+            }
+        </div>
+    </fieldset>
+</div>
+
+@code {
+    private const string OnScreen = "screen";
+    private const string FromTo = "days";
+
+    private List<KeyValuePair<string, string>> _periods = [];
+    private List<KeyValuePair<string, string>> _details = [];
+    private List<KeyValuePair<string, string>> _dates = [];
+
+    /// <summary>Gets or sets the choices.</summary>
+    [EditorRequired]
+    [Parameter]
+    public HistoryExportForm Form { get; set; } = default!;
+
+    /// <summary>Gets or sets why the last export failed.</summary>
+    [Parameter]
+    public Notice? Error { get; set; }
+
+    /// <summary>Gets or sets what the server has recorded.</summary>
+    [EditorRequired]
+    [Parameter]
+    public HistoryCatalog Catalog { get; set; } = default!;
+
+    /// <summary>Gets or sets the metrics on screen.</summary>
+    [EditorRequired]
+    [Parameter]
+    public IReadOnlyList<string> Selected { get; set; } = [];
+
+    /// <summary>Gets or sets what the names are searched for.</summary>
+    [Parameter]
+    public string Search { get; set; } = string.Empty;
+
+    /// <summary>Raised when the search changes.</summary>
+    [Parameter]
+    public EventCallback<string> SearchChanged { get; set; }
+
+    private string PeriodKey => Form.Period.Days is { } days ? Key(days) : Form.Period.First is null ? OnScreen : FromTo;
+
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
+    {
+        _dates = [.. Form.Dates.Reverse().Select(static d => new KeyValuePair<string, string>(Key(d), Key(d)))];
+        _periods =
+        [
+            new(OnScreen, L["Exp_OnScreen"]),
+            .. Form.Lengths.Select(n => new KeyValuePair<string, string>(Key(n), n == 1 ? L["Exp_Today"] : L[n == Form.Dates.Count ? "Exp_AllDays" : "Exp_LastDays", n])),
+            new(FromTo, L["Exp_FromTo"]),
+        ];
+        _details =
+        [
+            new(Key(0), L["Exp_EverySample", L.Interval(Catalog.IntervalMs)]),
+            .. Form.Steps.Select(s => new KeyValuePair<string, string>(Key(s), L["Exp_AveragePer", L.Interval(s)])),
+        ];
+    }
+
+    private static string Key(long number) => number.ToString(CultureInfo.InvariantCulture);
+
+    private static DateOnly Date(string key) => DateOnly.ParseExact(key, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static string Key(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private void SetPeriod(string key) => Form.SetPeriod(
+        key == OnScreen ? HistoryExportPeriod.OnScreen
+        : key == FromTo ? HistoryExportPeriod.Between(Form.Dates[^1], Form.Dates[^1])
+        : HistoryExportPeriod.LastDays(int.Parse(key, CultureInfo.InvariantCulture)));
+}

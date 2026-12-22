@@ -11,10 +11,10 @@ public static class MetricUnit
     // The first match decides, so longer endings come before the shorter ones they end with.
     private static readonly (string Ending, string Unit)[] s_endings =
     [
-        ("BytesPerSecond", "bytes/s"), ("BytesRentedPerSecond", "bytes/s"), ("MBps", "MiB/s"), ("Bytes", "bytes"),
-        ("BytesSent", "bytes"), ("BytesReceived", "bytes"), ("BytesRented", "bytes"), ("MB", "MiB"),
-        ("PerSecond", "1/s"), ("Percent", "%"), ("HitRate", "%"), ("RejectionRate", "%"),
-        ("Ms", "ms"), ("Seconds", "s"), ("Days", "d"), ("Ticks", "ticks"),
+        ("BytesPerSecond", "bytes/s"), ("BytesRentedPerSecond", "bytes/s"), ("PerSecond", "1/s"), ("MBps", "MiB/s"), ("MB", "MiB"),
+        ("Ms", "ms"), ("Us", "µs"), ("Seconds", "s"), ("Secs", "s"), ("Days", "d"), ("Ticks", "ticks"),
+        ("HitRate", "%"), ("RejectionRate", "%"), ("CpuThreshold", "%"), ("Permille", "‰"),
+        ("Throughput", "1/s"), ("CreationRate", "1/s"), ("EWMARate", "1/s"),
     ];
 
     /// <summary>Gets the unit of a metric.</summary>
@@ -23,14 +23,16 @@ public static class MetricUnit
     public static string Of(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
+        string field = MetricPaths.FieldOf(path);
         foreach ((string ending, string unit) in s_endings)
         {
-            if (path.EndsWith(ending, StringComparison.Ordinal))
+            if (field.EndsWith(ending, StringComparison.Ordinal))
             {
                 return unit;
             }
         }
 
-        return string.Empty;
+        // "TotalBytesSent" and "PercentTimeInGc" name the unit in the middle or in front.
+        return field.Contains("Bytes", StringComparison.Ordinal) ? "bytes" : field.Contains("Percent", StringComparison.Ordinal) ? "%" : string.Empty;
     }
 }

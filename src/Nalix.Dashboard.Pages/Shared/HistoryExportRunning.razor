@@ -1,0 +1,15 @@
+@using Nalix.Dashboard.Application.History.Export
+
+<div class="export-run">
+    <p class="export-run__percent">@UiFormat.Number(Math.Floor(Progress.Done * 100))%</p>
+    <progress class="export-run__bar" max="1" value="@Progress.Done.ToString("0.###", CultureInfo.InvariantCulture)" aria-label="@L["Exp_Running"]"></progress>
+    <p>@L["Exp_Progress", UiFormat.Number(Progress.Rows), UiFormat.Bytes(Progress.Bytes)]@(Progress.Remaining is { } left ? " · " + L["Exp_Left", L.About(left)] : null)</p>
+    <p class="ui-muted">@L["Exp_RunningHint"]</p>
+</div>
+
+@code {
+    /// <summary>Gets or sets how far the export is.</summary>
+    [EditorRequired]
+    [Parameter]
+    public HistoryExportProgress Progress { get; set; }
+}

@@ -27,6 +27,12 @@ public sealed class MetricGroupsTests
     [InlineData("Process.GcPerSecond", "1/s")]
     [InlineData("Process.UptimeMs", "ms")]
     [InlineData("Tasks.Memory.WorkingSetMB", "MiB")]
+    [InlineData("Connections.TotalBytesSent", "bytes")]
+    [InlineData("Buffers.BytesRentedPerSecond", "bytes/s")]
+    [InlineData("Dispatch.WaitUs", "µs")]
+    [InlineData("Sessions.TimeoutSecs", "s")]
+    [InlineData("Listeners.LossPermille", "‰")]
+    [InlineData("Dispatch.Throughput", "1/s")]
     [InlineData("Connections.TotalConnections", "")]
     public void Unit_FollowsTheName(string path, string expected) => Assert.Equal(expected, MetricUnit.Of(path));
 }

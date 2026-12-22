@@ -25,4 +25,12 @@ public static class IntervalText
             : milliseconds % 1000 == 0 ? texts["Unit_Seconds", milliseconds / 1000]
             : UiFormat.Duration(milliseconds);
     }
+
+    /// <summary>Formats a rough time in whole seconds, or whole minutes from one minute on.</summary>
+    /// <param name="texts">The page texts.</param>
+    /// <param name="time">The time.</param>
+    /// <returns>For example <c>28 s</c> or <c>3 min</c>.</returns>
+    public static string About(this IStringLocalizer texts, TimeSpan time) => time.TotalMinutes < 1
+        ? texts.Interval(Math.Max(1, (long)Math.Ceiling(time.TotalSeconds)) * 1000)
+        : texts.Interval((long)Math.Round(time.TotalMinutes) * 60_000);
 }

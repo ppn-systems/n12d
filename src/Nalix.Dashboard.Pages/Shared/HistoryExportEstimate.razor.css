@@ -1,0 +1,12 @@
+/* HistoryExportEstimate: what an export would take. */
+
+.export-estimate {
+  flex: 1 1 16rem;
+  align-self: center;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.export-warn {
+  color: var(--warning);
+}
