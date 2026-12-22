@@ -16,12 +16,13 @@ else
                     if (!child.IsContainer && !IsHidden(child))
                     {
                         string path = JoinPath(PathPrefix, child.Name);
+                        double share = Remarkable.Share(Node, child.Name);
                         <div class="ui-report__def">
                             <dt class="ui-report__term">@Names.Of(child.Name)</dt>
                             <dd class="ui-report__value">
                                 @if (child.Kind == ReportNodeKind.Number && OnMetricClick.HasDelegate)
                                 {
-                                    <button type="button" class="ui-report__link" @onclick="@(() => OnMetricClick.InvokeAsync(path))">@UiFormat.Auto(child.Name, child.Number)</button>
+                                    <button type="button" class="ui-report__link @EmphasisOf(child)" @onclick="@(() => OnMetricClick.InvokeAsync(path))">@UiFormat.Auto(child.Name, child.Number)</button>
                                 }
                                 else if (child.Kind == ReportNodeKind.Boolean)
                                 {
@@ -33,11 +34,15 @@ else
                                 }
                                 else if (child.Kind == ReportNodeKind.Number)
                                 {
-                                    <span>@UiFormat.Auto(child.Name, child.Number)</span>
+                                    <span class="@EmphasisOf(child)">@UiFormat.Auto(child.Name, child.Number)</span>
                                 }
                                 else
                                 {
                                     <span class="ui-report__muted">—</span>
+                                }
+                                @if (share > 0)
+                                {
+                                    <span class="ui-report__share @(Remarkable.IsShare(share) ? "ui-notable" : null)">@UiFormat.Share(share)</span>
                                 }
                             </dd>
                         </div>
@@ -162,6 +167,13 @@ else
 
         return true;
     }
+
+    private static string? EmphasisOf(ReportNode child) => Remarkable.Of(child.Name, child.Number) switch
+    {
+        Remark.Problem => "ui-notable is-problem",
+        Remark.Notable => "ui-notable",
+        _ => null,
+    };
 
     private static string JoinPath(string prefix, string name)
     {

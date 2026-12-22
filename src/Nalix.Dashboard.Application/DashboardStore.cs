@@ -480,7 +480,7 @@ public sealed class DashboardStore : IAsyncDisposable
             _sections[section.Name] = section;
         }
 
-        History.Record(snapshot);
+        History.Record(snapshot, Settings.IntervalMs);
         Recorder.Capture(History, snapshot.SampledAt);
     }
 

@@ -66,10 +66,11 @@
         _built = Metric;
         _builtSlot = Slot;
         _summary = HistorySummary.Of(Times, Metric);
+        int[] breaks = HistoryGaps.Find(Times, Metric.Average);
         _lines =
         [
-            new UiChartSeries(L["His_Max"], Times, Metric.Maximum, UiTone.Neutral),
-            new UiChartSeries(L["His_Avg"], Times, Metric.Average, UiTone.Accent, Slot),
+            new UiChartSeries(L["His_Max"], Times, Metric.Maximum, UiTone.Neutral) { Breaks = breaks },
+            new UiChartSeries(L["His_Avg"], Times, Metric.Average, UiTone.Accent, Slot) { Breaks = breaks },
         ];
     }
 

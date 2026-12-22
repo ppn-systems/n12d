@@ -129,7 +129,7 @@ public sealed class LimitDetector
             new Quantity(rule.Metric, rule.Limit),
             new Quantity("DurationMs", run.Last - run.First));
 
-        return new DiagnosticFinding(FindingKind.Limit, rule.Severity, rule.Metric, message, Math.Abs(run.Worst - rule.Limit), run.Last);
+        return new DiagnosticFinding(FindingKind.Limit, rule.Severity, rule.Metric, message, Math.Abs(run.Worst - rule.Limit), run.Last) { Since = run.First };
     }
 
     // Samples past the limit, from the first to the last one.
