@@ -19,3 +19,20 @@ updates:
         update-types:
           - minor
           - patch
+
+  # Actions run on a Node.js version that GitHub retires from time to time.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Ho_Chi_Minh
+    labels:
+      - dependencies
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns:
+          - "*"
