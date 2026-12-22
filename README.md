@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/Nalix.Dashboard/wwwroot/favicon.svg" width="88" alt="" />
+<img src="src/Nalix.Dashboard.Controls/wwwroot/brand/n12d-logo.svg" width="168" alt="N12D" />
 
 # n12d
 

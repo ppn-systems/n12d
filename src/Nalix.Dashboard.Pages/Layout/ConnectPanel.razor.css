@@ -32,6 +32,7 @@
 
 .connect-brand img {
   flex: none;
+  margin-left: -10px; /* the logo's own ground is invisible here, so its letters line up with the text */
 }
 
 .connect-brand h1 {
@@ -247,8 +248,9 @@
   }
 
   .connect-brand img {
-    width: 48px;
+    width: 90px;
     height: 48px;
+    margin-left: -6px;
   }
 
   .connect-brand h1 {
