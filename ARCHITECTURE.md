@@ -6,9 +6,12 @@
 dotnet run --project src/Nalix.Dashboard                               # run
 dotnet test src/Nalix.Dashboard.slnx                                   # test; add --filter <part of a name>
 dotnet publish src/Nalix.Dashboard -c Release                          # static site
+dotnet test tests/Nalix.Dashboard.E2E.Tests -c Release                 # browser tests of that static site, see below
+dotnet run --project tests/Nalix.Dashboard.FakeServer                  # a server with fixed reports to connect to
 ```
 
 Pull requests and pushes to `master` run `.github/workflows/deploy.yml`, which tests and deploys to Cloudflare Pages.
+Pull requests also run `.github/workflows/e2e.yml`, the browser tests.
 
 ## Layout
 
@@ -23,7 +26,9 @@ n12d/
 │   ├── Nalix.Dashboard.Infrastructure/    # Adapter: CSV export, browser storage and download
 │   └── Nalix.Dashboard.Domain/            # Reports, metrics, history, diagnostics, statistics, recording, notices; no I/O, no UI
 ├── tests/                                 # xUnit v3, one Nalix.Dashboard.<Project>.Tests per project under src
-│   └── Nalix.Dashboard.TestKit/           # What several test projects share
+│   ├── Nalix.Dashboard.TestKit/           # What several test projects share
+│   ├── Nalix.Dashboard.E2E.Tests/         # Browser tests of the published site; not in the solution
+│   └── Nalix.Dashboard.FakeServer/        # The Nalix server they connect to; not in the solution
 ├── docs/images/                           # Screenshots of the README
 ├── library/                               # Vendored Nalix.Observability.Contracts.dll (not on NuGet)
 └── Directory.Build.props · Directory.Packages.props · Version.props · global.json
@@ -151,9 +156,37 @@ On a dropped connection or three consecutive failed samples `ConnectionSuperviso
 The contracts live in `nalix/extensions/observability/src/Nalix.Observability.Contracts`; refresh `library/` after a change
 (see `library/README.md`).
 
+## Browser tests
+
+`tests/Nalix.Dashboard.E2E.Tests` drives Chromium through Playwright against the **published** site, since the trimmed
+build and its service worker are what users get. It is not in `Nalix.Dashboard.slnx`, so testing the solution (and the
+deploy workflow) needs no browser and gets no slower.
+
+```bash
+dotnet publish src/Nalix.Dashboard -c Release                          # again after every change under src
+dotnet build tests/Nalix.Dashboard.E2E.Tests -c Release
+pwsh artifacts/bin/Nalix.Dashboard.E2E.Tests/release/playwright.ps1 install chromium --no-shell   # once per Playwright version
+dotnet test tests/Nalix.Dashboard.E2E.Tests -c Release                 # add --filter <part of a name>
+```
+
+| Variable | Meaning |
+| :--- | :--- |
+| `N12D_E2E_CHROMIUM` | Path of a Chromium to use; `playwright install` is then not needed |
+| `N12D_E2E_SITE` | Another `wwwroot` to test |
+| `N12D_E2E_TRACE=1` | Also keep a Playwright trace of failed tests; slower. In CI: re-run the job with debug logging |
+
+- `SiteServer` serves the site like Cloudflare Pages, without its `_headers`: unknown paths get `index.html`. It can also stop, or publish a
+  next version, for the offline and update tests.
+- `Nalix.Dashboard.FakeServer` hosts `Nalix.Hosting` with the two opcodes above and answers from `reports.json`, in a process
+  of its own so that a test can kill it. The key is generated for each run. `Nalix.Hosting` must have the version of `Nalix.SDK`.
+- Every page of `NavModel` is opened at 360 and 1440 px in both languages; a new page is covered without a new test.
+- Wait for a condition, never for a time, and find elements by role, label or id. `DashboardPage` is the one place that knows
+  the connect form and the header.
+- A failed test leaves a screenshot and its console errors in `artifacts/e2e`; CI uploads them.
+
 ## Conventions
 
 - C# preview on .NET 10, nullable enabled, warnings are errors, code style enforced in build (`.editorconfig`).
-- No third-party packages: `Directory.Packages.props` lists everything the dashboard ships. xUnit is for tests only.
+- No third-party packages: `Directory.Packages.props` lists everything the dashboard ships. xUnit, Playwright and `Nalix.Hosting` are for tests only.
 - Hot paths (parsing, history) avoid LINQ and per-sample allocations where it is cheap to do so.
 - Release publish strips symbols and XML docs from the downloadable output.

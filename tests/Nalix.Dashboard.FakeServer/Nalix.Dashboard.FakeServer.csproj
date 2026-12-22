@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A Nalix server with fixed reports, for the browser tests and for working on the dashboard without a real one. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Nalix.Hosting" />
+    <EmbeddedResource Include="reports.json" LogicalName="reports.json" />
+  </ItemGroup>
+</Project>

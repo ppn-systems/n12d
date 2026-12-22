@@ -15,3 +15,9 @@
 .log li:first-child {
   border-top: none;
 }
+
+/* The message can hold an address, which has no place to break: without this it is cut off on a phone. */
+.log li > :last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -59,7 +59,7 @@ else if (Detailed && _state is ("installed" or "menu"))
         if (firstRender)
         {
             _self = DotNetObjectReference.Create(this);
-            await JS.InvokeVoidAsync("n12dInstall.watch", _self);
+            Changed(await JS.InvokeAsync<string>("n12dInstall.watch", _self));
         }
     }
 

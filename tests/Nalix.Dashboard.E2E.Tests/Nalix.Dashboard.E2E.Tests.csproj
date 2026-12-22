@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Browser tests against the published site. Not in Nalix.Dashboard.slnx on purpose, so that testing the solution needs no
+       browser and no publish: see "Browser tests" in ARCHITECTURE.md. -->
+  <ItemGroup>
+    <!-- Kestrel, for the site under test. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Playwright" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- NavModel and UiLanguage: a new page or language is tested without touching this project. -->
+    <ProjectReference Include="..\..\src\Nalix.Dashboard.Pages\Nalix.Dashboard.Pages.csproj" />
+    <!-- Built along with the tests and run from its own output folder, as a process of its own. -->
+    <ProjectReference Include="..\Nalix.Dashboard.FakeServer\Nalix.Dashboard.FakeServer.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
