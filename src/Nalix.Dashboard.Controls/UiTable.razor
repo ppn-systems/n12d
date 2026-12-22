@@ -22,15 +22,12 @@ else
     <div class="ui-table-wrap @(_model.IsWindowed ? "is-windowed" : null) @(_model.HasTypeNames ? "has-types" : null) @Class" @ref="_root"
          data-windowed="@(_model.IsWindowed ? "" : null)" tabindex="@(_model.IsWindowed ? "0" : null)" role="@(_model.IsWindowed ? "region" : null)" aria-label="@(_model.IsWindowed ? Label : null)">
         <table class="ui-table" aria-label="@Label" aria-rowcount="@(_model.IsWindowed ? _model.Count + 1 : null)">
-            @if (_model.IsWindowed)
-            {
-                <colgroup>
-                    @for (int c = 0; c < _model.Widths.Length; c++)
-                    {
-                        <col style="width: calc(@(WidthOf(c))ch + 1.5rem)" />
-                    }
-                </colgroup>
-            }
+            <colgroup>
+                @for (int c = 0; c < _model.Widths.Length; c++)
+                {
+                    <col style="width: @(ColumnWidth(c))" />
+                }
+            </colgroup>
             <UiTableHead Columns="_model.Columns" SortColumn="@_model.SortColumn" IsDescending="_model.IsDescending" OnSort="SortBy" />
             <tbody>
                 @if (_model.First > 0)
@@ -61,6 +58,12 @@ else
 
     // How long after the last step a list counts as being scrolled.
     private const int ScrollMs = 200;
+
+    // The room left and right of a cell together, as in the style sheets.
+    private const string CellPadding = "var(--ui-table-pad)";
+
+    // The characters of the widest column that stay visible on a phone.
+    private const int LeastText = 26;
 
     private readonly UiTableModel _model = new();
     private readonly List<object> _keys = [];
@@ -160,12 +163,26 @@ else
         }
     }
 
-    // The column name and its sort arrow have to fit as well.
+    // The column name, in smaller letters, and its sort arrow have to fit as well.
     private int WidthOf(int column)
     {
         int first = Named ? 1 : 0;
         string name = Names.Of(column < first ? "Name" : _model.Columns.Names[column - first]);
-        return Math.Max(_model.Widths[column], name.Length + 2);
+        return Math.Max(_model.Widths[column], (int)Math.Ceiling(UiTableMeasure.HeadWidth(name) * 0.85) + 2);
+    }
+
+    // Columns are as wide as their content, and what is left stays free at the end of the row: values far from their name are
+    // hard to read. When room is short the column with the longest text gives way, down to what a phone can show.
+    private string ColumnWidth(int column)
+    {
+        if (column != _model.Widest)
+        {
+            return $"calc({WidthOf(column)}ch + {CellPadding})";
+        }
+
+        int others = Enumerable.Range(0, _model.Widths.Length).Where(c => c != column).Sum(WidthOf);
+        int full = WidthOf(column);
+        return $"calc(clamp({Math.Min(full, LeastText)}ch, 100cqw - {others}ch - {_model.Widths.Length} * {CellPadding}, {full}ch) + {CellPadding})";
     }
 
     // Rows keep their element as they move, except that two items with the same name need two keys.

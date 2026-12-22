@@ -37,6 +37,9 @@ internal sealed class UiTableModel
     /// <summary>Gets the width of each column in characters, the row name first when there is one.</summary>
     public int[] Widths => _measure.Widths;
 
+    /// <summary>Gets the column that gives way when room is short, or -1.</summary>
+    public int Widest => _measure.Widest;
+
     /// <summary>Gets a value indicating whether a cell has a type name, shown on two lines.</summary>
     public bool HasTypeNames => _measure.HasTypeNames;
 

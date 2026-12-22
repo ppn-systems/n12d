@@ -177,6 +177,7 @@ switches between the components that show them: choices, progress and result.
   searches, sorts and holds them, and `UiTableMeasure` finds the columns and their widths, all without any UI. Above 50 rows only those near the view are drawn, between two spacer rows, so rows have one fixed height
   and columns a width that only grows. A row draws itself again only if a value changed. While the list is scrolled or a cell
   has the focus, a sample changes values but not the order. `js/table.js` reports the scroll position and has the one click handler.
+  Columns are as wide as `UiTableMeasure` finds their content; the one with the longest text gives way when room is short.
 - **Dialogs** (`Controls/UiDialog`) are the native `<dialog>`: the browser holds the focus and gives it back. The page decides
   when one closes, so Escape only asks. On a phone it is a sheet at the bottom.
 - **Names of metrics** come from `MetricNames`; the path stands beside a name wherever it is needed to find the metric elsewhere.
