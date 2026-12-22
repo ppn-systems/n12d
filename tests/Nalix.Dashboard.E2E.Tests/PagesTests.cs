@@ -54,7 +54,7 @@ public sealed class PagesTests(TestBed bed) : BrowserTest(bed)
     [Theory]
     [InlineData("/diagnostics", "Diagnostics")]
     [InlineData("/section/process", "Process")]
-    [InlineData("/metric?p=Process.WorkingSetBytes", "Process.WorkingSetBytes")]
+    [InlineData("/metric?p=Process.WorkingSetBytes", "Process · Working set")]
     public async Task Address_of_a_page_opens_that_page(string address, string heading)
     {
         DashboardPage page = await NewPageAsync();

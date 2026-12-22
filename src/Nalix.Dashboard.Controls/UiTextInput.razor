@@ -4,6 +4,7 @@
        type="@Type"
        value="@Value"
        placeholder="@Placeholder"
+       aria-label="@Label"
        disabled="@Disabled"
        autocomplete="@AutoComplete"
        maxlength="@MaxLength"
@@ -26,6 +27,9 @@
 
     /// <summary>Gets or sets the placeholder text.</summary>
     [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>Gets or sets the accessible name of an input without a label element.</summary>
+    [Parameter] public string? Label { get; set; }
 
     /// <summary>Gets or sets a value that renders the text in the monospace font.</summary>
     [Parameter] public bool Monospace { get; set; }

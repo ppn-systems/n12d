@@ -11,3 +11,8 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100px, 100%), 1fr));
   margin-top: 12px;
 }
+
+/* Date and time stay on one line; the padding of the card has room for the last characters. */
+.history-summary dd {
+  white-space: nowrap;
+}

@@ -52,3 +52,9 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+@media (pointer: coarse) {
+  .history-day {
+    padding-block: 0.375rem;
+  }
+}
