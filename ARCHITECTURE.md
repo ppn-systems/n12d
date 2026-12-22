@@ -171,8 +171,8 @@ switches between the components that show them: choices, progress and result.
 - **Measurements** (`Controls/UiLanes`, `Pages/Shared/MetricLanes`): one lane per measurement over a shared time axis.
   Pointing, touching or using the arrow keys reads every lane at that moment. `js/plot.js` moves the guide line;
   .NET only supplies the values.
-- **Tables** (`Controls/UiTable`, `Controls/Tables`): `UiTableModel` holds the columns, order, search and row window
-  without any UI. Above 50 rows only those near the view are drawn, between two spacer rows, so rows have one fixed height
+- **Tables** (`Controls/UiTable`, `Controls/Tables`): `UiTableModel` holds the search and the row window,
+  `UiTableOrder` the order and `UiTableMeasure` the columns, all without any UI. Above 50 rows only those near the view are drawn, between two spacer rows, so rows have one fixed height
   and columns a width that only grows. A row draws itself again only if a value changed. While the list is scrolled or a cell
   has the focus, a sample changes values but not the order. `js/table.js` reports the scroll position and has the one click handler.
 - **Dialogs** (`Controls/UiDialog`) are the native `<dialog>`: the browser holds the focus and gives it back. The page decides

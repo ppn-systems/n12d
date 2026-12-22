@@ -1,18 +1,17 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
-using System.Globalization;
 using Nalix.Dashboard.Domain.Metrics;
 using Nalix.Dashboard.Domain.Reports;
 
 namespace Nalix.Dashboard.Controls.Tables;
 
 /// <summary>
-/// What a <c>UiTable</c> shows: its columns, the order of its rows, and which of them are drawn.
+/// What a <c>UiTable</c> shows: which rows match the search, and which of them are drawn.
 /// </summary>
 /// <remarks>
 /// A list with more than <see cref="WindowFrom"/> rows is windowed: only the rows in view and a few around them exist
-/// in the page. That needs rows of one height and columns of a known width, so the widths are kept here, and they only grow.
+/// in the page. That needs rows of one height and columns of a known width, which <see cref="UiTableMeasure"/> finds.
 /// While the reader is somewhere down the list, a sample changes the values and never the order under their eyes.
 /// </remarks>
 internal sealed class UiTableModel
@@ -27,33 +26,22 @@ internal sealed class UiTableModel
     private const int Margin = 12;
     private const int MinMargin = 8;
 
-    // Of a longer list, a sample measures this many rows in turn and those in view.
-    private const int MeasuredAtOnce = 32;
-
-    /// <summary>The most characters a column makes room for; a longer text is cut off on screen.</summary>
-    public const int MaxTextWidth = 48;
-    private const int MinNumberWidth = 6;
-
-    private readonly List<string> _names = [];
-    private readonly List<Measure> _measures = [];
+    private UiTableMeasure _measure = new();
     private IReadOnlyList<ReportNode> _rows = [];
     private int[] _order = [];
-    private bool[] _seen = [];
-    private int _next;
     private int _top;
     private int _visible = Margin;
-    private int _nameWidth;
     private bool _focused;
     private string _filter = string.Empty;
 
     /// <summary>Gets the columns.</summary>
-    public UiTableColumns Columns { get; private set; } = UiTableColumns.None;
+    public UiTableColumns Columns => _measure.Columns;
 
     /// <summary>Gets the width of each column in characters, the row name first when there is one.</summary>
-    public int[] Widths { get; private set; } = [];
+    public int[] Widths => _measure.Widths;
 
     /// <summary>Gets a value indicating whether a cell has a type name, shown on two lines.</summary>
-    public bool HasTypeNames { get; private set; }
+    public bool HasTypeNames => _measure.HasTypeNames;
 
     /// <summary>Gets the number of rows received.</summary>
     public int Total => _rows.Count;
@@ -107,47 +95,43 @@ internal sealed class UiTableModel
             return 0;
         }
 
-        IReadOnlyList<ReportNode> before = _rows;
-        int[] orderBefore = _order;
-        int countBefore = Count;
-        string? anchor = _top > 0 && _top < countBefore ? KEY(before[orderBefore[_top]]) : null;
+        int countBefore = _rows.Count;
+        string[] keysBefore = IsHeld ? KEYS() : [];
+        string? anchor = _top > 0 && _top < keysBefore.Length ? keysBefore[_top] : null;
 
         _rows = rows;
         IsWindowed |= rows.Count > WindowFrom;
         IsSearchable |= rows.Count > SearchFrom;
-        bool isNew = _names.Count == 0 || named != Columns.IsNamed || rows.Count <= MeasuredAtOnce * 2;
-        MEASURE(isNew ? 0 : _next, isNew ? rows.Count : _next + MeasuredAtOnce, named, isNew);
+        _measure.Measure(rows, named);
         ARRANGE();
-        if (IsHeld && (SortColumn is not null || IS_REORDERED(before, orderBefore.AsSpan(0, countBefore))))
+        if (IsHeld)
         {
-            HOLD(before, orderBefore.AsSpan(0, countBefore));
+            string[] keys = KEYS();
+            if (SortColumn is not null || UiTableOrder.IsReordered(keysBefore, keys))
+            {
+                UiTableOrder.Hold(_order.AsSpan(0, Count), keysBefore, keys);
+            }
         }
 
         int moved = anchor is null ? 0 : FIND(anchor, _top) - _top;
         _top += moved;
         bool changed = PLACE(force: true);
-        MEASURE_VIEW(changed || rows.Count != before.Count);
+        MEASURE_VIEW(changed || rows.Count != countBefore);
         return moved;
     }
 
     /// <summary>Forgets everything about the list, because another one takes its place.</summary>
     public void Reset()
     {
-        _names.Clear();
-        _measures.Clear();
         _rows = [];
         _order = [];
-        _next = 0;
         _top = 0;
-        _nameWidth = 0;
         _focused = false;
         _filter = string.Empty;
-        Columns = UiTableColumns.None;
-        Widths = [];
+        _measure = new UiTableMeasure();
         Count = 0;
         SortColumn = null;
         IsDescending = false;
-        HasTypeNames = false;
         IsWindowed = false;
         IsSearchable = false;
     }
@@ -217,6 +201,17 @@ internal sealed class UiTableModel
         return changed;
     }
 
+    private string[] KEYS()
+    {
+        string[] keys = new string[Count];
+        for (int i = 0; i < keys.Length; i++)
+        {
+            keys[i] = KEY(Row(i));
+        }
+
+        return keys;
+    }
+
     private string KEY(ReportNode row) => Columns.IsNamed ? row.Name : MetricPaths.ItemKey(row);
 
     // Looks around the old position first: rows seldom move far.
@@ -246,11 +241,6 @@ internal sealed class UiTableModel
         {
             _order = new int[_rows.Count];
         }
-        else
-        {
-            // The caller may still need the previous order.
-            _order = (int[])_order.Clone();
-        }
 
         Count = 0;
         string filter = _filter.Trim();
@@ -268,82 +258,7 @@ internal sealed class UiTableModel
             return;
         }
 
-        ReportNode?[] cells = new ReportNode?[_rows.Count];
-        for (int i = 0; i < Count; i++)
-        {
-            cells[_order[i]] = Columns.Cell(_rows[_order[i]], column);
-        }
-
-        bool descending = IsDescending;
-        _order.AsSpan(0, Count).Sort((a, b) =>
-        {
-            int result = COMPARE(cells[a], cells[b], descending);
-            return result != 0 ? result : a.CompareTo(b);
-        });
-    }
-
-    // Rows that come and go leave the others in their order. A pool that turns unhealthy does not: it is sent first.
-    private bool IS_REORDERED(IReadOnlyList<ReportNode> before, ReadOnlySpan<int> orderBefore)
-    {
-        int same = 0;
-        while (same < Count && same < orderBefore.Length && string.Equals(KEY(before[orderBefore[same]]), KEY(Row(same)), StringComparison.Ordinal))
-        {
-            same++;
-        }
-
-        Dictionary<string, int> positions = new(StringComparer.Ordinal);
-        for (int i = same; i < orderBefore.Length; i++)
-        {
-            _ = positions.TryAdd(KEY(before[orderBefore[i]]), i);
-        }
-
-        int last = -1;
-        for (int i = same; i < Count && positions.Count > 0; i++)
-        {
-            if (positions.Remove(KEY(Row(i)), out int position))
-            {
-                if (position < last)
-                {
-                    return true;
-                }
-
-                last = position;
-            }
-        }
-
-        return false;
-    }
-
-    // Puts the rows back where they were; new ones go to the end until the list is sorted again.
-    private void HOLD(IReadOnlyList<ReportNode> before, ReadOnlySpan<int> orderBefore)
-    {
-        Dictionary<string, int> byKey = new(Count, StringComparer.Ordinal);
-        for (int i = 0; i < Count; i++)
-        {
-            _ = byKey.TryAdd(KEY(_rows[_order[i]]), _order[i]);
-        }
-
-        int[] held = new int[Count];
-        bool[] placed = new bool[_rows.Count];
-        int next = 0;
-        foreach (int old in orderBefore)
-        {
-            if (byKey.Remove(KEY(before[old]), out int row))
-            {
-                held[next++] = row;
-                placed[row] = true;
-            }
-        }
-
-        for (int i = 0; i < Count; i++)
-        {
-            if (!placed[_order[i]])
-            {
-                held[next++] = _order[i];
-            }
-        }
-
-        held.CopyTo(_order, 0);
+        UiTableOrder.Sort(_order.AsSpan(0, Count), _rows, Columns, column, IsDescending);
     }
 
     private bool MATCHES(ReportNode row, string filter)
@@ -369,209 +284,11 @@ internal sealed class UiTableModel
         return false;
     }
 
-    // Finds the columns, whether they are numbers, and how wide they are. Looking at every cell of every sample would
-    // cost more than drawing the rows, so a long list is measured in full once and then in turn. Taking a type name apart
-    // is dearer still: texts are only measured when they are new to the view.
-    private void MEASURE(int start, int end, bool named, bool texts)
-    {
-        if (start == 0)
-        {
-            Array.Clear(_seen);
-        }
-
-        bool isScalar = IS_SCALAR();
-        bool grew = named != Columns.IsNamed || isScalar != Columns.IsScalar;
-        end = Math.Min(end, _rows.Count);
-        for (int r = start; r < end; r++)
-        {
-            grew |= LOOK(_rows[r], named, isScalar, texts);
-        }
-
-        _next = end < _rows.Count ? end : 0;
-        if (_next == 0 && _rows.Count > 0 && Array.IndexOf(_seen, false, 0, _names.Count) >= 0)
-        {
-            // A column is gone: start over, so that it does not stay behind empty.
-            _names.Clear();
-            _measures.Clear();
-            grew = true;
-            foreach (ReportNode row in _rows)
-            {
-                _ = LOOK(row, named, isScalar, texts: true);
-            }
-        }
-
-        if (grew)
-        {
-            DESCRIBE(named, isScalar);
-        }
-    }
-
     private void MEASURE_VIEW(bool texts)
     {
-        bool grew = false;
-        for (int position = First; IsWindowed && position < End; position++)
+        if (IsWindowed)
         {
-            grew |= LOOK(Row(position), Columns.IsNamed, Columns.IsScalar, texts);
-        }
-
-        if (grew)
-        {
-            DESCRIBE(Columns.IsNamed, Columns.IsScalar);
-        }
-    }
-
-    private bool IS_SCALAR()
-    {
-        foreach (ReportNode row in _rows)
-        {
-            if (row.Kind == ReportNodeKind.Object)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private void DESCRIBE(bool named, bool isScalar)
-    {
-        string[] names = [.. _names];
-        bool[] isNumber = [.. _measures.Select(static m => m.HasNumbers && !m.HasOthers)];
-        if (named != Columns.IsNamed || isScalar != Columns.IsScalar || !names.AsSpan().SequenceEqual(Columns.Names) || !isNumber.AsSpan().SequenceEqual(Columns.IsNumber))
-        {
-            Columns = new UiTableColumns(names, isNumber, isScalar, named);
-        }
-
-        Widths = named ? [_nameWidth, .. _measures.Select(static m => m.Width)] : [.. _measures.Select(static m => m.Width)];
-    }
-
-    private bool LOOK(ReportNode row, bool named, bool isScalar, bool texts)
-    {
-        bool grew = named && row.Name.Length > _nameWidth && _nameWidth < MaxTextWidth;
-        if (grew)
-        {
-            _nameWidth = Math.Min(row.Name.Length, MaxTextWidth);
-        }
-
-        if (isScalar)
-        {
-            return LOOK(0, "Value", row, texts) || grew;
-        }
-
-        if (row.Kind == ReportNodeKind.Object)
-        {
-            IReadOnlyList<ReportNode> cells = row.Children;
-            for (int c = 0; c < cells.Count; c++)
-            {
-                grew |= LOOK(c, cells[c].Name, cells[c], texts);
-            }
-        }
-
-        return grew;
-    }
-
-    private bool LOOK(int guess, string name, ReportNode cell, bool texts)
-    {
-        int column = guess < _names.Count && string.Equals(_names[guess], name, StringComparison.Ordinal) ? guess : _names.IndexOf(name);
-        bool grew = column < 0;
-        if (grew)
-        {
-            column = _names.Count;
-            _names.Add(name);
-            _measures.Add(new Measure());
-            Array.Resize(ref _seen, Math.Max(_seen.Length, _names.Count));
-        }
-
-        _seen[column] = true;
-        Measure measure = _measures[column];
-        switch (cell.Kind)
-        {
-            case ReportNodeKind.Number:
-                if (!measure.HasNumbers || cell.Number < measure.Least || cell.Number > measure.Most)
-                {
-                    measure.Least = Math.Min(measure.Least, cell.Number);
-                    measure.Most = Math.Max(measure.Most, cell.Number);
-                    grew |= measure.Widen(Math.Max(MinNumberWidth, UiFormat.Auto(name, cell.Number).Length));
-                    grew |= !measure.HasNumbers;
-                    measure.HasNumbers = true;
-                }
-
-                break;
-
-            case ReportNodeKind.Null:
-                break;
-
-            default:
-                grew |= !measure.HasOthers;
-                measure.HasOthers = true;
-                if (texts && cell.Text is { } text)
-                {
-                    grew |= measure.Widen(TEXT_WIDTH(text));
-                }
-
-                break;
-        }
-
-        return grew;
-    }
-
-    private int TEXT_WIDTH(string text)
-    {
-        if (UiTypeName.TrySplit(text, out string name, out _))
-        {
-            HasTypeNames = true;
-            return Math.Min(Math.Max(name.Length, MaxTextWidth / 2), MaxTextWidth);
-        }
-
-        return Math.Min(UiFormat.Text(text).Length, MaxTextWidth);
-    }
-
-    private static int COMPARE(ReportNode? left, ReportNode? right, bool descending)
-    {
-        if (left is null || left.Kind == ReportNodeKind.Null)
-        {
-            return right is null || right.Kind == ReportNodeKind.Null ? 0 : 1;
-        }
-
-        if (right is null || right.Kind == ReportNodeKind.Null)
-        {
-            return -1;
-        }
-
-        int result = IS_NUMERIC(left) && IS_NUMERIC(right)
-            ? left.Number.CompareTo(right.Number)
-            : string.Compare(SORT_TEXT(left), SORT_TEXT(right), StringComparison.OrdinalIgnoreCase);
-
-        return descending ? -result : result;
-    }
-
-    private static bool IS_NUMERIC(ReportNode node) => node.Kind is ReportNodeKind.Number or ReportNodeKind.Boolean;
-
-    private static string SORT_TEXT(ReportNode node) => node.Kind switch
-    {
-        ReportNodeKind.String => node.Text ?? string.Empty,
-        ReportNodeKind.Object or ReportNodeKind.Array => node.Children.Count.ToString(CultureInfo.InvariantCulture),
-        _ => node.Number.ToString(CultureInfo.InvariantCulture),
-    };
-
-    // What a column has held so far.
-    private sealed class Measure
-    {
-        public bool HasNumbers { get; set; }
-
-        public bool HasOthers { get; set; }
-
-        public double Least { get; set; } = double.PositiveInfinity;
-
-        public double Most { get; set; } = double.NegativeInfinity;
-
-        public int Width { get; private set; } = 4;
-
-        public bool Widen(int width)
-        {
-            bool wider = width > Width;
-            Width = Math.Max(Width, width);
-            return wider;
+            _measure.MeasureDrawn(Enumerable.Range(First, End - First).Select(Row), texts);
         }
     }
 }

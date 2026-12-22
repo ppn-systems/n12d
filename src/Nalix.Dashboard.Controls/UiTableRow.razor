@@ -109,7 +109,7 @@
 
             case ReportNodeKind.String:
                 string text = UiFormat.Text(node.Text);
-                return new Drawn(node, node.Kind, text, "is-text", text.Length > UiTableModel.MaxTextWidth ? text : null);
+                return new Drawn(node, node.Kind, text, "is-text", text.Length > UiTableMeasure.MaxTextWidth ? text : null);
 
             default:
                 return new Drawn(node, ReportNodeKind.Null, UiFormat.Dash, Columns.IsNumber[column] ? "is-number is-muted" : "is-muted");

@@ -24,7 +24,7 @@ public sealed class MetricHistory
 
     private const int MaxScalars = 4096;
     private const int MaxItemValues = 2048;
-    private const int MaxFollowed = 16;
+    private const int MaxLongLists = 256;
 
     // A section counts as not measured once this many samples in a row lack it, plus the lateness of a busy browser.
     private const double MissedSamples = 3;
@@ -33,9 +33,7 @@ public sealed class MetricHistory
     private readonly Dictionary<string, MetricSeries> _series = new(StringComparer.Ordinal);
     private readonly MetricPathCache _paths = new((MaxScalars + MaxItemValues) * 2);
     private readonly HashSet<string> _longLists = new(StringComparer.Ordinal);
-    private readonly List<string> _followed = [];
-    private string[] _required = [];
-    private string[] _wanted = [];
+    private readonly WantedMetrics _wanted;
     private readonly Dictionary<string, CounterRate> _counters = new(StringComparer.Ordinal);
     private readonly ProcessRates _rates = new();
     private int _itemValues;
@@ -52,11 +50,7 @@ public sealed class MetricHistory
     public MetricHistory(int capacity, MetricHistory? previous = null)
     {
         Capacity = capacity;
-        if (previous is not null)
-        {
-            _followed.AddRange(previous._followed);
-            Require(previous._required);
-        }
+        _wanted = previous?._wanted ?? new WantedMetrics();
     }
 
     /// <summary>Gets the samples kept per series.</summary>
@@ -82,29 +76,13 @@ public sealed class MetricHistory
     /// Keeps the item a metric belongs to from now on, even if it is in a long list. The latest few are remembered.
     /// </summary>
     /// <param name="path">The metric path.</param>
-    public void Follow(string path)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(path);
-        _ = _followed.Remove(path);
-        if (_followed.Count >= MaxFollowed)
-        {
-            _followed.RemoveAt(0);
-        }
-
-        _followed.Add(path);
-        _wanted = [.. _followed.Union(_required)];
-    }
+    public void Follow(string path) => _wanted.Follow(path);
 
     /// <summary>
     /// Keeps the items these metrics belong to for as long as they are named here, whatever else is followed.
     /// </summary>
     /// <param name="paths">The metric paths. They replace the ones of the previous call.</param>
-    public void Require(IEnumerable<string> paths)
-    {
-        ArgumentNullException.ThrowIfNull(paths);
-        _required = [.. paths];
-        _wanted = [.. _followed.Union(_required)];
-    }
+    public void Require(IEnumerable<string> paths) => _wanted.Require(paths);
 
     /// <summary>
     /// Tells whether a metric is part of a long list, and therefore has no values from before it was followed.
@@ -222,13 +200,13 @@ public sealed class MetricHistory
     // Finds the followed items by comparing keys, so no path is built for the hundreds nobody looks at.
     private void WALK_FOLLOWED(ReportNode list, string path, char separator, long t)
     {
-        if (_longLists.Count >= MaxFollowed * MaxFollowed)
+        if (_longLists.Count >= MaxLongLists)
         {
             _longLists.Clear();
         }
 
         _ = _longLists.Add(path);
-        foreach (string followed in _wanted)
+        foreach (string followed in _wanted.Paths)
         {
             if (!IS_INSIDE(followed, path) || followed[path.Length] != separator)
             {
