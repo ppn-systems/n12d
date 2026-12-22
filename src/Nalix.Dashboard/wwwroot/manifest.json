@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Nalix observability",
-  "short_name": "Nalix",
+  "name": "N12D",
+  "short_name": "N12D",
   "description": "Live measurements of a Nalix server, straight from the process.",
   "lang": "en",
   "dir": "ltr",
