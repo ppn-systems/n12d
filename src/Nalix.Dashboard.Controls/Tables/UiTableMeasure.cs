@@ -14,8 +14,7 @@ internal sealed class UiTableMeasure
     /// <summary>The most characters a column makes room for; a longer text is cut off on screen.</summary>
     public const int MaxTextWidth = 48;
 
-    // With a type name goes its namespace, in smaller letters.
-    private const int MaxTypeWidth = 88;
+    // Under a type name stands its namespace, in smaller letters.
     private const double ScopeWidth = 0.85;
 
     private const int MinNumberWidth = 4;
@@ -239,7 +238,7 @@ internal sealed class UiTableMeasure
         if (UiTypeName.TrySplit(text, out string name, out string scope))
         {
             HasTypeNames = true;
-            return Math.Min(name.Length + 2 + (int)Math.Ceiling(scope.Length * ScopeWidth), MaxTypeWidth);
+            return Math.Min(Math.Max(name.Length, (int)Math.Ceiling(scope.Length * ScopeWidth)), MaxTextWidth);
         }
 
         return Math.Min(UiFormat.Text(text).Length, MaxTextWidth);

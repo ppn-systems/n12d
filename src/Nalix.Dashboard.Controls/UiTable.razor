@@ -62,9 +62,6 @@ else
     // The room left and right of a cell together, as in the style sheets.
     private const string CellPadding = "var(--ui-table-pad)";
 
-    // The characters of the widest column that stay visible on a phone.
-    private const int LeastText = 26;
-
     private readonly UiTableModel _model = new();
     private readonly List<object> _keys = [];
     private readonly HashSet<object> _unique = [];
@@ -172,7 +169,7 @@ else
     }
 
     // Columns are as wide as their content, and what is left stays free at the end of the row: values far from their name are
-    // hard to read. When room is short the column with the longest text gives way, down to what a phone can show.
+    // hard to read. When room is short the column with the longest text gives way, down to a width the style sheet sets.
     private string ColumnWidth(int column)
     {
         if (column != _model.Widest)
@@ -182,7 +179,7 @@ else
 
         int others = Enumerable.Range(0, _model.Widths.Length).Where(c => c != column).Sum(WidthOf);
         int full = WidthOf(column);
-        return $"calc(clamp({Math.Min(full, LeastText)}ch, 100cqw - {others}ch - {_model.Widths.Length} * {CellPadding}, {full}ch) + {CellPadding})";
+        return $"calc(clamp(min({full}ch, var(--ui-table-text)), 100cqw - {others}ch - {_model.Widths.Length} * {CellPadding}, {full}ch) + {CellPadding})";
     }
 
     // Rows keep their element as they move, except that two items with the same name need two keys.

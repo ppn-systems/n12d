@@ -23,6 +23,7 @@
 .ui-table-wrap {
   --ui-table-row: 2rem;
   --ui-table-pad: 1.25rem;
+  --ui-table-text: 32ch;
   container-type: inline-size;
   max-width: 100%;
   max-height: clamp(20rem, 72vh, 60rem);
@@ -37,6 +38,10 @@
 .ui-table-wrap.is-windowed {
   overflow-anchor: none;
   will-change: transform;
+}
+
+.ui-table-wrap.has-types {
+  --ui-table-row: 2.5rem;
 }
 
 .ui-table-wrap:focus-visible {
@@ -96,6 +101,7 @@
 
 .is-windowed ::deep tbody > tr > * {
   padding-block: 0;
+  line-height: 1.35;
   vertical-align: middle;
 }
 
@@ -117,9 +123,9 @@
   overflow-wrap: break-word;
 }
 
-/* The namespace beside the name of a type, or under it on a phone. */
+/* The namespace under the name of a type. */
 .ui-table ::deep .is-text > small {
-  margin-left: 0.75rem;
+  display: block;
   font-size: 0.6875rem;
   color: var(--text-muted);
 }
@@ -132,6 +138,7 @@
   white-space: nowrap;
 }
 
+.is-windowed ::deep tbody > tr > .is-text > span,
 .is-windowed ::deep tbody > tr > th > span {
   display: block;
 }
@@ -196,18 +203,14 @@
 }
 
 @media (max-width: 860px) {
+  .ui-table-wrap {
+    --ui-table-text: 26ch;
+  }
+
   .ui-table-wrap.has-types {
     --ui-table-row: 2.75rem;
   }
 
-  .ui-table ::deep .is-text > small {
-    display: block;
-    margin-left: 0;
-  }
-
-  .is-windowed ::deep .is-text > span {
-    display: block;
-  }
 }
 
 /* The name stays in view while the other columns scroll by. A phone has no room for that. */

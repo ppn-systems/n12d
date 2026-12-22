@@ -284,3 +284,40 @@ input, select, textarea {
     gap: 10px;
   }
 }
+
+/* What a table cell has no room for (js/table.js). */
+.ui-hint {
+  position: fixed;
+  z-index: 1000;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: min(36rem, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-secondary);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.ui-hint > strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-hint {
+    animation: ui-hint 0.12s ease-out 0.12s backwards;
+  }
+
+  @keyframes ui-hint {
+    from { opacity: 0; }
+  }
+}

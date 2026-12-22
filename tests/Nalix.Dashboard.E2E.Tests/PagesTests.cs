@@ -68,6 +68,24 @@ public sealed class PagesTests(TestBed bed) : BrowserTest(bed)
     }
 
     [Fact]
+    public async Task Pointing_at_a_type_shows_its_full_name()
+    {
+        DashboardPage page = await NewPageAsync();
+        await page.OpenAsync("/section/instances");
+        await page.ConnectAsync(Bed.Server);
+
+        ILocator cell = page.Main.GetByRole(AriaRole.Cell).Filter(new() { HasText = "ISessionService" });
+        await cell.HoverAsync();
+        ILocator hint = page.Tab.Locator(".ui-hint");
+        await Expect(hint).ToContainTextAsync("ISessionService");
+        await Expect(hint).ToContainTextAsync("Nalix.Abstractions.Networking.Sessions");
+
+        await page.Tab.Keyboard.PressAsync("Escape");
+        await Expect(hint).ToHaveCountAsync(0);
+        AssertNone(page.Errors);
+    }
+
+    [Fact]
     public async Task Unknown_address_says_so()
     {
         DashboardPage page = await NewPageAsync();
