@@ -84,7 +84,8 @@ metric, above or below, value, hold, severity, on or off. There are none by defa
   in the past tense (`WasAboveLimit`).
 - The section of an enabled rule is sampled on every tick, whichever view is open.
 - `MetricRulesJsonConverter` skips stored rules it cannot read, one by one, so that a rule from another version never costs
-  the other settings. `MetricRule.Clean` drops invalid ones and keeps 20 at most.
+  the other settings. `MetricRule.Clean` drops invalid ones and keeps 20 at most, one per
+  `Identity`: a rule on and the same rule off are one rule, and `Put` lets the one just added or edited win.
 - `UiUnit` reads what people type (`1.5 GiB`, `1,5`, `500 ms`) in the units `UiFormat.Auto` writes.
 
 ## Several servers

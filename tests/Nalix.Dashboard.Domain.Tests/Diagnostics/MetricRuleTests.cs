@@ -46,6 +46,42 @@ public sealed class MetricRuleTests
         Assert.Equal(0, rules[0].Limit);
     }
 
+    // The list draws one row per identity, so two would break the page, also after a reload.
+    [Fact]
+    public void Clean_ARuleOnAndOff_IsOneRule()
+    {
+        MetricRule off = s_rule with { Enabled = false };
+        Assert.Equal([off], MetricRule.Clean([off, s_rule, off]));
+        Assert.Equal([s_rule], MetricRule.Clean([s_rule, off]));
+    }
+
+    [Fact]
+    public void Put_ALimitThatIsSwitchedOff_SwitchesItOnInItsPlace()
+    {
+        MetricRule off = s_rule with { Enabled = false };
+        MetricRule other = s_rule with { Limit = 95 };
+        Assert.Equal([s_rule, other], MetricRule.Put([off, other], s_rule));
+        Assert.Equal([other, s_rule], MetricRule.Put([other], s_rule));
+    }
+
+    [Fact]
+    public void Put_AnEditThatEndsInACopy_LeavesTheEditedRule()
+    {
+        MetricRule off = s_rule with { Enabled = false };
+        MetricRule edited = s_rule with { Limit = 95 };
+        MetricRule last = s_rule with { Limit = 99 };
+        Assert.Equal([s_rule, last], MetricRule.Put([off, edited, last], s_rule, replaced: edited));
+        Assert.Equal([s_rule, last], MetricRule.Put([edited, off, last], s_rule, replaced: edited));
+    }
+
+    [Fact]
+    public void Put_ReplacesOnlyTheEditedRule()
+    {
+        MetricRule edited = s_rule with { Limit = 95 };
+        Assert.Equal([s_rule, edited with { Limit = 90 }], MetricRule.Put([s_rule, edited], edited with { Limit = 90 }, replaced: edited));
+        Assert.Equal([s_rule, edited with { Enabled = false }], MetricRule.Put([s_rule, edited], edited with { Enabled = false }, replaced: edited));
+    }
+
     [Fact]
     public void Suggestions_AreUsable() => Assert.Equal(MetricRule.Suggestions, MetricRule.Clean(MetricRule.Suggestions));
 

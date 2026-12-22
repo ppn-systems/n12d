@@ -9,7 +9,7 @@
             <ul class="limits__list">
                 @foreach (MetricRule rule in Shown)
                 {
-                    <li class="limit" @key="rule with { Enabled = true }">
+                    <li class="limit" @key="rule.Identity">
                         @if (rule == _edited)
                         {
                             <div class="limit__form">
@@ -32,7 +32,7 @@
                             </div>
                             <div class="limit__acts">
                                 <UiButton Variant="UiButtonVariant.Ghost" Size="icon" Title="@L["Limit_Edit"]" OnClick="() => Edit(rule)"><UiIcon Name="pencil" /><span class="sr-only">@L["Limit_Edit"]</span></UiButton>
-                                <UiButton Variant="UiButtonVariant.Ghost" Size="icon" Title="@L["Limit_Delete"]" OnClick="() => ReplaceAsync(rule, null)"><UiIcon Name="trash" /><span class="sr-only">@L["Limit_Delete"]</span></UiButton>
+                                <UiButton Variant="UiButtonVariant.Ghost" Size="icon" Title="@L["Limit_Delete"]" OnClick="() => RemoveAsync(rule)"><UiIcon Name="trash" /><span class="sr-only">@L["Limit_Delete"]</span></UiButton>
                             </div>
                         }
                     </li>
@@ -124,12 +124,18 @@
     private Task AddAsync(MetricRule rule)
     {
         Close();
-        return Store.SetRulesAsync([.. Store.Settings.Rules, rule]);
+        return Store.SetRulesAsync(MetricRule.Put(Store.Settings.Rules, rule));
     }
 
-    private Task ReplaceAsync(MetricRule rule, MetricRule? next)
+    private Task ReplaceAsync(MetricRule rule, MetricRule next)
     {
         Close();
-        return Store.SetRulesAsync([.. Store.Settings.Rules.Select(other => other == rule ? next : other).OfType<MetricRule>()]);
+        return Store.SetRulesAsync(MetricRule.Put(Store.Settings.Rules, next, replaced: rule));
+    }
+
+    private Task RemoveAsync(MetricRule rule)
+    {
+        Close();
+        return Store.SetRulesAsync([.. Store.Settings.Rules.Where(other => other != rule)]);
     }
 }

@@ -18,7 +18,7 @@ public enum RuleDirection : byte
 }
 
 /// <summary>
-/// A limit the user set for one metric. Two rules with the same values are the same rule.
+/// A limit the user set for one metric. Two rules that differ only in being on or off are the same rule (<see cref="Identity"/>).
 /// </summary>
 /// <param name="Metric">The metric path, e.g. <c>Process.WorkingSetBytes</c>.</param>
 /// <param name="Direction">The side of the limit that is a breach. The limit itself is not.</param>
@@ -54,6 +54,9 @@ public sealed record MetricRule(
         new(MetricPaths.RoundTripMs, RuleDirection.Above, 500),
     ];
 
+    /// <summary>Gets what tells this rule from others: everything but whether it is on.</summary>
+    public MetricRule Identity => Enabled ? this : this with { Enabled = true };
+
     /// <summary>Gets a value indicating whether the rule can be evaluated.</summary>
     public bool IsValid
         => !string.IsNullOrWhiteSpace(Metric)
@@ -64,12 +67,47 @@ public sealed record MetricRule(
         && Severity is (FindingSeverity.Warning or FindingSeverity.Critical);
 
     /// <summary>
-    /// Keeps the rules that can be evaluated: valid, each once, at most <see cref="MaxRules"/>.
+    /// Keeps the rules that can be evaluated: valid, one per <see cref="Identity"/>, at most <see cref="MaxRules"/>.
     /// </summary>
     /// <param name="rules">Rules from outside, or <see langword="null"/>.</param>
     /// <returns>The usable rules in their order.</returns>
     public static IReadOnlyList<MetricRule> Clean(IEnumerable<MetricRule?>? rules)
-        => rules is null ? [] : [.. rules.OfType<MetricRule>().Where(static r => r.IsValid).Distinct().Take(MaxRules)];
+        => rules is null ? [] : [.. rules.OfType<MetricRule>().Where(static r => r.IsValid).DistinctBy(static r => r.Identity).Take(MaxRules)];
+
+    /// <summary>
+    /// Adds a rule, or puts it in the place of another. It wins over a rule with the same <see cref="Identity"/>, so
+    /// adding a limit that is switched off switches it on, and an edit that ends in a copy leaves one rule.
+    /// </summary>
+    /// <param name="rules">The current rules.</param>
+    /// <param name="rule">The rule to add.</param>
+    /// <param name="replaced">The rule it was edited from, if any.</param>
+    /// <returns>The new rules in their order.</returns>
+    public static IReadOnlyList<MetricRule> Put(IReadOnlyList<MetricRule> rules, MetricRule rule, MetricRule? replaced = null)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(rule);
+        List<MetricRule> next = new(rules.Count + 1);
+        bool placed = false;
+        foreach (MetricRule other in rules)
+        {
+            if (other.Identity != rule.Identity && other.Identity != replaced?.Identity)
+            {
+                next.Add(other);
+            }
+            else if (!placed)
+            {
+                next.Add(rule);
+                placed = true;
+            }
+        }
+
+        if (!placed)
+        {
+            next.Add(rule);
+        }
+
+        return next;
+    }
 
     /// <summary>Tells whether a value is on the wrong side of the limit.</summary>
     /// <param name="value">The value.</param>
