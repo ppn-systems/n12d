@@ -17,6 +17,16 @@ The dashboard's design system, without dependencies: Razor components, scoped CS
 - `ui.css` — base styles, `.ad-page__head/__title/__hint`, layout utilities.
 - `icons/` — AtmosOS monochrome SVG icons, painted with `currentColor` through a CSS mask.
 
+## Texts
+
+The components use `IStringLocalizer<Resources.Language>` and `FieldNames` (names of report fields). Register them in the host:
+
+```csharp
+builder.Services.AddSingleton<UiLanguage>();
+builder.Services.AddSingleton<FieldNames>();
+builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxStringLocalizer<>));
+```
+
 ## Components
 
 | Component | Purpose |

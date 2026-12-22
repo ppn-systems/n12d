@@ -1,28 +1,51 @@
-# n12d — Nalix Dashboard
+<div align="center">
 
-[![.NET](https://img.shields.io/badge/.NET-10.0-blueviolet?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
+<img src="src/Nalix.Dashboard/wwwroot/favicon.svg" width="88" alt="" />
+
+# n12d
+
+**See inside your Nalix server, live.**
+
+The dashboard for [Nalix](https://github.com/ppn-systems/nalix) servers. It runs in the browser, installs like an app,
+and speaks the encrypted WebSocket your server already has.
+
+**English** · [Tiếng Việt](README.vi.md)
+
+[![.NET 10](https://img.shields.io/badge/.NET-10-512bd4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
+[![Nalix 14.4.5](https://img.shields.io/badge/Nalix-14.4.5-101415?style=flat-square)](https://github.com/ppn-systems/nalix)
 [![License](https://img.shields.io/github/license/ppn-systems/n12d?style=flat-square)](LICENSE)
 
-A live monitoring dashboard for [Nalix](https://github.com/ppn-systems/nalix) servers, built with Blazor WebAssembly.
-It talks to the server over the same encrypted Nalix WebSocket channel the application already uses — no
-extra HTTP endpoint, no agent, no metrics database.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png" />
+  <img src="docs/images/overview.png" alt="Overview: CPU, memory, allocation, connections and traffic over one time axis" />
+</picture>
 
-- **One request per tick.** The server samples every subsystem the open views need into a single JSON payload
-  (compressed by the Nalix frame pipeline), instead of one round-trip per report.
-- **Every report, no hand-written parsers.** Reports render generically from their JSON, so new server-side
-  fields show up without a dashboard release. Click any number to chart its history.
-- **Diagnostics in the browser.** Rolling z-score spike detection and least-squares leak detection (with a
-  Student-t p-value) run over the kept history.
-- **On a phone too.** Tab bar, touch-readable charts, light and dark. It installs to the home screen, and after the first
-  visit it opens from the device, also offline.
-- **Recordings.** Capture every metric of every sample and export a wide CSV.
-- **No third-party packages.** Only the Blazor WebAssembly runtime and the first-party `Nalix.SDK`. Controls,
-  SVG charts, styling and statistics are written in this repository.
+</div>
 
-## Server setup
+## What you get
 
-Add the [`Nalix.Observability`](https://github.com/ppn-systems/nalix/tree/master/extensions/observability/src/Nalix.Observability)
-extension to the server and expose a WebSocket listener:
+- **Nothing to add but one extension.** No agent, no HTTP endpoint, no metrics database.
+- **Every number has a chart.** Click any value in any of the 14 reports to follow it over time. New server fields appear on
+  their own.
+- **It tells you what is wrong.** Spikes and leaks are found in your browser and summed up in one verdict.
+- **Days of history.** Read back what the server recorded, or record a session yourself and export it as CSV.
+- **English and Tiếng Việt**, light and dark, switched without losing a sample.
+
+## On your phone
+
+Open the dashboard and choose **Install app**. On an iPhone or iPad: Share, then Add to Home Screen. After the first visit
+it opens from the device, even offline; live data still needs the server.
+
+<p align="center">
+  <img src="docs/images/phone-overview.png" width="31%" alt="Overview on a phone" />
+  <img src="docs/images/phone-network.png" width="31%" alt="Connections on a phone" />
+  <img src="docs/images/phone-vi.png" width="31%" alt="Process report in Vietnamese, dark" />
+</p>
+
+## Connect your server
+
+Add [`Nalix.Observability`](https://github.com/ppn-systems/nalix/tree/master/extensions/observability/src/Nalix.Observability)
+and expose a WebSocket listener:
 
 ```csharp
 NetworkApplication host = NetworkApplication.CreateBuilder()
@@ -34,32 +57,16 @@ NetworkApplication host = NetworkApplication.CreateBuilder()
     .Build();
 ```
 
-On first start the server writes a random 64-character hex access key to `observability.private` in its
-configuration directory. That key opens every report and the recorded history (permission `OBSERVER`, nothing else); treat it like a password.
+On its first start the server writes an access key to `observability.private` in its configuration directory. Enter it with
+the host, port and path. The key only opens reports, but treat it like a password.
 
-The dashboard is built against Nalix 14.4.5.
+![Connect screen](docs/images/connect.png)
 
-## Run the dashboard
+## Look back
 
-```bash
-dotnet run --project src/Nalix.Dashboard
-```
+![History: metrics the server recorded, with average and maximum](docs/images/history.png)
 
-Open the printed URL, enter host, port, path and the access key. The key is kept in session storage (forgotten
-when the browser closes) unless you tick *Remember the key on this device*.
+## Work on it
 
-The published build is a static site (`dotnet publish src/Nalix.Dashboard -c Release`); the
-[deploy workflow](.github/workflows/deploy.yml) deploys it to Cloudflare Pages.
-
-## Build and test
-
-```bash
-dotnet build src/Nalix.Dashboard.slnx -c Release
-dotnet run --project tests/Nalix.Dashboard.Tests -c Release
-dotnet run --project tests/Nalix.Dashboard.Tests -c Release -- <filter>
-```
-
-The test runner is dependency-free and discovers tests by reflection; exit code 0 means every test passed or was skipped.
-The optional `<filter>` is a substring of the full test name (`Namespace.Class.Method`).
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the project layout and data flow.
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how the dashboard is built, tested, translated and deployed. The
+[control library](src/Nalix.Dashboard.Controls/README.md) and the [vendored contracts](library/README.md) have their own notes.
