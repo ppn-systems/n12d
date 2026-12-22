@@ -204,7 +204,7 @@
   <data name="Find_Since" xml:space="preserve"><value>từ {0}</value></data>
   <data name="Diag_Analyzed" xml:space="preserve"><value>Phân tích lúc {0}; tự làm mới mỗi 10 s khi trang đang mở.</value></data>
   <data name="Diag_Clear" xml:space="preserve"><value>Không có vấn đề</value></data>
-  <data name="Diag_ClearText" xml:space="preserve"><value>Không thấy gì bất thường. Cần khoảng 30 giây để nhận ra quá tải và 3 phút để nhận ra rò rỉ.</value></data>
+  <data name="Diag_ClearText" xml:space="preserve"><value>Không thấy gì bất thường. Cần khoảng 30 giây để nhận ra quá tải và 3 đến 10 phút để nhận ra rò rỉ.</value></data>
 
   <data name="Met_None" xml:space="preserve"><value>Chưa chọn chỉ số</value></data>
   <data name="Met_NoneText" xml:space="preserve"><value>Bấm vào một con số trong báo cáo để vẽ biểu đồ ở đây.</value></data>
@@ -278,6 +278,8 @@
   <data name="Notice_RangeIncomplete" xml:space="preserve"><value>Nhập cả thời điểm bắt đầu và kết thúc.</value></data>
   <data name="Notice_RangeReversed" xml:space="preserve"><value>Thời điểm kết thúc phải sau thời điểm bắt đầu.</value></data>
   <data name="Notice_Spike" xml:space="preserve"><value>Đỉnh {0}, bình thường {1}</value></data>
+  <data name="Notice_Spikes" xml:space="preserve"><value>{2} lần tăng vọt, cao nhất {0}, bình thường {1}</value></data>
+  <data name="Notice_SlowAnswers" xml:space="preserve"><value>Thỉnh thoảng phản hồi chậm: {2} lần, lâu nhất {0}, bình thường {1}. Đo từ trình duyệt này nên tính cả đường mạng.</value></data>
   <data name="Notice_Rising" xml:space="preserve"><value>Tăng {0}/phút trong {1} phút</value></data>
   <data name="Notice_StaysHigh" xml:space="preserve"><value>Trung bình {0} suốt {1}, bình thường {2}</value></data>
   <data name="Notice_AlwaysHigh" xml:space="preserve"><value>Trung bình {0} suốt {1}</value></data>

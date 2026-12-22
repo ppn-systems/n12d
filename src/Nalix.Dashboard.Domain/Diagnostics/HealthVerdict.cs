@@ -37,11 +37,11 @@ public readonly record struct HealthVerdict(HealthLevel Level, int Findings)
     /// <summary>Tells whether a finding still says something about the present.</summary>
     /// <param name="finding">The finding.</param>
     /// <param name="now">The time of the latest sample, Unix milliseconds.</param>
-    /// <returns><see langword="true"/> when it was seen within <see cref="RecentMs"/>.</returns>
+    /// <returns><see langword="true"/> when it was seen within <see cref="RecentMs"/> and does not say it has ended.</returns>
     public static bool IsRecent(DiagnosticFinding finding, long now)
     {
         ArgumentNullException.ThrowIfNull(finding);
-        return finding.At >= now - RecentMs;
+        return !finding.HasEnded && finding.At >= now - RecentMs;
     }
 
     /// <summary>
