@@ -12,7 +12,7 @@
             bool sorted = string.Equals(SortColumn, column, StringComparison.Ordinal);
             <th scope="col" class="@(Columns.IsNumber[c] ? "is-number" : null)" aria-sort="@(!sorted ? "none" : IsDescending ? "descending" : "ascending")">
                 <button type="button" class="ui-table-sort" @onclick="@(() => OnSort.InvokeAsync(column))">
-                    <span>@Names.Of(column)</span>
+                    <span style="min-width: @(UiTableMeasure.HeadWidth(Names.Of(column)) * 0.55)em">@Names.Of(column)</span>
                     @if (sorted)
                     {
                         <span class="ui-table-mark @(IsDescending ? null : "ui-table-mark--asc")" aria-hidden="true"><UiIcon Name="chevron-down" Size="12" /></span>

@@ -14,7 +14,17 @@ internal sealed class UiTableMeasure
     /// <summary>The most characters a column makes room for; a longer text is cut off on screen.</summary>
     public const int MaxTextWidth = 48;
 
-    private const int MinNumberWidth = 6;
+    // With a type name goes its namespace, in smaller letters.
+    private const int MaxTypeWidth = 88;
+    private const double ScopeWidth = 0.85;
+
+    private const int MinNumberWidth = 4;
+
+    // "No" with its dot, or a count of items.
+    private const int WordWidth = 8;
+
+    // Shorter texts, such as a state, are columns like any other.
+    private const int LongText = 12;
 
     // Of a longer list, a sample measures this many rows in turn and those in view.
     private const int MeasuredAtOnce = 32;
@@ -31,8 +41,25 @@ internal sealed class UiTableMeasure
     /// <summary>Gets the width of each column in characters, the row name first when there is one.</summary>
     public int[] Widths { get; private set; } = [];
 
-    /// <summary>Gets a value indicating whether a cell has a type name, shown on two lines.</summary>
+    /// <summary>Gets a value indicating whether a cell has a type name, shown with its namespace.</summary>
     public bool HasTypeNames { get; private set; }
+
+    /// <summary>Gets the column that gives way when room is short: the one with the longest text, or -1 when no text is long.</summary>
+    public int Widest { get; private set; } = -1;
+
+    /// <summary>Gets how wide a column name is when it may take two lines.</summary>
+    /// <param name="name">The name as shown.</param>
+    /// <returns>The width in characters.</returns>
+    public static int HeadWidth(string name)
+    {
+        int width = name.Length;
+        for (int space = name.IndexOf(' ', StringComparison.Ordinal); space >= 0; space = name.IndexOf(' ', space + 1))
+        {
+            width = Math.Min(width, Math.Max(space, name.Length - space - 1));
+        }
+
+        return width;
+    }
 
     /// <summary>Measures the rows of a new sample.</summary>
     /// <param name="rows">The rows.</param>
@@ -118,7 +145,19 @@ internal sealed class UiTableMeasure
             Columns = new UiTableColumns(names, isNumber, isScalar, named);
         }
 
-        Widths = named ? [_nameWidth, .. _extents.Select(static m => m.Width)] : [.. _extents.Select(static m => m.Width)];
+        // Names of rows are bold, which takes a little more.
+        Widths = named ? [_nameWidth + 2, .. _extents.Select(static m => m.Width)] : [.. _extents.Select(static m => m.Width)];
+        Widest = -1;
+        int longest = LongText - 1;
+        for (int column = 0; column < Widths.Length; column++)
+        {
+            bool isText = (named && column == 0) || !isNumber[column - (named ? 1 : 0)];
+            if (isText && Widths[column] > longest)
+            {
+                longest = Widths[column];
+                Widest = column;
+            }
+        }
     }
 
     private bool LOOK(ReportNode row, bool named, bool isScalar, bool texts)
@@ -180,7 +219,11 @@ internal sealed class UiTableMeasure
             default:
                 grew |= !extent.HasOthers;
                 extent.HasOthers = true;
-                if (texts && cell.Text is { } text)
+                if (cell.Kind != ReportNodeKind.String)
+                {
+                    grew |= extent.Widen(WordWidth);
+                }
+                else if (texts && cell.Text is { } text)
                 {
                     grew |= extent.Widen(TEXT_WIDTH(text));
                 }
@@ -193,10 +236,10 @@ internal sealed class UiTableMeasure
 
     private int TEXT_WIDTH(string text)
     {
-        if (UiTypeName.TrySplit(text, out string name, out _))
+        if (UiTypeName.TrySplit(text, out string name, out string scope))
         {
             HasTypeNames = true;
-            return Math.Min(Math.Max(name.Length, MaxTextWidth / 2), MaxTextWidth);
+            return Math.Min(name.Length + 2 + (int)Math.Ceiling(scope.Length * ScopeWidth), MaxTypeWidth);
         }
 
         return Math.Min(UiFormat.Text(text).Length, MaxTextWidth);

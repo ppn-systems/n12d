@@ -1,6 +1,7 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -9,6 +10,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
 using Nalix.Dashboard.Controls.Localization;
+using Nalix.Dashboard.Controls.Tables;
 using Nalix.Dashboard.Domain.Reports;
 
 namespace Nalix.Dashboard.Controls.Tests.Tables;
@@ -41,6 +43,24 @@ public sealed partial class UiTableTests
         Assert.DoesNotContain("aria-rowcount", html, StringComparison.Ordinal);
         Assert.DoesNotContain("type=\"search\"", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Columns_AreAsWideAsTheirContentAndTheLongestTextGivesWay()
+    {
+        string html = WebUtility.HtmlDecode(await RenderAsync(5));
+
+        // "OrderPacket4" and "Shop.Orders" in smaller letters; numbers need no more than their name.
+        Assert.Contains("<col style=\"width: calc(clamp(24ch, 100cqw - 6ch - 2 * var(--ui-table-pad), 24ch) + var(--ui-table-pad))\"", html, StringComparison.Ordinal);
+        Assert.Contains("<col style=\"width: calc(6ch + var(--ui-table-pad))\"", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Hits", 4)]
+    [InlineData("Max capacity", 8)]
+    [InlineData("Last access type", 11)]
+    [InlineData("", 0)]
+    public void HeadWidth_IsTheShortestThatFitsOnTwoLines(string name, int expected) =>
+        Assert.Equal(expected, UiTableMeasure.HeadWidth(name));
 
     private static async Task<string> RenderAsync(int count)
     {
