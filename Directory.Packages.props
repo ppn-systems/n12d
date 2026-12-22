@@ -18,5 +18,8 @@
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="xunit.v3" Version="3.2.2" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <!-- The browser tests: the browser driver, and the host of their fake server (same version as Nalix.SDK). -->
+    <PackageVersion Include="Microsoft.Playwright" Version="1.66.1" />
+    <PackageVersion Include="Nalix.Hosting" Version="14.4.5" />
   </ItemGroup>
 </Project>

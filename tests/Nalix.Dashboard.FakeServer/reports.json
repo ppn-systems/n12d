@@ -1,0 +1,719 @@
+{
+  "Process": {
+    "Runtime": ".NET 10.0.16",
+    "Os": "Ubuntu 24.04.5 LTS",
+    "ProcessorCount": 8,
+    "UptimeMs": 273600000,
+    "CpuTimeMs": 547200000,
+    "WorkingSetBytes": 268435456,
+    "ManagedHeapBytes": 100663296,
+    "HeapSizeBytes": 96468992,
+    "CommittedBytes": 134217728,
+    "FragmentedBytes": 5242880,
+    "TotalAllocatedBytes": 1147535360000,
+    "GcPauseTimePercent": 0.41,
+    "GcTotalPauseMs": 11218,
+    "Gen0Collections": 5120,
+    "Gen1Collections": 640,
+    "Gen2Collections": 48,
+    "ThreadPoolThreads": 24,
+    "ThreadPoolPendingItems": 3,
+    "ThreadPoolCompletedItems": 48211930,
+    "LockContentions": 1742,
+    "ActiveTimers": 19
+  },
+  "Dispatch": {
+    "UtcNow": "2026-01-15T09:30:00Z",
+    "Running": true,
+    "DispatchLoops": 8,
+    "TotalPackets": 12,
+    "PeakPackets": 964,
+    "TotalConnections": 1284,
+    "ReadyConnections": 7,
+    "WakeSignals": 9120455,
+    "WakeReads": 9120455,
+    "IdleWorkers": 5,
+    "PacketRegistryType": "PacketRegistry",
+    "PendingPerPriority": {
+      "URGENT": 0,
+      "HIGH": 2,
+      "MEDIUM": 9,
+      "LOW": 1,
+      "NONE": 0
+    },
+    "PipelineMetrics": {
+      "ActiveExecutions": 4,
+      "TotalExecutions": 9120443,
+      "TotalDropped": 17,
+      "TotalErrors": 0,
+      "DeserializationErrors": 0,
+      "AverageTimeMs": 0.42,
+      "MaxTimeMs": 39.4
+    }
+  },
+  "Tasks": {
+    "UtcNow": "2026-01-15T09:30:00Z",
+    "RecurringCount": 8,
+    "WorkersTotal": 26,
+    "WorkersRunning": 24,
+    "DynamicAdjustmentEnabled": true,
+    "CurrentConcurrencyLimit": 100,
+    "MaxWorkers": 100,
+    "HighCpuThreshold": 80,
+    "LowCpuThreshold": 40,
+    "ObservingIntervalSeconds": 5,
+    "WarmupDurationSeconds": 60,
+    "AdjustmentStreakRequired": 3,
+    "Memory": {
+      "WorkingSetMB": 256,
+      "PrivateMB": 410,
+      "VirtualMB": 55089
+    },
+    "Process": {
+      "Threads": 31,
+      "CompletedWorkItems": 923,
+      "ThreadsRunning": 1,
+      "Handles": 1622,
+      "GCGen0": 1,
+      "GCGen1": 1,
+      "GCGen2": 1,
+      "ManagedHeapMB": 96,
+      "UptimeDays": 3.1667,
+      "StartTimeUtc": "2026-01-15T09:30:00Z"
+    },
+    "WorkerCompletionCount": 0,
+    "AverageWorkerUptimeMs": 0,
+    "P95WorkerUptimeMs": 0,
+    "P99WorkerUptimeMs": 0,
+    "AverageWorkerWaitTimeMs": 0,
+    "PeakRunningWorkerCount": 31,
+    "WorkerErrorCount": 0,
+    "RecurringExecutionCount": 1094400,
+    "AverageRecurringExecutionTimeMs": 0.46,
+    "RecurringErrorCount": 0,
+    "Recurring": [
+      {
+        "Name": "conn.limit.save.cleanup.0129C866",
+        "TotalRuns": 0,
+        "ConsecutiveFailures": 0,
+        "IsRunning": false,
+        "LastRunUtc": "0001-01-01T00:00:00+00:00",
+        "NextRunUtc": "0001-01-01T00:00:00+00:00",
+        "IntervalMs": 300000,
+        "Tag": "service"
+      },
+      {
+        "Name": "ws.service.57207",
+        "TotalRuns": 3,
+        "ConsecutiveFailures": 0,
+        "IsRunning": false,
+        "LastRunUtc": "2026-01-15T09:30:00Z",
+        "NextRunUtc": "2026-01-15T09:30:00Z",
+        "IntervalMs": 1000,
+        "Tag": "N/A"
+      },
+      {
+        "Name": "dgram.Tickets.Sweep.57208",
+        "TotalRuns": 3,
+        "ConsecutiveFailures": 0,
+        "IsRunning": false,
+        "LastRunUtc": "2026-01-15T09:30:00Z",
+        "NextRunUtc": "2026-01-15T09:30:00Z",
+        "IntervalMs": 1000,
+        "Tag": "net"
+      },
+      {
+        "Name": "conn.limit.reload.cleanup.0129C866",
+        "TotalRuns": 0,
+        "ConsecutiveFailures": 0,
+        "IsRunning": false,
+        "LastRunUtc": "0001-01-01T00:00:00+00:00",
+        "NextRunUtc": "0001-01-01T00:00:00+00:00",
+        "IntervalMs": 60000,
+        "Tag": "service"
+      }
+    ],
+    "TopRecurringByFailures": [
+      {
+        "Name": "conn.limit.save.cleanup.0129C866",
+        "ConsecutiveFailures": 0,
+        "LastRunUtc": "0001-01-01T00:00:00+00:00",
+        "Tag": "service"
+      },
+      {
+        "Name": "ws.service.57207",
+        "ConsecutiveFailures": 0,
+        "LastRunUtc": "2026-01-15T09:30:00Z",
+        "Tag": "N/A"
+      },
+      {
+        "Name": "dgram.Tickets.Sweep.57208",
+        "ConsecutiveFailures": 0,
+        "LastRunUtc": "2026-01-15T09:30:00Z",
+        "Tag": "net"
+      }
+    ],
+    "WorkersByGroup": {
+      "cleanup": {
+        "Running": 1,
+        "Total": 1,
+        "Concurrency": "-"
+      },
+      "net/dgram": {
+        "Running": 1,
+        "Total": 1,
+        "Concurrency": "-"
+      },
+      "net/dgram/57303": {
+        "Running": 1,
+        "Total": 1,
+        "Concurrency": "-"
+      },
+      "net/dispatch": {
+        "Running": 4,
+        "Total": 4,
+        "Concurrency": "-"
+      },
+      "net/tcp/57301": {
+        "Running": 2,
+        "Total": 2,
+        "Concurrency": "-"
+      },
+      "net/tcp/57302": {
+        "Running": 2,
+        "Total": 2,
+        "Concurrency": "-"
+      },
+      "task": {
+        "Running": 1,
+        "Total": 1,
+        "Concurrency": "-"
+      },
+      "time": {
+        "Running": 1,
+        "Total": 1,
+        "Concurrency": "-"
+      }
+    },
+    "TopRunningWorkers": [
+      {
+        "Id": "0100003A942A6B03",
+        "Name": "task.monitor",
+        "Group": "task",
+        "StartedUtc": "2026-01-15T09:30:00Z",
+        "Progress": 1,
+        "LastHeartbeatUtc": "2026-01-15T09:30:00Z"
+      },
+      {
+        "Id": "0100003B942A6B01",
+        "Name": "service.cleanup.sessions",
+        "Group": "cleanup",
+        "StartedUtc": "2026-01-15T09:30:00Z",
+        "Progress": 0,
+        "LastHeartbeatUtc": "2026-01-15T09:30:00Z"
+      },
+      {
+        "Id": "010C003B942A6B03",
+        "Name": "dispatch.proc.2",
+        "Group": "net/dispatch",
+        "StartedUtc": "2026-01-15T09:30:00Z",
+        "Progress": 2,
+        "LastHeartbeatUtc": "2026-01-15T09:30:00Z"
+      },
+      {
+        "Id": "0110003B942A6B03",
+        "Name": "dispatch.proc.3",
+        "Group": "net/dispatch",
+        "StartedUtc": "2026-01-15T09:30:00Z",
+        "Progress": 2,
+        "LastHeartbeatUtc": "2026-01-15T09:30:00Z"
+      },
+      {
+        "Id": "0108003B942A6B03",
+        "Name": "dispatch.proc.1",
+        "Group": "net/dispatch",
+        "StartedUtc": "2026-01-15T09:30:00Z",
+        "Progress": 3,
+        "LastHeartbeatUtc": "2026-01-15T09:30:00Z"
+      },
+      {
+        "Id": "0104003B942A6B03",
+        "Name": "dispatch.proc.0",
+        "Group": "net/dispatch",
+        "StartedUtc": "2026-01-15T09:30:00Z",
+        "Progress": 2,
+        "LastHeartbeatUtc": "2026-01-15T09:30:00Z"
+      }
+    ]
+  },
+  "Buffers": {
+    "UtcNow": "2026-01-15T09:30:00Z",
+    "RentCount": 61240118,
+    "ReturnCount": 61239870,
+    "TotalBytesRented": 212406558720,
+    "OutstandingCount": 248,
+    "ThroughputMBps": 1.75
+  },
+  "Connections": {
+    "UtcNow": "2026-01-15T09:30:00Z",
+    "TotalConnections": 1284,
+    "ShardCount": 4,
+    "TotalBytesSent": 81604378624,
+    "TotalBytesReceived": 20401094656,
+    "TotalPacketsDropped": 17,
+    "IngressBytesPerSecond": 393216,
+    "EgressBytesPerSecond": 1572864,
+    "AverageUptimeSeconds": 5400,
+    "MaxUptimeSeconds": 270000,
+    "MinUptimeSeconds": 3,
+    "AsyncCallback": {
+      "PendingProcess": 2,
+      "PendingPost": 0,
+      "TotalInvoked": 18240886,
+      "Dropped": 0,
+      "SlowCallbacks": 0,
+      "FairnessCollisions": 0,
+      "FairnessEvictions": 0
+    },
+    "TimingWheel": {
+      "RegisteredCount": 1284,
+      "PeakRegistered": 2110,
+      "TotalRegistrations": 88412,
+      "TotalUnregistrations": 87128,
+      "TotalTimeouts": 391,
+      "TotalStaleSkips": 0,
+      "MaxTickDrift": 1
+    }
+  },
+  "Instances": {
+    "UtcNow": "2026-01-15T09:30:00Z",
+    "CachedInstanceCount": 19,
+    "InstanceCreationCount": 3,
+    "InstanceCacheHitCount": 120418,
+    "SignatureInstanceCount": 0,
+    "ActivatorFactoryCount": 0,
+    "DisposableCount": 10,
+    "SlotsInvalidated": 18,
+    "TotalGetOrCreateCalls": 120421,
+    "HitRatePermille": 999,
+    "Instances": [
+      {
+        "Type": "Nalix.Abstractions.Networking.Sessions.ISessionService",
+        "IsDisposable": true,
+        "Source": "ManualRegister"
+      },
+      {
+        "Type": "Nalix.Abstractions.Networking.Datagrams.IDatagramTicketIssuer",
+        "IsDisposable": true,
+        "Source": "ManualRegister"
+      },
+      {
+        "Type": "Nalix.Runtime.Sessions.SessionPersistenceObserver",
+        "IsDisposable": true,
+        "Source": "ManualRegister"
+      },
+      {
+        "Type": "Nalix.Abstractions.IObjectPoolManager",
+        "IsDisposable": true,
+        "Source": "ManualRegister"
+      },
+      {
+        "Type": "Nalix.Abstractions.Security.IProofOfWorkPolicy",
+        "IsDisposable": true,
+        "Source": "ManualRegister"
+      },
+      {
+        "Type": "Nalix.Runtime.Security.FileCertificateStore",
+        "IsDisposable": false,
+        "Source": "ManualRegister"
+      },
+      {
+        "Type": "Nalix.Abstractions.Networking.IConnectionHub",
+        "IsDisposable": true,
+        "Source": "ManualRegister"
+      },
+      {
+        "Type": "Nalix.Abstractions.Networking.IConnectionBroadcaster",
+        "IsDisposable": true,
+        "Source": "ManualRegister"
+      }
+    ]
+  },
+  "ObjectPools": {
+    "UtcNow": "2026-01-15T09:30:00Z",
+    "UptimeSeconds": 273600,
+    "PoolCount": 25,
+    "PeakPoolCount": 25,
+    "UnhealthyPoolCount": 0,
+    "DefaultMaxPoolSize": 2048,
+    "StartTime": "2026-01-15T09:30:00Z",
+    "LastHealthCheckTicks": 639335493708949857,
+    "TotalGetOperations": 84210377,
+    "TotalReturnOperations": 84209102,
+    "TotalCacheHits": 84100116,
+    "TotalCacheMisses": 110261,
+    "TotalCreated": 110901,
+    "TotalDisposed": 0,
+    "TotalLeaked": 0,
+    "CacheHitRate": 99.87,
+    "Throughput": 307.8,
+    "CreationRate": 0.41,
+    "NetObjects": 1275,
+    "Pools": [
+      {
+        "Type": "Nalix.Environment.Memory.BufferLease",
+        "Available": 8,
+        "MaxCapacity": 2048,
+        "IsActive": true,
+        "Gets": 360252,
+        "Hits": 360252,
+        "Misses": 0,
+        "Trimmed": 0,
+        "Dropped": 0,
+        "HitRate": 100,
+        "LastAccessUtc": "2026-01-15T09:30:00Z",
+        "LastAccessType": "Return",
+        "Outstanding": 0,
+        "PeakOutstanding": 0,
+        "ConsecutiveFailures": 0,
+        "Status": "OK"
+      },
+      {
+        "Type": "Nalix.Network.Internal.Connections.ConnectionBacking",
+        "Available": 5,
+        "MaxCapacity": 2048,
+        "IsActive": true,
+        "Gets": 30021,
+        "Hits": 30021,
+        "Misses": 0,
+        "Trimmed": 0,
+        "Dropped": 0,
+        "HitRate": 100,
+        "LastAccessUtc": "2026-01-15T09:30:00Z",
+        "LastAccessType": "Get",
+        "Outstanding": 3,
+        "PeakOutstanding": 3,
+        "ConsecutiveFailures": 0,
+        "Status": "OK"
+      },
+      {
+        "Type": "Nalix.Network.Connections.ConnectionEventArgs",
+        "Available": 2,
+        "MaxCapacity": 2048,
+        "IsActive": true,
+        "Gets": 60042,
+        "Hits": 60042,
+        "Misses": 0,
+        "Trimmed": 0,
+        "Dropped": 0,
+        "HitRate": 100,
+        "LastAccessUtc": "2026-01-15T09:30:00Z",
+        "LastAccessType": "Get",
+        "Outstanding": 6,
+        "PeakOutstanding": 6,
+        "ConsecutiveFailures": 0,
+        "Status": "OK"
+      },
+      {
+        "Type": "Nalix.Runtime.Internal.Routing.DispatchChannel`1+DispatchSession[[Nalix.Abstractions.Networking.Packets.IPacket, Nalix.Abstractions, Version=14.4.5.0, Culture=neutral, PublicKeyToken=7ddb71458c572ed2]]",
+        "Available": 8,
+        "MaxCapacity": 2048,
+        "IsActive": true,
+        "Gets": 90063,
+        "Hits": 90063,
+        "Misses": 0,
+        "Trimmed": 0,
+        "Dropped": 0,
+        "HitRate": 100,
+        "LastAccessUtc": "2026-01-15T09:30:00Z",
+        "LastAccessType": "Return",
+        "Outstanding": 0,
+        "PeakOutstanding": 0,
+        "ConsecutiveFailures": 0,
+        "Status": "OK"
+      },
+      {
+        "Type": "Nalix.Framework.Memory.Objects.ObjectMap`2[[Nalix.Abstractions.AttributeKey, Nalix.Abstractions, Version=14.4.5.0, Culture=neutral, PublicKeyToken=7ddb71458c572ed2],[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "Available": 2,
+        "MaxCapacity": 2048,
+        "IsActive": true,
+        "Gets": 60042,
+        "Hits": 60042,
+        "Misses": 0,
+        "Trimmed": 0,
+        "Dropped": 0,
+        "HitRate": 100,
+        "LastAccessUtc": "2026-01-15T09:30:00Z",
+        "LastAccessType": "Get",
+        "Outstanding": 6,
+        "PeakOutstanding": 6,
+        "ConsecutiveFailures": 0,
+        "Status": "OK"
+      },
+      {
+        "Type": "Nalix.Runtime.Dispatching.PacketContext`1[[Nalix.Codec.ProtocolFrames.Control, Nalix.Codec, Version=14.4.5.0, Culture=neutral, PublicKeyToken=7ddb71458c572ed2]]",
+        "Available": 128,
+        "MaxCapacity": 128,
+        "IsActive": true,
+        "Gets": 30021,
+        "Hits": 30021,
+        "Misses": 0,
+        "Trimmed": 0,
+        "Dropped": 0,
+        "HitRate": 100,
+        "LastAccessUtc": "2026-01-15T09:30:00Z",
+        "LastAccessType": "Return",
+        "Outstanding": 0,
+        "PeakOutstanding": 0,
+        "ConsecutiveFailures": 0,
+        "Status": "OK"
+      },
+      {
+        "Type": "Nalix.Runtime.Dispatching.PacketContext`1[[Nalix.Codec.ProtocolFrames.SessionInit, Nalix.Codec, Version=14.4.5.0, Culture=neutral, PublicKeyToken=7ddb71458c572ed2]]",
+        "Available": 128,
+        "MaxCapacity": 128,
+        "IsActive": true,
+        "Gets": 30021,
+        "Hits": 30021,
+        "Misses": 0,
+        "Trimmed": 0,
+        "Dropped": 0,
+        "HitRate": 100,
+        "LastAccessUtc": "2026-01-15T09:30:00Z",
+        "LastAccessType": "Return",
+        "Outstanding": 0,
+        "PeakOutstanding": 0,
+        "ConsecutiveFailures": 0,
+        "Status": "OK"
+      }
+    ]
+  },
+  "ConnectionGuard": {
+    "UtcNow": "2026-01-15T09:30:00Z",
+    "MaxPerEndpoint": 10,
+    "CleanupIntervalSeconds": 60,
+    "InactivityThresholdSeconds": 300,
+    "TrackedEndpoints": 811,
+    "PeakTrackedEndpoints": 1204,
+    "TotalConcurrent": 1284,
+    "TotalAttempts": 88803,
+    "TotalRejections": 391,
+    "TotalCleaned": 4120,
+    "RejectionRate": 0.44,
+    "SubnetTrackedV4": 0,
+    "SubnetTrackedV6": 0,
+    "GlobalConnections": 1284,
+    "PeakGlobalConnections": 1966,
+    "MaxGlobalConnections": 2000,
+    "CurrentDifficulty": 12,
+    "EWMARate": 0.32,
+    "AdaptiveActive": false
+  },
+  "Sessions": {
+    "Type": "SessionService",
+    "MinAttributesForPersistence": 10,
+    "SessionTtl": "00:05:00",
+    "TotalStoresAttempted": 88412,
+    "TotalStoresSucceeded": 88390,
+    "TotalStoresFailed": 2,
+    "TotalStoresRejectedByPolicy": 20,
+    "TotalConsumesAttempted": 5120,
+    "TotalConsumesSucceeded": 5088,
+    "TotalConsumesFailed": 32,
+    "Store": {
+      "Type": "InMemorySessionStore",
+      "ActiveSessions": 1290,
+      "TotalStored": 88390,
+      "TotalConsumed": 5088,
+      "TotalExpired": 82012
+    }
+  },
+  "Listeners": {
+    "TCP": {
+      "UtcNow": "2026-01-15T09:30:00Z",
+      "Port": 57206,
+      "State": "RUNNING",
+      "Disposed": false,
+      "Configuration": {
+        "EnableTimeout": true,
+        "MaxParallelAccepts": 1,
+        "BufferSize": 65536,
+        "KeepAlive": true,
+        "ReuseAddress": true,
+        "EnableDualStack": true,
+        "Backlog": 512
+      },
+      "Metrics": {
+        "TotalAccepted": 52110,
+        "TotalRejected": 204,
+        "QueueFullRejections": 0,
+        "LimiterRejections": 0,
+        "TotalErrors": 0,
+        "ProxyProtocolErrors": 0,
+        "PendingProxyConnections": 0,
+        "AcceptQueueDepth": 0
+      },
+      "Protocol": {
+        "BoundProtocol": "Nalix.Hosting.Protocols.DefaultProtocol"
+      },
+      "Connections": {
+        "ActiveConnections": 611
+      },
+      "Threading": {
+        "ThreadPoolMinWorker": 4,
+        "ThreadPoolMinIOCP": 1
+      }
+    },
+    "DATAGRAM": {
+      "UtcNow": "2026-01-15T09:30:00Z",
+      "Port": 57208,
+      "State": "RUNNING",
+      "Disposed": false,
+      "Sessions": 118,
+      "PendingTickets": 0,
+      "Configuration": {
+        "ReceiveWorkers": 1,
+        "MaxSessions": 100000,
+        "TicketLifetimeSeconds": 10,
+        "SocketReceiveBufferSize": 4194304,
+        "SocketSendBufferSize": 4194304,
+        "IdleTimeoutMs": 15000,
+        "Channels": 8
+      },
+      "Metrics": {
+        "TicketsIssued": 910,
+        "TicketsExpired": 0,
+        "TotalAccepted": 902,
+        "TotalGuardRejections": 0,
+        "DatagramsReceived": 7120334,
+        "BytesReceived": 1822805504,
+        "TotalDropped": 61,
+        "DroppedMalformed": 12,
+        "DroppedUnknown": 49,
+        "DroppedUnauthenticated": 0,
+        "TotalErrors": 0
+      },
+      "Timers": {
+        "Running": true,
+        "Fired": 0,
+        "StaleSkips": 0
+      },
+      "Engines": {
+        "SampledSessions": 0,
+        "AverageRttUs": 0,
+        "MinMtu": 0,
+        "TotalCongestionWindow": 0,
+        "TotalBytesInFlight": 0,
+        "DatagramsSent": 0,
+        "DatagramsReceived": 0,
+        "DatagramsLost": 0,
+        "DatagramsDropped": 0
+      }
+    },
+    "WEBSOCKET": {
+      "UtcNow": "2026-01-15T09:30:00Z",
+      "Port": 57207,
+      "State": "RUNNING",
+      "Disposed": false,
+      "Configuration": {
+        "EnableTimeout": true,
+        "MaxParallelAccepts": 1,
+        "BufferSize": 65536,
+        "KeepAlive": true,
+        "ReuseAddress": true,
+        "EnableDualStack": true,
+        "Backlog": 512
+      },
+      "Metrics": {
+        "TotalAccepted": 36302,
+        "TotalRejected": 187,
+        "QueueFullRejections": 0,
+        "LimiterRejections": 0,
+        "TotalErrors": 0,
+        "ProxyProtocolErrors": 0,
+        "PendingProxyConnections": 0,
+        "AcceptQueueDepth": 0
+      },
+      "Protocol": {
+        "BoundProtocol": "Nalix.Hosting.Protocols.DefaultProtocol"
+      },
+      "Connections": {
+        "ActiveConnections": 673
+      },
+      "Threading": {
+        "ThreadPoolMinWorker": 4,
+        "ThreadPoolMinIOCP": 1
+      },
+      "WebSocket": {
+        "Path": "/ws/",
+        "LiveConnections": 673,
+        "PendingUpgrades": 0,
+        "HttpRoutes": 6,
+        "DevOpsEndpoints": true,
+        "ShuttingDown": false
+      }
+    }
+  },
+  "Protocols": {
+    "TCP": {
+      "UtcNow": "2026-01-15T09:30:00Z",
+      "IsDisposed": false,
+      "TotalMessages": 5120331,
+      "TotalErrors": 0,
+      "IsAccepting": true,
+      "KeepConnectionOpen": true
+    },
+    "DATAGRAM": {
+      "UtcNow": "2026-01-15T09:30:00Z",
+      "IsDisposed": false,
+      "TotalMessages": 7120273,
+      "TotalErrors": 0,
+      "IsAccepting": true,
+      "KeepConnectionOpen": true
+    },
+    "WEBSOCKET": {
+      "UtcNow": "2026-01-15T09:30:00Z",
+      "IsDisposed": false,
+      "TotalMessages": 4000112,
+      "TotalErrors": 0,
+      "IsAccepting": true,
+      "KeepConnectionOpen": true
+    }
+  },
+  "PolicyRateLimiter": {
+    "UtcNow": "2026-01-15T09:30:00Z",
+    "CheckCounter": 9120443,
+    "SharedEngine": {
+      "UtcNow": "2026-01-15T09:30:00Z",
+      "CapacityTokens": 12,
+      "RefillPerSecond": 6,
+      "TokenScale": 1000,
+      "Shards": 32,
+      "HardLockoutSeconds": 0,
+      "StaleEntrySeconds": 300,
+      "CleanupIntervalSecs": 60,
+      "MaxTrackedEndpoints": 10000,
+      "TrackedEndpoints": 640,
+      "PeakTrackedEndpoints": 1180,
+      "HardBlockedCount": 3,
+      "SoftWarningCount": 21,
+      "TotalCleaned": 3902
+    }
+  },
+  "TokenBucketLimiter": {
+    "UtcNow": "2026-01-15T09:30:00Z",
+    "CapacityTokens": 12,
+    "RefillPerSecond": 6,
+    "TokenScale": 1000,
+    "Shards": 32,
+    "HardLockoutSeconds": 0,
+    "StaleEntrySeconds": 300,
+    "CleanupIntervalSecs": 60,
+    "MaxTrackedEndpoints": 10000,
+    "TrackedEndpoints": 640,
+    "PeakTrackedEndpoints": 1180,
+    "HardBlockedCount": 3,
+    "SoftWarningCount": 21,
+    "TotalCleaned": 3902
+  }
+}
