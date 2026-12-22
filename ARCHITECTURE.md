@@ -10,8 +10,7 @@ dotnet test tests/Nalix.Dashboard.E2E.Tests -c Release                 # browser
 dotnet run --project tests/Nalix.Dashboard.FakeServer                  # a server with fixed reports to connect to
 ```
 
-Pull requests and pushes to `master` run `.github/workflows/deploy.yml`, which tests and deploys to Cloudflare Pages.
-Pull requests also run `.github/workflows/e2e.yml`, the browser tests.
+Pull requests and pushes to `master` run `.github/workflows/ci.yml`; see [CI and deployment](#ci-and-deployment).
 
 ## Layout
 
@@ -271,7 +270,7 @@ The contracts live in `nalix/extensions/observability/src/Nalix.Observability.Co
 
 `tests/Nalix.Dashboard.E2E.Tests` drives Chromium through Playwright against the **published** site, since the trimmed
 build and its service worker are what users get. It is not in `Nalix.Dashboard.slnx`, so testing the solution (and the
-deploy workflow) needs no browser and gets no slower.
+unit tests of CI) needs no browser and gets no slower.
 
 ```bash
 dotnet publish src/Nalix.Dashboard -c Release                          # again after every change under src
@@ -294,6 +293,26 @@ dotnet test tests/Nalix.Dashboard.E2E.Tests -c Release                 # add --f
 - Wait for a condition, never for a time, and find elements by role, label or id. `DashboardPage` is the one place that knows
   the connect form and the header.
 - A failed test leaves a screenshot and its console errors in `artifacts/e2e`; CI uploads them.
+
+## CI and deployment
+
+`ci.yml` first asks `.github/scripts/changes.sh` what changed, and skips the rest when nothing needs it:
+
+| Changed | Tests | Deployment |
+| :--- | :---: | :---: |
+| `src/`, the vendored assembly, versions and build settings | yes | yes |
+| `tests/`, CI itself | yes | no |
+| Documents (`*.md`, `docs/`) and anything else | no | no |
+
+- A new kind of file that ends up on the site has to be added to that script.
+- The unit tests and the browser tests run side by side. The deployment waits for both and uploads the very files the
+  browser tests ran against, then checks that Cloudflare Pages serves them.
+- `master` goes to https://n12d.pages.dev and a pull request to a preview of its own.
+- A push to `master` is compared with the last run on `master` that went through, not with the commit before. After a failed
+  run the next one therefore still deploys what is missing, even when it only changes a document.
+- To deploy without a change: *Actions › CI › Run workflow*.
+- Secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Pull requests of forks and Dependabot cannot read them and get
+  no preview.
 
 ## Conventions
 

@@ -1,0 +1,242 @@
+name: CI
+
+# Looks at what changed, tests it, and deploys the very files the browser tests ran against.
+# A change of documents runs no tests; a change of tests deploys nothing.
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - master
+
+# A new push replaces the run of a pull request. On master a run finishes, so that no deployment stops half way.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  changes:
+    name: Find what changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.compare.outputs.code }}
+      site: ${{ steps.compare.outputs.site }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      # A pull request is compared with its target. Master is compared with the last run that went through, not with the
+      # commit before: that one may never have been deployed. A run started by hand does everything.
+      - name: Compare
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) base=$(git rev-parse HEAD^1) ;;
+            push) base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=$GITHUB_REF_NAME&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""') ;;
+            *) base="" ;;
+          esac
+          .github/scripts/changes.sh "$base" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+
+  unit:
+    name: Unit tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Build
+        run: dotnet build src/Nalix.Dashboard.slnx --configuration Release
+
+      - name: Test
+        run: dotnet test src/Nalix.Dashboard.slnx --configuration Release --no-build
+
+  browser:
+    name: Test the published site in Chromium
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # Its own key: the cache of the unit tests has no packages of the browser tests.
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-e2e-nuget-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: |
+            ${{ runner.os }}-e2e-nuget-
+
+      - name: Publish dashboard
+        run: dotnet publish src/Nalix.Dashboard --configuration Release
+
+      - name: Check the site
+        env:
+          SITE: artifacts/publish/Nalix.Dashboard/release/wwwroot
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          for file in index.html _headers _redirects _framework service-worker.js service-worker-assets.js; do
+            [ -e "$SITE/$file" ] || fail "The published site has no $file."
+          done
+          ! grep -q "fingerprint" "$SITE/index.html" || fail "Blazor did not replace the fingerprint placeholders."
+          grep -q "importScripts" "$SITE/service-worker.js" || fail "The development service worker was published."
+
+      - name: Build browser tests
+        run: dotnet build tests/Nalix.Dashboard.E2E.Tests --configuration Release
+
+      - name: Find the Playwright version
+        id: playwright
+        run: |
+          version=$(sed -n 's/.*Include="Microsoft\.Playwright" Version="\([^"]*\)".*/\1/p' Directory.Packages.props)
+          test -n "$version" || { echo "::error::No Microsoft.Playwright version in Directory.Packages.props."; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # Each Playwright version drives exactly one Chromium.
+      - name: Cache Chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ steps.playwright.outputs.version }}
+
+      # Does nothing when the cache has it. The runner image already has the system libraries.
+      - name: Install Chromium
+        shell: pwsh
+        run: ./artifacts/bin/Nalix.Dashboard.E2E.Tests/release/playwright.ps1 install chromium --no-shell
+
+      - name: Test
+        run: dotnet test tests/Nalix.Dashboard.E2E.Tests --configuration Release --no-build --logger "console;verbosity=normal"
+        env:
+          N12D_E2E_TRACE: ${{ runner.debug }}
+
+      - name: Keep screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests-${{ github.run_attempt }}
+          path: artifacts/e2e
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Cloudflare compresses at the edge, so the compressed copies stay behind.
+      - name: Keep the site for the deployment
+        if: needs.changes.outputs.site == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: |
+            artifacts/publish/Nalix.Dashboard/release/wwwroot
+            !**/*.br
+            !**/*.gz
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  # Master goes to https://n12d.pages.dev; a pull request gets a preview of its own.
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: [changes, unit, browser]
+    if: needs.changes.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: write
+    env:
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+
+    steps:
+      # Pull requests of forks and of Dependabot have no access to secrets.
+      - name: Look for the Cloudflare token
+        id: token
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            echo "No preview: this pull request cannot read the Cloudflare token." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Set the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to deploy."
+            exit 1
+          fi
+
+      - name: Get the tested site
+        if: steps.token.outputs.found == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+
+      - name: Deploy
+        id: deploy
+        if: steps.token.outputs.found == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.ACCOUNT_ID }}
+          command: pages deploy site --project-name=n12d --branch=${{ env.BRANCH }} --commit-hash=${{ env.COMMIT }}
+          gitHubToken: ${{ github.token }}
+
+      - name: Check that the new version is served
+        if: steps.token.outputs.found == 'true'
+        env:
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          echo "Deployed \`$BRANCH\`: $URL" >> "$GITHUB_STEP_SUMMARY"
+          for _ in $(seq 12); do
+            if curl --silent --fail --max-time 10 "$URL/service-worker-assets.js" | cmp --silent - site/service-worker-assets.js; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$URL does not serve the files of this run."
+          exit 1
