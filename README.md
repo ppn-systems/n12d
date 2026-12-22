@@ -32,6 +32,7 @@ and speaks the encrypted WebSocket your server already has.
 - **It calls you back.** With the dashboard open in the background, a notification tells you about a critical problem or a lost
   connection. No push service involved.
 - **Days of history.** Read back what the server recorded, or record a session yourself and export it as CSV.
+- **Take the history with you.** Export any metrics and days to Excel, CSV or JSON, sample by sample or averaged.
 - **English and Tiếng Việt**, light and dark, switched without losing a sample.
 
 ## On your phone

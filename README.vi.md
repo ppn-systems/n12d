@@ -32,6 +32,7 @@ và dùng luôn kết nối WebSocket mã hoá mà server đã có sẵn.
 - **Có chuyện là báo.** Khi dashboard vẫn mở ở chế độ nền, bạn sẽ nhận thông báo nếu có vấn đề nghiêm trọng hoặc mất kết nối.
   Không cần dịch vụ push.
 - **Xem lại nhiều ngày.** Đọc lịch sử server đã ghi, hoặc tự ghi một phiên rồi xuất ra CSV.
+- **Mang dữ liệu đi phân tích.** Chọn chỉ số và số ngày rồi xuất ra Excel, CSV hoặc JSON, giữ từng mẫu hoặc lấy trung bình.
 - **Tiếng Anh và tiếng Việt**, giao diện sáng và tối, đổi qua lại không mất dữ liệu đang xem.
 
 ## Trên điện thoại

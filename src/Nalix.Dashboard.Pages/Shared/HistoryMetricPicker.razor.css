@@ -34,6 +34,13 @@
   background: var(--state-hover);
 }
 
+.history-chip__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .history-swatch {
   flex: 0 0 auto;
   width: 8px;

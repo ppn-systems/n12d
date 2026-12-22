@@ -1,27 +1,38 @@
+@inject MetricNames Names
 @using Nalix.Dashboard.Domain.History
 
-<UiCard Class="history-card" Title="@Path" Subtitle="@(StepMs > 0 ? L["His_PerStep", UiFormat.Duration(StepMs)].Value : null)">
-    @if (Metric is not null)
-    {
-        <UiLineChart Series="@_lines" Height="220" Formatter="Format" Binary="@UiFormat.IsBytes(Path)" AriaLabel="@Path" />
-        @if (_summary is not null)
+<UiCard Class="history-card">
+    <Header>
+        <h3 class="ui-card__title">@Names.Full(Path)</h3>
+        <p class="history-path ui-mono">@Path</p>
+        @if (StepMs > 0)
         {
-            <dl class="nx-facts history-summary">
-                <div><dt>@L["Met_Min"]</dt><dd>@Format(_summary.Minimum)</dd></div>
-                <div><dt>@L["Met_Average"]</dt><dd>@Format(_summary.Average)</dd></div>
-                <div><dt>@L["Met_Max"]</dt><dd>@Format(_summary.Maximum)</dd></div>
-                <div><dt>@L["His_MaxAt"]</dt><dd>@UiFormat.Time(_summary.MaximumAt)</dd></div>
-            </dl>
+            <p class="ui-card__subtitle">@L["His_PerStep", L.Interval(StepMs)]</p>
         }
-    }
-    else if (Loading)
-    {
-        <UiSkeleton Height="220px" />
-    }
-    else
-    {
-        <p class="ui-muted">@L["His_NoneInRange"]</p>
-    }
+    </Header>
+    <ChildContent>
+        @if (Metric is not null)
+        {
+            <UiLineChart Series="@_lines" Height="220" Formatter="Format" Binary="@UiFormat.IsBytes(Path)" AriaLabel="@Names.Full(Path)" />
+            @if (_summary is not null)
+            {
+                <dl class="nx-facts history-summary">
+                    <div><dt>@L[StepMs > IntervalMs ? "Exp_LowestAverage" : "Met_Min"]</dt><dd>@Format(_summary.Minimum)</dd></div>
+                    <div><dt>@L["Met_Average"]</dt><dd>@Format(_summary.Average)</dd></div>
+                    <div><dt>@L["Met_Max"]</dt><dd>@Format(_summary.Maximum)</dd></div>
+                    <div><dt>@L["His_MaxAt"]</dt><dd>@UiFormat.Moment(_summary.MaximumAt, Times[0], Times[^1])</dd></div>
+                </dl>
+            }
+        }
+        else if (Loading)
+        {
+            <UiSkeleton Height="220px" />
+        }
+        else
+        {
+            <p class="ui-muted">@L["His_NoneInRange"]</p>
+        }
+    </ChildContent>
 </UiCard>
 
 @code {
@@ -46,6 +57,10 @@
     /// <summary>Gets or sets the bucket length in milliseconds.</summary>
     [Parameter]
     public long StepMs { get; set; }
+
+    /// <summary>Gets or sets the recording interval in milliseconds; longer buckets hold averages.</summary>
+    [Parameter]
+    public long IntervalMs { get; set; }
 
     /// <summary>Gets or sets the recorded values, or <see langword="null"/> when there are none.</summary>
     [Parameter]

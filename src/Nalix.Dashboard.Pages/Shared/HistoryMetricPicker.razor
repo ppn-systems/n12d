@@ -1,3 +1,4 @@
+@inject MetricNames Names
 @using Nalix.Dashboard.Application.History
 
 <UiCard Title="@L["Rec_Metrics"]" Subtitle="@L["Pick_Hint", HistoryExplorer.MaxSelected]">
@@ -14,9 +15,9 @@
                 {
                     string chip = Selected[c];
                     <li>
-                        <button type="button" class="history-chip" title="@L["Pick_Remove", chip]" @onclick="() => OnToggle.InvokeAsync(chip)">
+                        <button type="button" class="history-chip" title="@chip" aria-label="@L["Pick_Remove", Names.Full(chip)]" @onclick="() => OnToggle.InvokeAsync(chip)">
                             <span class="history-swatch" style="background: var(--chart-@(c + 1))" aria-hidden="true"></span>
-                            <span class="ui-mono">@chip</span>
+                            <span class="history-chip__name">@Names.Full(chip)</span>
                             <UiIcon Name="close" Size="12" />
                         </button>
                     </li>
@@ -28,7 +29,7 @@
         <details class="history-more" open="@_openAtFirst">
             <summary><UiIcon Name="chevron-right" Size="16" />@L["Pick_Choose"]</summary>
             <div class="history-filter">
-                <UiTextInput Value="@_filter" ValueChanged="OnFilter" Placeholder="@L["Pick_Filter"]" Monospace="true" AutoComplete="off" />
+                <UiTextInput Value="@_filter" ValueChanged="OnFilter" Placeholder="@L["Pick_Filter"]" AutoComplete="off" />
             </div>
 
             <div class="history-list">
@@ -46,7 +47,7 @@
                         @foreach (IGrouping<string, string> group in _groups)
                         {
                             <section>
-                                <h4 class="history-group__title">@SectionName(group.Key)</h4>
+                                <h4 class="history-group__title">@Names.Section(group.Key)</h4>
                                 @foreach (string path in group)
                                 {
                                     bool selected = Selected.Contains(path);
@@ -62,7 +63,7 @@
                                                 <UiIcon Name="check" Size="12" />
                                             }
                                         </span>
-                                        <span class="history-metric__name ui-mono">@(path.Length > group.Key.Length ? path[(group.Key.Length + 1)..] : path)</span>
+                                        <span class="history-metric__name">@Names.Short(path)</span>
                                     </button>
                                 }
                             </section>
@@ -104,8 +105,6 @@
         }
     }
 
-    private string SectionName(string key) => L["Section_" + key] is { ResourceNotFound: false } name ? name : UiFormat.Humanize(key);
-
     private void OnFilter(string value)
     {
         _filter = value;
@@ -113,6 +112,6 @@
     }
 
     private void Group() => _groups = [.. (Metrics ?? [])
-        .Where(m => m.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+        .Where(m => Names.Matches(m, _filter.Trim()))
         .GroupBy(static m => m.Split('.', 2)[0])];
 }

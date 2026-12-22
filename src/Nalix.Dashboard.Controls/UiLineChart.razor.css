@@ -135,8 +135,18 @@
 .uilc__xaxis {
     display: flex;
     justify-content: space-between;
+    gap: 0.75rem;
     margin-right: calc(var(--uilc-axis) + 0.5rem);
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
+}
+
+/* A date and a time may stand in two lines where there is no room for one. */
+.uilc__xaxis span:nth-child(2) {
+    text-align: center;
+}
+
+.uilc__xaxis span:last-child {
+    text-align: right;
 }

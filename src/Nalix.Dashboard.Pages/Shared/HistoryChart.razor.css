@@ -1,9 +1,9 @@
 /* HistoryChart: one recorded metric, average over maximum. */
 
-/* The chart card title is the metric path in mono. */
-::deep .history-card .ui-card__title {
-  font-family: var(--mono);
-  font-size: 14px;
+/* The path is what the export and the server call it. */
+.history-path {
+  color: var(--text-muted);
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 

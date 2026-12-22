@@ -14,4 +14,5 @@
   <data name="OverTime" xml:space="preserve"><value>{0} over time</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Show all {0}</value></data>
   <data name="Items" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
 </root>

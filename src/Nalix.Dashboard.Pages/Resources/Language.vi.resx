@@ -251,11 +251,90 @@
   <data name="His_NonePickedText" xml:space="preserve"><value>Chọn tối đa {0} chỉ số ở trên để vẽ biểu đồ.</value></data>
   <data name="His_Meta" xml:space="preserve"><value>ghi mỗi {0} · {1} ngày trên đĩa</value></data>
   <data name="His_MetaOne" xml:space="preserve"><value>ghi mỗi {0} · {1} ngày trên đĩa</value></data>
+  <data name="Unit_Days" xml:space="preserve"><value>{0} ngày</value></data>
+  <data name="Unit_Hours" xml:space="preserve"><value>{0} giờ</value></data>
+  <data name="Unit_Minutes" xml:space="preserve"><value>{0} phút</value></data>
+  <data name="Unit_Seconds" xml:space="preserve"><value>{0} giây</value></data>
   <data name="His_PerStep" xml:space="preserve"><value>TB / lớn nhất mỗi {0}</value></data>
   <data name="His_Avg" xml:space="preserve"><value>TB</value></data>
   <data name="His_Max" xml:space="preserve"><value>lớn nhất</value></data>
   <data name="His_MaxAt" xml:space="preserve"><value>Đạt đỉnh lúc</value></data>
   <data name="His_NoneInRange" xml:space="preserve"><value>Không có dữ liệu của chỉ số này trong khoảng đã chọn.</value></data>
+
+  <data name="Exp_Open" xml:space="preserve"><value>Xuất dữ liệu</value></data>
+  <data name="Exp_Title" xml:space="preserve"><value>Xuất dữ liệu lịch sử</value></data>
+  <data name="Exp_Done" xml:space="preserve"><value>Đã xuất xong</value></data>
+  <data name="Exp_Data" xml:space="preserve"><value>Dữ liệu</value></data>
+  <data name="Exp_Topics" xml:space="preserve"><value>Theo nhóm</value></data>
+  <data name="Exp_OnCharts" xml:space="preserve"><value>Đang xem</value></data>
+  <data name="Exp_Pick" xml:space="preserve"><value>Tự chọn</value></data>
+  <data name="Exp_Metrics" xml:space="preserve"><value>{0} chỉ số</value></data>
+  <data name="Exp_NotRecorded" xml:space="preserve"><value>Server này không ghi</value></data>
+  <data name="Exp_PickAll" xml:space="preserve"><value>Chọn hết</value></data>
+  <data name="Exp_PickNone" xml:space="preserve"><value>Bỏ chọn</value></data>
+  <data name="Exp_Period" xml:space="preserve"><value>Thời gian</value></data>
+  <data name="Exp_OnScreen" xml:space="preserve"><value>Khoảng đang xem</value></data>
+  <data name="Exp_Today" xml:space="preserve"><value>Hôm nay</value></data>
+  <data name="Exp_LastDays" xml:space="preserve"><value>{0} ngày gần nhất</value></data>
+  <data name="Exp_AllDays" xml:space="preserve"><value>Tất cả {0} ngày</value></data>
+  <data name="Exp_FromTo" xml:space="preserve"><value>Từ ngày đến ngày</value></data>
+  <data name="Exp_FromDay" xml:space="preserve"><value>Từ ngày</value></data>
+  <data name="Exp_UntilDay" xml:space="preserve"><value>Đến hết ngày</value></data>
+  <data name="Exp_Detail" xml:space="preserve"><value>Độ chi tiết</value></data>
+  <data name="Exp_EverySample" xml:space="preserve"><value>Từng mẫu ({0})</value></data>
+  <data name="Exp_AveragePer" xml:space="preserve"><value>Trung bình mỗi {0}</value></data>
+  <data name="Exp_Minimum" xml:space="preserve"><value>Kèm giá trị nhỏ nhất</value></data>
+  <data name="Exp_MinimumHint" xml:space="preserve"><value>Server chỉ trả về trung bình và lớn nhất. Muốn có nhỏ nhất thì phải đọc từng mẫu nên sẽ lâu hơn.</value></data>
+  <data name="Exp_SampleHint" xml:space="preserve"><value>Server không gửi kèm giờ chính xác của từng mẫu nên có thể lệch tối đa {0}.</value></data>
+  <data name="Exp_Format" xml:space="preserve"><value>Định dạng file</value></data>
+  <data name="Format_Excel" xml:space="preserve"><value>Excel (.xlsx)</value></data>
+  <data name="Format_Excel_Hint" xml:space="preserve"><value>Có sẵn sheet tóm tắt, mở lên là dùng được ngay.</value></data>
+  <data name="Format_CsvWide" xml:space="preserve"><value>CSV, mỗi chỉ số một cột</value></data>
+  <data name="Format_CsvWide_Hint" xml:space="preserve"><value>Cho pandas, R và các công cụ khác.</value></data>
+  <data name="Format_CsvLong" xml:space="preserve"><value>CSV, mỗi giá trị một dòng</value></data>
+  <data name="Format_CsvLong_Hint" xml:space="preserve"><value>Gồm các cột time, metric, value, hợp với database và pivot table.</value></data>
+  <data name="Format_Json" xml:space="preserve"><value>JSON</value></data>
+  <data name="Format_Json_Hint" xml:space="preserve"><value>Cho script, kèm đơn vị và phần tóm tắt.</value></data>
+  <data name="Exp_Estimate" xml:space="preserve"><value>Khoảng {0} dòng, {1}</value></data>
+  <data name="Exp_Takes" xml:space="preserve"><value>mất chừng {0}</value></data>
+  <data name="Exp_Covers" xml:space="preserve"><value>{0} chỉ số, {1}</value></data>
+  <data name="Exp_TooLongForExcel" xml:space="preserve"><value>Excel chỉ mở được {0} dòng đầu của file này. Nếu định mở bằng Excel, hãy chọn ít ngày hơn, ít chỉ số hơn hoặc lấy trung bình.</value></data>
+  <data name="Exp_Running" xml:space="preserve"><value>Tiến độ xuất</value></data>
+  <data name="Exp_Progress" xml:space="preserve"><value>{0} dòng, {1}</value></data>
+  <data name="Exp_Left" xml:space="preserve"><value>còn chừng {0}</value></data>
+  <data name="Exp_RunningHint" xml:space="preserve"><value>Đừng rời trang này. File chỉ được lưu khi đã tải đủ dữ liệu.</value></data>
+  <data name="Exp_Stop" xml:space="preserve"><value>Dừng</value></data>
+  <data name="Exp_DoneText" xml:space="preserve"><value>{0} dòng, {1}, mất {2}.</value></data>
+  <data name="Exp_Shared" xml:space="preserve"><value>{0} dòng là trung bình của các mẫu ghi quá sát nhau, không tách ra được.</value></data>
+  <data name="Exp_Summary" xml:space="preserve"><value>Tóm tắt</value></data>
+  <data name="Exp_SummaryOfSamples" xml:space="preserve"><value>Tính từ từng mẫu. P95: 95% số mẫu không vượt quá giá trị này.</value></data>
+  <data name="Exp_SummaryOfAverages" xml:space="preserve"><value>Tính từ các giá trị trung bình, nên trung bình thấp nhất không phải là mẫu nhỏ nhất. Riêng lớn nhất là mẫu lớn nhất thật.</value></data>
+  <data name="Exp_LowestAverage" xml:space="preserve"><value>TB thấp nhất</value></data>
+  <data name="Exp_P95" xml:space="preserve"><value>P95</value></data>
+  <data name="Exp_P95OfAverages" xml:space="preserve"><value>P95 của TB</value></data>
+  <data name="Exp_Min" xml:space="preserve"><value>nhỏ nhất</value></data>
+  <data name="Exp_SaveSummary" xml:space="preserve"><value>Tóm tắt (CSV)</value></data>
+  <data name="Exp_Again" xml:space="preserve"><value>Xuất tiếp</value></data>
+  <data name="Exp_Close" xml:space="preserve"><value>Đóng</value></data>
+  <data name="Group_CpuMemory" xml:space="preserve"><value>CPU và bộ nhớ</value></data>
+  <data name="Group_GarbageCollector" xml:space="preserve"><value>Garbage collector</value></data>
+  <data name="Group_Traffic" xml:space="preserve"><value>Kết nối và lưu lượng</value></data>
+  <data name="Group_Packets" xml:space="preserve"><value>Xử lý gói tin</value></data>
+  <data name="Group_Protection" xml:space="preserve"><value>Bảo vệ</value></data>
+  <data name="File_Data" xml:space="preserve"><value>Dữ liệu</value></data>
+  <data name="File_Notes" xml:space="preserve"><value>Ghi chú</value></data>
+  <data name="File_Time" xml:space="preserve"><value>Thời gian</value></data>
+  <data name="File_Metric" xml:space="preserve"><value>Chỉ số</value></data>
+  <data name="File_Path" xml:space="preserve"><value>Tên trên server</value></data>
+  <data name="File_Unit" xml:space="preserve"><value>Đơn vị</value></data>
+  <data name="File_Source" xml:space="preserve"><value>Server {0}, từ {1} đến {2}.</value></data>
+  <data name="File_Zone" xml:space="preserve"><value>Thời gian theo giờ địa phương, UTC{0}.</value></data>
+  <data name="File_Sample" xml:space="preserve"><value>Mỗi dòng là một mẫu, server ghi mỗi {0}. Server không gửi kèm giờ chính xác của từng mẫu nên có thể lệch tối đa {1}.</value></data>
+  <data name="File_Bucket" xml:space="preserve"><value>Mỗi dòng gộp {0}: trung bình và mẫu lớn nhất.</value></data>
+  <data name="File_BucketMinimum" xml:space="preserve"><value>Mỗi dòng gộp {0}: trung bình, mẫu nhỏ nhất và mẫu lớn nhất.</value></data>
+  <data name="File_GapSample" xml:space="preserve"><value>Lúc server không ghi thì không có dòng nào.</value></data>
+  <data name="File_GapBucket" xml:space="preserve"><value>Ô trống nghĩa là lúc đó server không ghi.</value></data>
+  <data name="File_Digits" xml:space="preserve"><value>Server lưu số với khoảng 7 chữ số có nghĩa.</value></data>
 
   <data name="Day_Title" xml:space="preserve"><value>Theo ngày</value></data>
   <data name="Day_Hint" xml:space="preserve"><value>Mới nhất trước. Bấm vào một ngày để xem cả ngày.</value></data>
@@ -293,6 +372,12 @@
   <data name="Notice_HistoryRefused" xml:space="preserve"><value>Không đọc được lịch sử ({0}).</value></data>
   <data name="Notice_RangeIncomplete" xml:space="preserve"><value>Nhập cả thời điểm bắt đầu và kết thúc.</value></data>
   <data name="Notice_RangeReversed" xml:space="preserve"><value>Thời điểm kết thúc phải sau thời điểm bắt đầu.</value></data>
+  <data name="Notice_AnswerLost" xml:space="preserve"><value>Mất kết nối tới server.</value></data>
+  <data name="Notice_ExportNoMetrics" xml:space="preserve"><value>Hãy chọn ít nhất một chỉ số.</value></data>
+  <data name="Notice_ExportEmpty" xml:space="preserve"><value>Không có dữ liệu trong khoảng thời gian này.</value></data>
+  <data name="Notice_ExportTooLong" xml:space="preserve"><value>Một sheet Excel chỉ chứa được {0} dòng. Hãy chọn ít ngày hơn, lấy trung bình, hoặc xuất CSV.</value></data>
+  <data name="Notice_ExportFailed" xml:space="preserve"><value>Đang xuất được {0}% thì dừng, chưa lưu file nào: {1}</value></data>
+  <data name="Notice_ExportMismatch" xml:space="preserve"><value>Server trả về sai khoảng thời gian đã yêu cầu.</value></data>
   <data name="Notice_Spike" xml:space="preserve"><value>Đỉnh {0}, bình thường {1}</value></data>
   <data name="Notice_Spikes" xml:space="preserve"><value>{2} lần tăng vọt, cao nhất {0}, bình thường {1}</value></data>
   <data name="Notice_SlowAnswers" xml:space="preserve"><value>Thỉnh thoảng phản hồi chậm: {2} lần, lâu nhất {0}, bình thường {1}. Đo từ trình duyệt này nên tính cả đường mạng.</value></data>
