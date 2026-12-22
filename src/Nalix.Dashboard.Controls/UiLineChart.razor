@@ -21,6 +21,13 @@
                     }
                     @for (int s = 0; s < Series.Count; s++)
                     {
+                        if (_seriesArea[s].Length > 0)
+                        {
+                            <polygon class="uilc__area" points="@_seriesArea[s]" style="fill: @_seriesColor[s]" />
+                        }
+                    }
+                    @for (int s = 0; s < Series.Count; s++)
+                    {
                         if (_seriesPoints[s].Length > 0)
                         {
                             <polyline class="uilc__line" points="@_seriesPoints[s]" style="stroke: @_seriesColor[s]" vector-effect="non-scaling-stroke" />
@@ -73,15 +80,18 @@
 </figure>
 
 @code {
-    private const int GridLineCount = 4;
+    private const int GridLineCount = 5;
     private const int HitCount = 120;
     private const double ViewSize = 1000d;
+
+    private static readonly double[] s_niceFactors = [1d, 1.5d, 2d, 2.5d, 3d, 4d, 5d, 6d, 7.5d, 10d];
 
     private readonly StringBuilder _points = new();
     private readonly string[] _gridY = new string[GridLineCount];
     private readonly string[] _gridPercent = new string[GridLineCount];
     private readonly string[] _gridLabel = new string[GridLineCount];
     private string[] _seriesPoints = [];
+    private string[] _seriesArea = [];
     private string[] _seriesColor = [];
     private string[] _latest = [];
     private string[] _hoverValue = [];
@@ -104,6 +114,9 @@
 
     /// <summary>Gets or sets the value formatter for the axis, tooltip and legend. Defaults to <see cref="UiFormat.Number(double)"/>.</summary>
     [Parameter] public Func<double, string>? Formatter { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the values are bytes, so that axis steps are powers of two.</summary>
+    [Parameter] public bool Binary { get; set; }
 
     /// <summary>Gets or sets the accessible name of the chart.</summary>
     [Parameter] public string AriaLabel { get; set; } = "Line chart";
@@ -182,6 +195,27 @@
         }
     }
 
+    /// <summary>The smallest readable axis step that is at least <paramref name="raw"/>.</summary>
+    private static double NiceStep(double raw, bool binary)
+    {
+        if (binary)
+        {
+            double power = Math.Pow(2d, Math.Floor(Math.Log2(Math.Max(raw, 1d))));
+            return raw <= power ? power : raw <= power * 1.5d ? power * 1.5d : power * 2d;
+        }
+
+        double magnitude = Math.Pow(10d, Math.Floor(Math.Log10(raw)));
+        foreach (double factor in s_niceFactors)
+        {
+            if (raw <= factor * magnitude * (1d + 1e-9))
+            {
+                return factor * magnitude;
+            }
+        }
+
+        return 10d * magnitude;
+    }
+
     /// <summary>The index of the sample whose time is closest to <paramref name="target"/>; times are ascending.</summary>
     private static int NearestIndex(IReadOnlyList<long> times, int count, long target)
     {
@@ -213,6 +247,7 @@
         _format = Formatter ?? FormatDefault;
         int seriesCount = Series.Count;
         _seriesPoints = new string[seriesCount];
+        _seriesArea = new string[seriesCount];
         _seriesColor = new string[seriesCount];
         _latest = new string[seriesCount];
         _hoverValue = new string[seriesCount];
@@ -267,7 +302,7 @@
         double pad = range > 0 ? range * 0.05 : Math.Max(Math.Abs(max) * 0.05, 1d);
         // Non-negative metrics (bytes, counts, percentages) are anchored at zero, as AtmosOS charts are.
         double low = min >= 0 ? 0d : min - pad;
-        double high = max + pad;
+        double high = min >= 0 ? NiceStep((max > 0 ? max : 1d) / (GridLineCount - 1), Binary) * (GridLineCount - 1) : max + pad;
         double span = high - low;
         double timeSpan = maxTime - minTime;
 
@@ -285,6 +320,8 @@
             int count = Math.Min(series.Times.Count, series.Values.Count);
             bool hasLast = false;
             double lastValue = 0d;
+            double firstX = 0d;
+            double lastX = 0d;
 
             _points.Clear();
             for (int i = 0; i < count; i++)
@@ -304,11 +341,26 @@
                 }
 
                 UiSvg.AppendPoint(_points, x, y);
+                firstX = hasLast ? firstX : x;
+                lastX = x;
                 hasLast = true;
                 lastValue = value;
             }
 
             _seriesPoints[s] = _points.ToString();
+            if (lastX > firstX)
+            {
+                _points.Append(' ');
+                UiSvg.AppendPoint(_points, lastX, ViewSize);
+                _points.Append(' ');
+                UiSvg.AppendPoint(_points, firstX, ViewSize);
+                _seriesArea[s] = _points.ToString();
+            }
+            else
+            {
+                _seriesArea[s] = string.Empty;
+            }
+
             _latest[s] = hasLast ? _format(lastValue) : UiFormat.Dash;
         }
 

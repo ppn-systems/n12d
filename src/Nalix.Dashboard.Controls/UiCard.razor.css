@@ -13,7 +13,7 @@
     display: flex;
     align-items: flex-start;
     gap: 1rem;
-    padding: 1.25rem 1.5rem 0;
+    padding: 1.125rem 1.25rem 0;
 }
 
 .ui-card__titles {
@@ -49,15 +49,26 @@
 
 .ui-card__content {
     min-width: 0;
-    padding: 1.25rem 1.5rem;
+    padding: 1.125rem 1.25rem;
 }
 
-.ui-card__header + .ui-card__content {
-    padding-top: 1rem;
-}
 
 .ui-card__footer {
     display: flex;
     align-items: center;
-    padding: 0 1.5rem 1.25rem;
+    padding: 0 1.25rem 1.125rem;
+}
+
+@media (max-width: 520px) {
+    .ui-card__header {
+        padding: 1rem 1rem 0;
+    }
+
+    .ui-card__content {
+        padding: 1rem;
+    }
+}
+
+.ui-card__header + .ui-card__content {
+    padding-top: 0.875rem;
 }

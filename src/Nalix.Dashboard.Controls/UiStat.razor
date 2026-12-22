@@ -64,7 +64,7 @@ else
     /// <summary>Gets or sets the history drawn as a sparkline when there are at least two points.</summary>
     [Parameter] public IReadOnlyList<double>? Series { get; set; }
 
-    /// <summary>Gets or sets a palette slot (1 to 7). It adds a colour bar on the left and colours the sparkline.</summary>
+    /// <summary>Gets or sets a palette slot (1 to 7). It adds a small swatch before the label and colours the sparkline.</summary>
     [Parameter] public int? Slot { get; set; }
 
     /// <summary>Gets or sets the click handler. When set, the stat renders as a button.</summary>
@@ -82,7 +82,7 @@ else
 
     private string? SlotStyle => Slot is { } slot
         ? "--uistat-c: var(--chart-" + Math.Clamp(slot, 1, 7).ToString(System.Globalization.CultureInfo.InvariantCulture)
-          + "); --uistat-soft: var(--chart-" + Math.Clamp(slot, 1, 7).ToString(System.Globalization.CultureInfo.InvariantCulture) + "-soft)"
+          + ")"
         : null;
 
     private string SubClass => Tone switch

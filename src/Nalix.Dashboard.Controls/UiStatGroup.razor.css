@@ -1,22 +1,37 @@
-/* UiStatGroup: a surface holding a row of UiStat tiles, divided by hairlines. */
+/* UiStatGroup: a responsive row of UiStat cards. */
 
 .uistatgroup {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
+    gap: 12px;
     min-width: 0;
+}
+
+.uistatgroup ::deep .uistat {
+    --uistat-x: 1rem;
+    --uistat-y: 0.875rem;
     overflow: hidden;
+    padding: var(--uistat-y) var(--uistat-x);
     background: var(--surface-1);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
-/* The hairlines are inset shadows on each tile, so a tile's own hover tint still paints over them. */
-.uistatgroup ::deep .uistat {
-    padding: 1rem 1.25rem;
-    box-shadow: inset -1px 0 0 var(--border-subtle), inset 0 -1px 0 var(--border-subtle);
+.uistatgroup ::deep .uistat--link:hover {
+    border-color: var(--control-border);
+    box-shadow: var(--shadow-lg);
 }
 
-.uistatgroup ::deep .uistat--link:not(.uistat--slot):hover {
-    background: var(--state-hover);
+@media (max-width: 520px) {
+    .uistatgroup {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .uistatgroup ::deep .uistat {
+        --uistat-x: 0.75rem;
+        --uistat-y: 0.75rem;
+    }
 }

@@ -4,7 +4,7 @@
 }
 else
 {
-    <div class="ui-report @Class">
+    <div class="ui-report @(Depth == 0 ? "ui-report--root" : "ui-report--nested") @Class">
         @if (_tileCount > 0)
         {
             <dl class="ui-report__defs">
@@ -27,7 +27,7 @@ else
                                 }
                                 else if (child.Kind == ReportNodeKind.String)
                                 {
-                                    <span class="ui-report__text">@child.Text</span>
+                                    <span class="ui-report__text">@UiFormat.Text(child.Text)</span>
                                 }
                                 else if (child.Kind == ReportNodeKind.Number)
                                 {
@@ -49,7 +49,7 @@ else
             ReportNode child = Node.Children[i];
             if (child.Kind == ReportNodeKind.Object && !IsHidden(child))
             {
-                <details class="ui-report__section" open>
+                <details class="ui-report__section @(Depth == 0 && HasArray(child) ? "ui-report__section--wide" : null)" open>
                     <summary class="ui-report__summary">
                         <span class="ui-report__chevron" aria-hidden="true"><UiIcon Name="chevron-right" Size="14" /></span>
                         <span>@UiFormat.Humanize(child.Name)</span>
@@ -129,6 +129,21 @@ else
         for (int i = 0; i < array.Children.Count; i++)
         {
             if (array.Children[i].IsContainer)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Tables need the full page width; everything else can sit side by side.
+    private static bool HasArray(ReportNode node)
+    {
+        for (int i = 0; i < node.Children.Count; i++)
+        {
+            ReportNode child = node.Children[i];
+            if ((child.Kind == ReportNodeKind.Array && HasContainerItems(child)) || (child.Kind == ReportNodeKind.Object && HasArray(child)))
             {
                 return true;
             }

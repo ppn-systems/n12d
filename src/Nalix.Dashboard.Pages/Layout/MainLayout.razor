@@ -14,7 +14,10 @@
                         aria-expanded="@(_navOpen ? "true" : "false")" @onclick="ToggleNav">
                     <UiIcon Name="menu" Size="20" />
                 </button>
-                <div class="nx-topbar__title">@_module.Label</div>
+                <div class="nx-topbar__title" title="Connected server">
+                    <UiIcon Name="plug" Size="16" />
+                    <span class="nx-topbar__endpoint">@Store.Settings.Endpoint</span>
+                </div>
                 <div class="nx-topbar__actions">
                     <StatusPill />
                     <button class="nx-icon-btn" type="button" title="@(Store.IsPaused ? "Resume sampling" : "Pause sampling")"
@@ -40,7 +43,7 @@
                                     <span class="nx-menu__endpoint">@Store.Settings.Endpoint</span>
                                 </div>
                                 <button class="nx-menu__item" role="menuitem" type="button" @onclick="ToggleTheme">
-                                    <UiIcon Name="@(IsDark ? "sun" : "moon")" Size="16" />@(IsDark ? "Light theme" : "Dark theme")
+                                    <UiIcon Name="@(_isDark ? "sun" : "moon")" Size="16" />@(_isDark ? "Light theme" : "Dark theme")
                                 </button>
                                 <a class="nx-menu__item" role="menuitem" href="settings" @onclick="CloseMenu">
                                     <UiIcon Name="settings" Size="16" />Settings
@@ -89,12 +92,11 @@ else
     private bool _railCollapsed;
     private bool _themeApplied;
     private bool _menuOpen;
+    private bool _isDark;
     private NavModule _module = NavModel.Modules[0];
     private NavPage? _page;
 
     private bool ShowApp => Store.Status == ConnectionStatus.Connected || Store.IsReconnecting;
-
-    private bool IsDark => Store.Settings.Theme == "dark";
 
     protected override async Task OnInitializedAsync()
     {
@@ -128,7 +130,16 @@ else
 
     private void SyncLocation() => (_module, _page) = NavModel.Resolve(Navigation.ToBaseRelativePath(Navigation.Uri));
 
-    private void ToggleMenu() => _menuOpen = !_menuOpen;
+    private async Task ToggleMenu()
+    {
+        // "System" follows the OS, so ask the browser which theme is showing before offering the other one.
+        if (!_menuOpen)
+        {
+            _isDark = await JS.InvokeAsync<bool>("n12d.isDark");
+        }
+
+        _menuOpen = !_menuOpen;
+    }
 
     private void CloseMenu() => _menuOpen = false;
 
@@ -157,7 +168,7 @@ else
     private async Task ToggleTheme()
     {
         _menuOpen = false;
-        string theme = IsDark ? "light" : "dark";
+        string theme = _isDark ? "light" : "dark";
         await Store.UpdateSettingsAsync(Store.Settings with { Theme = theme });
         await JS.InvokeVoidAsync("n12d.setTheme", theme);
     }

@@ -1,17 +1,16 @@
-/* UiSparkline: a tiny trend line with the last point marked. */
+/* UiSparkline: a tiny trend line that stretches to its container. */
 
 .uispark {
     display: block;
     width: 100%;
-    max-width: 7.5rem;
-    height: auto;
-    overflow: visible;
+    height: 2.25rem;
+    overflow: hidden;
 }
 
 .uispark__line {
     fill: none;
     stroke: var(--uispark-c, var(--accent));
-    stroke-width: 1.5;
+    stroke-width: 1.75;
     stroke-linejoin: round;
     stroke-linecap: round;
 }
@@ -19,8 +18,4 @@
 .uispark__area {
     fill: var(--uispark-c, var(--accent));
     fill-opacity: 0.12;
-}
-
-.uispark__dot {
-    fill: var(--uispark-c, var(--accent));
 }

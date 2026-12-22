@@ -1,13 +1,12 @@
 @if (_hasTrend)
 {
-    <svg class="uispark @Class" style="@_colorStyle" viewBox="0 0 @Width @Height" role="img" aria-label="@AriaLabel" focusable="false">
+    <svg class="uispark @Class" style="@_colorStyle" viewBox="0 0 @Width @Height" preserveAspectRatio="none" role="img" aria-label="@AriaLabel" focusable="false">
         <title>@AriaLabel</title>
         @if (_area.Length > 0)
         {
             <polygon class="uispark__area" points="@_area" />
         }
-        <polyline class="uispark__line" points="@_line" />
-        <circle class="uispark__dot" cx="@_lastX" cy="@_lastY" r="2.5" />
+        <polyline class="uispark__line" points="@_line" vector-effect="non-scaling-stroke" />
     </svg>
 }
 
@@ -17,18 +16,16 @@
     private readonly StringBuilder _points = new();
     private string _line = string.Empty;
     private string _area = string.Empty;
-    private string _lastX = string.Empty;
-    private string _lastY = string.Empty;
     private string _colorStyle = string.Empty;
     private bool _hasTrend;
 
     /// <summary>Gets or sets the series, oldest first. Non-finite points are skipped; fewer than two finite points draw nothing.</summary>
     [Parameter] public IReadOnlyList<double> Values { get; set; } = [];
 
-    /// <summary>Gets or sets the SVG viewBox width. The rendered width is fluid, capped at 7.5rem.</summary>
+    /// <summary>Gets or sets the SVG viewBox width. The rendered width fills the container.</summary>
     [Parameter] public int Width { get; set; } = 120;
 
-    /// <summary>Gets or sets the SVG viewBox height. The rendered height follows the width.</summary>
+    /// <summary>Gets or sets the SVG viewBox height. The rendered height is set in CSS.</summary>
     [Parameter] public int Height { get; set; } = 24;
 
     /// <summary>Gets or sets the line colour, used when <see cref="Slot"/> is null.</summary>
@@ -37,7 +34,7 @@
     /// <summary>Gets or sets a value that fills the area under the line with a soft tint.</summary>
     [Parameter] public bool Area { get; set; } = true;
 
-    /// <summary>Gets or sets a palette slot (1 to 7). The line and the last point use <c>--chart-{Slot}</c>.</summary>
+    /// <summary>Gets or sets a palette slot (1 to 7). The line uses <c>--chart-{Slot}</c>.</summary>
     [Parameter] public int? Slot { get; set; }
 
     /// <summary>Gets or sets the accessible description of the trend.</summary>
@@ -95,7 +92,7 @@
         double width = Width;
         double height = Height;
         double span = max - min;
-        double step = (width - 2 * Pad) / (count - 1);
+        double step = width / (count - 1);
 
         double Y(double value) => span > 0
             ? height - Pad - (value - min) / span * (height - 2 * Pad)
@@ -115,15 +112,13 @@
                 _points.Append(' ');
             }
 
-            UiSvg.AppendPoint(_points, Pad + i * step, Y(value));
+            UiSvg.AppendPoint(_points, i * step, Y(value));
         }
 
         _line = _points.ToString();
 
-        double firstX = Pad + first * step;
-        double lastX = Pad + last * step;
-        _lastX = lastX.ToString("0.0", CultureInfo.InvariantCulture);
-        _lastY = Y(Values[last]).ToString("0.0", CultureInfo.InvariantCulture);
+        double firstX = first * step;
+        double lastX = last * step;
 
         if (Area && first != last)
         {

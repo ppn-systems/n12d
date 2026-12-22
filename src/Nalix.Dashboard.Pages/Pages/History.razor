@@ -142,7 +142,7 @@ else
                 <UiCard Class="history-card" Title="@path" Subtitle="@ChartSubtitle">
                     @if (_charts.GetValueOrDefault(path) is { } chart)
                     {
-                        <UiLineChart Series="@chart.Series" Height="220" Formatter="@chart.Format" AriaLabel="@path" />
+                        <UiLineChart Series="@chart.Series" Height="220" Formatter="@chart.Format" Binary="@UiFormat.IsBytes(path)" AriaLabel="@path" />
                         <dl class="nx-facts history-summary">
                             <div><dt>Min</dt><dd>@chart.Min</dd></div>
                             <div><dt>Average</dt><dd>@chart.Avg</dd></div>
@@ -253,7 +253,7 @@ else
     private bool _leaving;
 
     private string MetaText => _catalog is not null
-        ? $"recorded every {UiFormat.Duration(_catalog.IntervalMs)} · {_catalog.Days.Count} days on disk"
+        ? $"recorded every {UiFormat.Duration(_catalog.IntervalMs)} · {_catalog.Days.Count} {(_catalog.Days.Count == 1 ? "day" : "days")} on disk"
         : _catalogLoading ? "Loading…" : string.Empty;
 
     private string ChartSubtitle => _stepMs > 0
@@ -674,8 +674,8 @@ else
 
         List<UiChartSeries> lines =
         [
+            new UiChartSeries("max", times, metric.Maximum, UiTone.Neutral),
             new UiChartSeries("avg", times, metric.Average, UiTone.Accent, slot),
-            new UiChartSeries("max", times, metric.Maximum, UiTone.Neutral, 7),
         ];
 
         return valid == 0

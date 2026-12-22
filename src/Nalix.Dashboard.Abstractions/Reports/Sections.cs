@@ -47,7 +47,7 @@ public static class Sections
     public static readonly SectionInfo TokenBucketLimiter = new(RuntimeObservationTargets.TOKEN_BUCKET_LIMITER, RuntimeObservationSections.TokenBucketLimiter, "token-bucket-limiter", "Token bucket", "Token bucket rate limiting.");
 
     /// <summary>Listeners.</summary>
-    public static readonly SectionInfo Listeners = new(RuntimeObservationTargets.LISTENERS, RuntimeObservationSections.Listeners, "listeners", "Listeners", "TCP, UDP and WebSocket listeners.");
+    public static readonly SectionInfo Listeners = new(RuntimeObservationTargets.LISTENERS, RuntimeObservationSections.Listeners, "listeners", "Listeners", "TCP, datagram and WebSocket listeners.");
 
     /// <summary>Protocols.</summary>
     public static readonly SectionInfo Protocols = new(RuntimeObservationTargets.PROTOCOLS, RuntimeObservationSections.Protocols, "protocols", "Protocols", "Per-transport protocol metrics.");

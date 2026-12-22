@@ -28,7 +28,7 @@ else
             </UiStatGroup>
 
             <UiCard Title="History">
-                <UiLineChart Series="@([new UiChartSeries(Name, data.Times, data.Values, UiTone.Accent)])" Height="320" Formatter="@Format" />
+                <UiLineChart Series="@([new UiChartSeries(Name, data.Times, data.Values, UiTone.Accent)])" Height="320" Formatter="@Format" Binary="@UiFormat.IsBytes(Name)" />
             </UiCard>
 
             <UiCard Title="Anomalies" Subtitle="Rolling z-score spikes and least-squares trend on this series.">

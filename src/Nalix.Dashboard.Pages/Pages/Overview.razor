@@ -6,16 +6,14 @@
 <div class="ad-page__head">
     <div>
         <h1 class="ad-page__title">Overview</h1>
-        <p class="ad-page__hint">@Subtitle</p>
+        <p class="ad-page__hint overview-live">
+            <span class="nx-live-dot @(Store.IsPaused ? "is-paused" : null)" aria-hidden="true"></span>
+            @Subtitle
+        </p>
     </div>
-</div>
-
-<div class="nx-toolbar" role="toolbar" aria-label="Chart window">
-    <UiSegmented Options="@ChartWindow.Options" Value="@_window" ValueChanged="SetWindow" />
-    <span class="nx-toolbar__meta">
-        <span class="nx-live-dot @(Store.IsPaused ? "is-paused" : null)" aria-hidden="true"></span>
-        @(Store.IsPaused ? "Paused" : $"Every {UiFormat.Duration(Store.Settings.IntervalMs)}")
-    </span>
+    <div class="ad-page__head-acts" role="toolbar" aria-label="Chart window">
+        <UiSegmented Options="@ChartWindow.Options" Value="@_window" ValueChanged="SetWindow" />
+    </div>
 </div>
 
 <div class="nx-grid">
@@ -37,12 +35,12 @@
     </div>
     <div class="nx-cell nx-span-6">
         <UiCard Title="Memory" Subtitle="Working set and managed heap">
-            <UiLineChart Series="@Chart(("Working set", "Process.WorkingSetBytes", 2), ("Managed heap", "Process.ManagedHeapBytes", 3))" Formatter="@UiFormat.Bytes" />
+            <UiLineChart Series="@Chart(("Working set", "Process.WorkingSetBytes", 2), ("Managed heap", "Process.ManagedHeapBytes", 3))" Formatter="@UiFormat.Bytes" Binary="true" />
         </UiCard>
     </div>
     <div class="nx-cell nx-span-6">
         <UiCard Title="Network" Subtitle="Bytes per second across all connections">
-            <UiLineChart Series="@Chart(("Ingress", "Connections.IngressBytesPerSecond", 1), ("Egress", "Connections.EgressBytesPerSecond", 2))" Formatter="@(v => UiFormat.Bytes(v) + "/s")" />
+            <UiLineChart Series="@Chart(("Ingress", "Connections.IngressBytesPerSecond", 1), ("Egress", "Connections.EgressBytesPerSecond", 2))" Formatter="@(v => UiFormat.Bytes(v) + "/s")" Binary="true" />
         </UiCard>
     </div>
     <div class="nx-cell nx-span-6">
@@ -75,7 +73,7 @@
     private NavigationManager Navigation { get; set; } = default!;
 
     private string Subtitle => Store.Latest is { } latest
-        ? $"Live runtime health · last sample {UiFormat.Time(latest.SampledAt)}"
+        ? $"{(Store.IsPaused ? "Paused" : $"Sampling every {UiFormat.Duration(Store.Settings.IntervalMs)}")} · last sample {UiFormat.Time(latest.SampledAt)}"
         : "Waiting for the first sample…";
 
     private UiTone CpuTone => Latest(MetricPaths.CpuPercent) switch

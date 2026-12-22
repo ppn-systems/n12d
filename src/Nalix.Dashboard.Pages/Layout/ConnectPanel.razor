@@ -1,6 +1,7 @@
 @inherits StoreComponent
 
 <div class="connect">
+    <div class="connect-shell">
     <form class="connect-card" @onsubmit="ConnectAsync" @onsubmit:preventDefault>
         <div class="connect-head">
             <img class="connect-mark" src="_content/Nalix.Dashboard.Controls/brand/nalix-mark.svg" width="40" height="40" alt="" />
@@ -39,9 +40,28 @@
             <UiIcon Name="plug" /> @(Busy ? StatusText : "Connect")
         </UiButton>
     </form>
+    <aside class="connect-aside" aria-label="Server setup">
+        <h2>Set up the server</h2>
+        <p>Add the Nalix.Observability extension and expose a WebSocket listener.</p>
+        <pre class="connect-snippet"><code>@ServerSnippet</code></pre>
+        <p>On first start the server writes its access key to <span class="connect-code">observability.private</span> in the configuration directory. The key opens reports only, nothing else.</p>
+    </aside>
+    </div>
 </div>
 
 @code {
+    private const string ServerSnippet = """
+        NetworkApplication.CreateBuilder()
+            .UseSecureConnections()
+            .UseSystemControl()
+            .UseObservability()
+            .MapWebSocket<DefaultProtocol>()
+                .OnPort(57207)
+                .WithPath("/ws/")
+                .Bind()
+            .Build();
+        """;
+
     private string _host = "localhost";
     private int _port = 443;
     private string _path = "/ws/";

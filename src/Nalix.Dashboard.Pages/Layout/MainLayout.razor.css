@@ -31,13 +31,24 @@
 }
 
 .nx-topbar__title {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.nx-topbar__endpoint {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 17px;
-  font-weight: 700;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-primary);
 }
 
 .nx-topbar__actions {
@@ -47,19 +58,19 @@
   flex-shrink: 0;
 }
 
-/* Tab row: the selected module's pages (AtmosOS .al-tabbar). The active tab is a solid accent pill so
-   "which module" (rail tint) and "which page" (solid) never read as the same control. */
+/* Tab row: the selected module's pages. The active tab is underlined, so "which module" (rail tint) and
+   "which page" (underline) never read as the same control. */
 .nx-tabbar {
   display: flex;
   align-items: center;
-  gap: 2px;
-  height: 42px;
-  padding: 0 16px;
+  gap: 4px;
+  height: 46px;
+  padding: 0 22px;
   flex-shrink: 0;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
-  background: var(--surface-page);
+  background: var(--surface-1);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -68,6 +79,7 @@
 }
 
 .nx-tabbar__item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -97,9 +109,18 @@
 }
 
 .nx-tabbar__item.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.nx-tabbar__item.active::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: -8px;
+  left: 10px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: currentColor;
 }
 
 .nx-tabbar__item.active ::deep .ui-icon {
@@ -190,9 +211,9 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid var(--control-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--control-bg);
+  background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
@@ -201,7 +222,6 @@
 .nx-icon-btn:hover {
   background: var(--surface-2);
   color: var(--text-primary);
-  border-color: var(--control-border-hover);
 }
 
 .nx-icon-btn:focus-visible {
@@ -241,7 +261,9 @@
 .nx-content {
   flex: 1;
   min-width: 0;
-  padding: 24px 22px;
+  width: 100%;
+  max-width: 1680px;
+  padding: 24px 22px 40px;
 }
 
 .nx-shell.is-rail-collapsed .nx-main {
@@ -261,10 +283,6 @@
   .nx-topbar {
     gap: 8px;
     padding: 0 14px;
-  }
-
-  .nx-topbar__title {
-    font-size: 15px;
   }
 
   .nx-tabbar {

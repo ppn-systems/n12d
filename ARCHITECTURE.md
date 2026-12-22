@@ -51,10 +51,10 @@ On a dropped connection or three consecutive failed samples the store reconnects
 
 | Opcode | Packet | Permission |
 | :--- | :--- | :--- |
-| `0x00FF` | `ObservabilityAccess` — presents the 32-byte key, grants `SUPERVISOR` | `NONE` |
-| `0x00FE` | `RuntimeObservation` — `Targets` mask in, one JSON object keyed by section out | `SUPERVISOR` |
+| `0x00FF` | `ObservabilityAccess` — presents the 32-byte key, grants `OBSERVER` | `NONE` |
+| `0x00FE` | `RuntimeObservation` — `Targets` mask in, one JSON object keyed by section out | `OBSERVER` (exact match) |
 
-The contracts live in `nalix/extensions/Nalix.Observability.Contracts`; refresh `library/` after a change
+The contracts live in `nalix/extensions/observability/src/Nalix.Observability.Contracts`; refresh `library/` after a change
 (see `library/README.md`).
 
 ## Conventions

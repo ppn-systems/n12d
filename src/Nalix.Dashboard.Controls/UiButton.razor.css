@@ -61,13 +61,13 @@
 
 .ui-btn--secondary {
     background: var(--control-bg);
-    border-color: var(--control-border);
+    border-color: var(--border-strong);
     color: var(--text-primary);
 }
 
 .ui-btn--secondary:hover:not(:disabled) {
     background: var(--control-bg-hover);
-    border-color: var(--control-border-hover);
+    border-color: var(--control-border);
 }
 
 .ui-btn--ghost {

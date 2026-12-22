@@ -10,6 +10,10 @@ window.n12d = {
     if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
     else delete document.documentElement.dataset.theme;
   },
+  isDark() {
+    const theme = document.documentElement.dataset.theme;
+    return theme ? theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  },
   async download(fileName, contentType, streamRef) {
     const buffer = await streamRef.arrayBuffer();
     const url = URL.createObjectURL(new Blob([buffer], { type: contentType }));

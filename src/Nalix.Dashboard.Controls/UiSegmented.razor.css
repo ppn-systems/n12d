@@ -6,14 +6,17 @@
     flex-shrink: 0;
     max-width: 100%;
     overflow-x: auto;
+    gap: 2px;
+    padding: 3px;
     background: var(--surface-2);
-    border: 1px solid var(--control-border);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius);
 }
 
 .ui-segmented__btn {
-    padding: 0.3125rem 0.875rem;
+    padding: 0.25rem 0.75rem;
     border: 0;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
@@ -22,10 +25,6 @@
     white-space: nowrap;
     cursor: pointer;
     transition: background-color 100ms ease, color 100ms ease;
-}
-
-.ui-segmented__btn + .ui-segmented__btn {
-    border-left: 1px solid var(--border-subtle);
 }
 
 .ui-segmented__btn:hover:not(:disabled) {

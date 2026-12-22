@@ -80,25 +80,25 @@ html[lang="vi"] {
   --border: 214.3 21.9% 87.5%;          /* HSL triplet: use --border-subtle as a colour */
   --input: 213.3 13.7% 61.4%;
   --ring: 210 66% 32%;
-  --radius: 0.5rem;
+  --radius: 0.625rem;
 
   /* Ui-kit helper channels */
   --ui-border: 214.3 14.3% 90.4%;
   --ui-ring: 210 66% 32%;
 
   /* Layered surfaces by lightness: page darkest, cards lighter, modals lightest. */
-  --surface-1: #f8fafc;   /* cards / sidebar */
-  --surface-2: #e8edf3;   /* raised / hover */
+  --surface-1: #ffffff;   /* cards / sidebar */
+  --surface-2: #edf0f5;   /* raised / hover */
   --surface-3: #ffffff;   /* modal / popover (sits on a dimmed page) */
-  --surface-page: #f0f2f5;
-  --border-subtle: #d8dee6;
+  --surface-page: #f4f6f9;
+  --border-subtle: #e1e6ed;
   --border-strong: #c5ced9;
-  --control-bg: #f8fafc;
+  --control-bg: #ffffff;
   --control-bg-hover: #ffffff;
   --control-border: #8f9baa;
   --control-border-hover: #667386;
-  --control-ring-bg: #f8fafc;
-  --state-hover: #e8edf3;
+  --control-ring-bg: #ffffff;
+  --state-hover: #f1f4f8;
   --state-selected: #E8EFF6;
   --nav-active-bg: #E8EFF6;
   --nav-active-hover: #D9E4F0;
@@ -107,9 +107,10 @@ html[lang="vi"] {
 
   --text-primary:   #1b2027;
   --text-secondary: #5f6976;
-  --text-muted:     #8a94a3;
+  --text-muted:     #687383;
   --accent-hover:   #163F66;
   --accent-soft:    #E8EFF6;
+  --accent-text:    #1B5286;   /* accent used as text */
 
   --c-teal: #17B2AB; --c-amber: #F4B01E; --c-coral: #EF4136;
   --success: #16a34a; --success-soft: #e8f6ec;
@@ -134,7 +135,7 @@ html[lang="vi"] {
   --chart-5-soft: #f5e6ee;
   --chart-6-soft: #d0e7d4;
   --chart-7-soft: #dcdbee;
-  --chart-track: #d3dae3;
+  --chart-track: #e8ecf1;
   --chart-muted: var(--text-muted);
   --chart-bar-muted: hsl(var(--primary) / .4);
 
@@ -183,18 +184,18 @@ html[lang="vi"] {
     --ui-border: 213.3 17.6% 20%;
     --ui-ring: 210 55% 51%;
 
-    --surface-1: #0d1014;
-    --surface-2: #101419;
-    --surface-3: #181e25;
-    --surface-page: #050607;
-    --border-subtle: #2a333c;
+    --surface-1: #12171d;
+    --surface-2: #1a2028;
+    --surface-3: #1d242d;
+    --surface-page: #0a0d11;
+    --border-subtle: #232b34;
     --border-strong: #343f4a;
-    --control-bg: #11161c;
-    --control-bg-hover: #181e25;
+    --control-bg: #161c23;
+    --control-bg-hover: #1d242d;
     --control-border: #5c6877;
     --control-border-hover: #657385;
-    --control-ring-bg: #0d1014;
-    --state-hover: #101419;
+    --control-ring-bg: #12171d;
+    --state-hover: #1a2028;
     --state-selected: #10263a;
     --nav-active-bg: #1b3d5d;
     --nav-active-hover: #214a70;
@@ -203,9 +204,10 @@ html[lang="vi"] {
 
     --text-primary:   #e0e5eb;
     --text-secondary: #9aa4b0;
-    --text-muted:     #6f7a88;
+    --text-muted:     #8a96a5;
     --accent-hover:   #5b9bcf;
     --accent-soft:    #0d2235;
+  --accent-text:    #7db4e0;
 
     --c-teal: #2DD4BF; --c-amber: #FBBF24; --c-coral: #F87171;
     --success: #4ade80; --success-soft: #14271a;
@@ -265,18 +267,18 @@ html[lang="vi"] {
   --ui-border: 213.3 17.6% 20%;
   --ui-ring: 210 55% 51%;
 
-  --surface-1: #0d1014;
-  --surface-2: #101419;
-  --surface-3: #181e25;
-  --surface-page: #050607;
-  --border-subtle: #2a333c;
+  --surface-1: #12171d;
+  --surface-2: #1a2028;
+  --surface-3: #1d242d;
+  --surface-page: #0a0d11;
+  --border-subtle: #232b34;
   --border-strong: #343f4a;
-  --control-bg: #11161c;
-  --control-bg-hover: #181e25;
+  --control-bg: #161c23;
+  --control-bg-hover: #1d242d;
   --control-border: #5c6877;
   --control-border-hover: #657385;
-  --control-ring-bg: #0d1014;
-  --state-hover: #101419;
+  --control-ring-bg: #12171d;
+  --state-hover: #1a2028;
   --state-selected: #10263a;
   --nav-active-bg: #1b3d5d;
   --nav-active-hover: #214a70;
@@ -285,9 +287,10 @@ html[lang="vi"] {
 
   --text-primary:   #e0e5eb;
   --text-secondary: #9aa4b0;
-  --text-muted:     #6f7a88;
+  --text-muted:     #8a96a5;
   --accent-hover:   #5b9bcf;
   --accent-soft:    #0d2235;
+  --accent-text:    #7db4e0;
 
   --c-teal: #2DD4BF; --c-amber: #FBBF24; --c-coral: #F87171;
   --success: #4ade80; --success-soft: #14271a;

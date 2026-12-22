@@ -19,13 +19,13 @@ extra HTTP endpoint, no agent, no metrics database.
 
 ## Server setup
 
-Add the [`Nalix.Observability`](https://github.com/ppn-systems/nalix/tree/master/extensions/Nalix.Observability)
+Add the [`Nalix.Observability`](https://github.com/ppn-systems/nalix/tree/master/extensions/observability/src/Nalix.Observability)
 extension to the server and expose a WebSocket listener:
 
 ```csharp
 NetworkApplication host = NetworkApplication.CreateBuilder()
     .UseObservability()
-    .ListenWebSocket<DefaultProtocol>()
+    .MapWebSocket<DefaultProtocol>()
         .OnPort(57207)
         .WithPath("/ws/")
         .Bind()
@@ -33,7 +33,9 @@ NetworkApplication host = NetworkApplication.CreateBuilder()
 ```
 
 On first start the server writes a random 64-character hex access key to `observability.private` in its
-configuration directory. That key grants supervisor access; treat it like a password.
+configuration directory. That key opens every report and the recorded history (permission `OBSERVER`, nothing else); treat it like a password.
+
+The dashboard is built against Nalix 14.4.5.
 
 ## Run the dashboard
 

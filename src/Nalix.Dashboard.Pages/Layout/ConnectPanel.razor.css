@@ -11,15 +11,57 @@
 
 .connect-card {
   box-sizing: border-box;
-  width: min(480px, 100%);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 32px 28px 28px;
+}
+
+.connect-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: min(960px, 100%);
+  overflow: hidden;
   background: var(--surface-1);
   border: 1px solid var(--border-subtle);
-  border-radius: calc(var(--radius) * 1.5);
-  box-shadow: var(--shadow);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+}
+
+/* The setup side keeps one navy field in both themes: it is the brand surface, not a panel. */
+.connect-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 32px;
+  background: hsl(210 66% 16%);
+  color: hsl(210 40% 88%);
+  font-size: 14px;
+}
+
+.connect-aside h2 {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.connect-aside .connect-code {
+  color: #fff;
+}
+
+.connect-snippet {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: hsl(210 70% 10%);
+  color: hsl(207 70% 86%);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.65;
 }
 
 .connect-head {
@@ -86,6 +128,17 @@
   width: 100%;
   min-height: 38px;
   justify-content: center;
+}
+
+@media (max-width: 820px) {
+  .connect-shell {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(480px, 100%);
+  }
+
+  .connect-aside {
+    padding: 24px 28px 28px;
+  }
 }
 
 @media (max-width: 520px) {

@@ -87,7 +87,7 @@ public sealed class NalixObservabilityClient : IObservabilityClient
                 predicate: static p => p.Stage == ObservabilityAccessStage.RESPONSE,
                 ct);
 
-            if (response.Reason != ProtocolReason.NONE || response.AccessLevel < PermissionLevel.SUPERVISOR)
+            if (response.Reason != ProtocolReason.NONE || response.AccessLevel < PermissionLevel.OBSERVER)
             {
                 throw new ObservabilityException(
                     response.Reason == ProtocolReason.UNAUTHORIZED ? "The access key was rejected." : $"Access denied ({response.Reason}).",
