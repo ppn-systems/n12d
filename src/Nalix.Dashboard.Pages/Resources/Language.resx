@@ -204,7 +204,7 @@
   <data name="Find_Since" xml:space="preserve"><value>since {0}</value></data>
   <data name="Diag_Analyzed" xml:space="preserve"><value>Analyzed at {0}; refreshes every 10 s while this page is open.</value></data>
   <data name="Diag_Clear" xml:space="preserve"><value>All clear</value></data>
-  <data name="Diag_ClearText" xml:space="preserve"><value>Nothing unusual in the kept samples. Overload shows after about 30 seconds, a leak after 3 minutes.</value></data>
+  <data name="Diag_ClearText" xml:space="preserve"><value>Nothing unusual in the kept samples. Overload shows after about 30 seconds, a leak after 3 to 10 minutes.</value></data>
 
   <data name="Met_None" xml:space="preserve"><value>No metric selected</value></data>
   <data name="Met_NoneText" xml:space="preserve"><value>Click any number on a report to chart it here.</value></data>
@@ -363,6 +363,8 @@
   <data name="Notice_ExportFailed" xml:space="preserve"><value>The export stopped at {0}%, no file was saved: {1}</value></data>
   <data name="Notice_ExportMismatch" xml:space="preserve"><value>The server answered with other times than asked.</value></data>
   <data name="Notice_Spike" xml:space="preserve"><value>Peak of {0}, usually {1}</value></data>
+  <data name="Notice_Spikes" xml:space="preserve"><value>{2} peaks of up to {0}, usually {1}</value></data>
+  <data name="Notice_SlowAnswers" xml:space="preserve"><value>Answers are slow now and then: {2} times, up to {0}, usually {1}. Measured from this browser, so the network counts too.</value></data>
   <data name="Notice_Rising" xml:space="preserve"><value>Rising by {0}/min over {1} min</value></data>
   <data name="Notice_StaysHigh" xml:space="preserve"><value>{0} on average for {1}, usually {2}</value></data>
   <data name="Notice_AlwaysHigh" xml:space="preserve"><value>{0} on average for {1}</value></data>

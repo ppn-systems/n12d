@@ -92,6 +92,12 @@ public enum NoticeCode : byte
     /// <summary>A brief value of {0} where {1} is usual.</summary>
     Spike,
 
+    /// <summary>Brief values of up to {0} where {1} is usual, {2} times.</summary>
+    Spikes,
+
+    /// <summary>Answers that were slow now and then, up to {0} where {1} is usual, {2} times; measured from here.</summary>
+    SlowAnswers,
+
     /// <summary>Growth of {0} per minute over {1} minutes.</summary>
     Rising,
 

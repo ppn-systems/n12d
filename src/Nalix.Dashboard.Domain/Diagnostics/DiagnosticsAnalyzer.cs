@@ -149,7 +149,7 @@ public sealed class DiagnosticsAnalyzer
         for (int i = findings.Count - 1; i > 0; i--)
         {
             DiagnosticFinding later = findings[i];
-            if (later.Kind != FindingKind.Limit && findings.FindIndex(0, i, f => f.Metric == later.Metric && f.Since <= later.At && later.Since <= f.At) >= 0)
+            if (later.Kind != FindingKind.Limit && findings.FindIndex(0, i, f => SPEAKS_FOR(f, later)) >= 0)
             {
                 findings.RemoveAt(i);
             }
@@ -157,4 +157,9 @@ public sealed class DiagnosticsAnalyzer
 
         return findings;
     }
+
+    // An incident that is over never hides one that still goes on.
+    private static bool SPEAKS_FOR(DiagnosticFinding finding, DiagnosticFinding other)
+        => finding.Metric == other.Metric && !finding.HasEnded
+        && finding.Since <= other.At && other.At <= finding.At + Incident.FoldMs;
 }
