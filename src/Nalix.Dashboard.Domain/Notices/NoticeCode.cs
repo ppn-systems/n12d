@@ -71,6 +71,24 @@ public enum NoticeCode : byte
     /// <summary>A custom range ends before it starts.</summary>
     RangeReversed,
 
+    /// <summary>The connection was lost while an answer was on its way.</summary>
+    AnswerLost,
+
+    /// <summary>No metric is chosen for an export.</summary>
+    ExportNoMetrics,
+
+    /// <summary>Nothing is recorded for what an export asks for.</summary>
+    ExportEmpty,
+
+    /// <summary>An export has more than the {0} rows a spreadsheet holds.</summary>
+    ExportTooLong,
+
+    /// <summary>An export stopped after {0} percent because of {1}; no file was saved.</summary>
+    ExportFailed,
+
+    /// <summary>The server answered a piece of an export with other times than asked.</summary>
+    ExportMismatch,
+
     /// <summary>A value of {0} against a baseline of {1} ± {2}, z-score {3}.</summary>
     Spike,
 

@@ -18,4 +18,11 @@ public sealed class BrowserFileSaver(IJSRuntime js) : IFileSaver
         using DotNetStreamReference reference = new(stream);
         await js.InvokeVoidAsync("n12d.download", fileName, contentType, reference);
     }
+
+    /// <inheritdoc/>
+    public async ValueTask<IFileDraft> BeginAsync()
+    {
+        await using IJSObjectReference module = await js.InvokeAsync<IJSObjectReference>("import", "./js/file-draft.js");
+        return new BrowserFileDraft(await module.InvokeAsync<IJSObjectReference>("begin"));
+    }
 }

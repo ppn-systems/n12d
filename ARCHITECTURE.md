@@ -53,7 +53,8 @@ ports; the host's `Program.cs` is the only place that names their adapters:
 | `ISnapshotSource` | `NalixSnapshotSource` |
 | `IHistoryReader` | `NalixHistoryReader` |
 | `IRecordingExporter` | `CsvRecordingExporter` |
-| `ISettingsStore`, `IFileSaver` | `BrowserSettingsStore`, `BrowserFileSaver` |
+| `IHistoryDocuments` (`IHistoryDocument`) | `HistoryDocuments` (Excel, CSV, JSON) |
+| `ISettingsStore`, `IFileSaver` (`IFileDraft`) | `BrowserSettingsStore`, `BrowserFileSaver` |
 
 `DashboardStore` is a facade. The work is in `ConnectionSupervisor` (status, reconnect), `SamplingLoop` (timer),
 `SectionWatchList` (which sections the open views need) and `MetricRecorder`.
@@ -93,6 +94,29 @@ metric, above or below, value, hold, severity, on or off. There are none by defa
   `Identity`: a rule on and the same rule off are one rule, and `Put` lets the one just added or edited win.
 - `UiUnit` reads what people type (`1.5 GiB`, `1,5`, `500 ms`) in the units `UiFormat.Auto` writes.
 
+## Export of history
+
+`HistoryExportDialog` builds a `HistoryExportRequest`, shows its `HistoryExportPlan` (rows, size, requests) and runs
+`HistoryExporter`.
+
+- **Limits of the server.** One answer holds 32 metrics, 2000 buckets and `MaxPayloadBytes`, and the server widens the
+  buckets when they do not fit. `HistoryPayload` repeats that sum, `HistoryPieces` cuts the metrics and the time so that it
+  never happens, and `HistoryBlockReader` checks the step of every answer. A smaller `MaxPayloadBytes` is found out that way,
+  and the pieces shrink.
+- **One request at a time**, each followed by a pause of half its round trip. The connection answers requests in turn, so a
+  live sample waits for one piece at most.
+- **Average and maximum are all the server sends** per bucket. "Every sample" therefore asks for buckets as wide as the
+  recording interval, centred on the day's first sample; a time can be half an interval off. Two samples in one bucket show up
+  as an average below the maximum, and the piece is read again at half the width.
+- **Averages** come from the server on a grid aligned to the local clock; empty buckets stay as empty cells. A true minimum
+  needs every sample, so it is a choice. Without it the summary says "lowest average" and "P95 of averages".
+- **Memory.** Rows leave .NET in pieces of 256 KiB as parts of one `Blob` (`js/file-draft.js`). The summary keeps the highest
+  5 % of each metric's values for an exact P95.
+- **All or nothing.** The file is saved after the last piece. Cancelling, losing the connection, switching the server and
+  leaving the page drop the parts.
+- **Excel** is a workbook written by hand (`ZipArchive`), because Excel reads a CSV by the regional settings: with a decimal
+  comma, `12.5` becomes a date or a text. Text cells of a CSV that start like a formula are quoted with `'`.
+
 ## Several servers
 
 `DashboardStore` has one connection and holds the samples of one server, `Store.Server`. `ServerList` is the saved ones.
@@ -116,6 +140,9 @@ metric, above or below, value, hold, severity, on or off. There are none by defa
 - **Measurements** (`Controls/UiLanes`, `Pages/Shared/MetricLanes`): one lane per measurement over a shared time axis.
   Pointing, touching or using the arrow keys reads every lane at that moment. `js/plot.js` moves the guide line;
   .NET only supplies the values.
+- **Dialogs** (`Controls/UiDialog`) are the native `<dialog>`: the browser holds the focus and gives it back. The page decides
+  when one closes, so Escape only asks. On a phone it is a sheet at the bottom.
+- **Names of metrics** come from `MetricNames`; the path stands beside a name wherever it is needed to find the metric elsewhere.
 - **Connect screen** (`SignalField`): five looping traces that swing wider while connecting and go flat after a failure.
   Only transforms are animated, and nothing moves under `prefers-reduced-motion`.
 - **Cost.** `UiTracer` writes integer SVG coordinates by hand, because number formatting dominated a tick in the WASM

@@ -183,10 +183,14 @@ public sealed class HistoryExplorer(IHistoryReader reader) : IDisposable
             IsLoadingSeries = true;
             NOTIFY();
 
-            // No more buckets than recorded samples: finer buckets would only come back empty.
-            long interval = Math.Max(1, Catalog?.IntervalMs ?? 1);
-            int points = (int)Math.Clamp((to - from) / interval, 2, MaxPoints);
-            HistorySeries series = await reader.GetHistoryAsync(from, to, points, [.. _selected], ct);
+            // Buckets of a round length that start on the clock. The range grows to whole buckets, and there are no more of them
+            // than one answer holds, or the server would pick an odd length of its own.
+            string[] metrics = [.. _selected];
+            int fit = HistoryPayload.FitPoints(metrics.Length, HistoryPayload.NameBytes(metrics), HistoryPayload.DefaultBudget);
+            long step = HistoryStep.For(to - from, Math.Max(1, Catalog?.IntervalMs ?? 1), Math.Min(MaxPoints, fit));
+            long start = Math.Max(0, HistoryStep.Start(from, step, (long)TimeZoneInfo.Local.GetUtcOffset(DateTimeOffset.FromUnixTimeMilliseconds(from)).TotalMilliseconds));
+            int points = (int)Math.Max(2, ((to - start) / step) + 1);
+            HistorySeries series = await reader.GetHistoryAsync(start, start + (points * step) - 1, points, metrics, ct);
             if (!ct.IsCancellationRequested)
             {
                 Series = series;

@@ -1,0 +1,142 @@
+/* UiDialog: a panel over the page; on phones a sheet that rises from the bottom, within reach of the thumb. */
+
+.ui-dialog {
+    width: min(40rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface-3);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-lg);
+}
+
+.ui-dialog[open] {
+    animation: ui-dialog-in 160ms ease-out;
+}
+
+/* Older browsers do not pass tokens on to the backdrop. */
+.ui-dialog::backdrop {
+    background: var(--scrim, rgb(0 0 0 / .5));
+}
+
+.ui-dialog__panel {
+    display: flex;
+    flex-direction: column;
+    max-height: min(52rem, calc(100vh - 3rem));
+    max-height: min(52rem, calc(100dvh - 3rem));
+}
+
+.ui-dialog__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 0.75rem 0.5rem 1.5rem;
+}
+
+.ui-dialog__title {
+    font-size: 1.125rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+/* Focused only so that a screen reader starts here; it is nothing to act on. */
+.ui-dialog__title:focus {
+    outline: none;
+}
+
+.ui-dialog__close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.ui-dialog__close:hover {
+    background: var(--state-hover);
+    color: var(--text-primary);
+}
+
+.ui-dialog__close:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+}
+
+.ui-dialog__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.25rem 1.5rem 1.25rem;
+}
+
+.ui-dialog__footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem 1.25rem;
+    border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 640px) {
+    .ui-dialog {
+        width: 100%;
+        margin: auto 0 0;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .ui-dialog[open] {
+        animation-name: ui-dialog-rise;
+        animation-duration: 220ms;
+    }
+
+    .ui-dialog__panel {
+        max-height: calc(100vh - 2.5rem);
+        max-height: calc(100dvh - 2.5rem);
+    }
+
+    .ui-dialog__header {
+        padding-left: 1rem;
+    }
+
+    .ui-dialog__body {
+        padding: 0.25rem 1rem 1rem;
+    }
+
+    .ui-dialog__footer {
+        padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    }
+
+    .ui-dialog__footer ::deep .ui-btn {
+        flex: 1 1 auto;
+    }
+}
+
+@keyframes ui-dialog-in {
+    from { opacity: 0; transform: scale(.98); }
+}
+
+@keyframes ui-dialog-rise {
+    from { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-dialog[open] {
+        animation: none;
+    }
+}

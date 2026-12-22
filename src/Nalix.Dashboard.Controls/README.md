@@ -1,7 +1,7 @@
 # Nalix.Dashboard.Controls
 
-The dashboard's design system, without dependencies: Razor components, scoped CSS and one small script
-(`js/plot.js`, chart pointing). Icons and fonts come from AtmosOS.
+The dashboard's design system, without dependencies: Razor components, scoped CSS and two small scripts
+(`js/plot.js`, chart pointing; `js/dialog.js`, closing a dialog). Icons and fonts come from AtmosOS.
 
 ## Assets a host must link (in this order)
 
@@ -37,6 +37,7 @@ builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxStringLocal
 | `UiLineChart` | One large multi-series chart with the same pointing (`UiChartSeries`) and limits (`UiChartLimit`). |
 | `UiTable`, `UiReportView` | Generic rendering of a JSON report (`ReportNode`) with sortable tables. |
 | `UiButton`, `UiBadge`, `UiSegmented` | Actions, status pills, segmented choice. |
+| `UiDialog` | Modal dialog over the native `<dialog>`; a bottom sheet on phones. `Dismissible="false"` while something runs. |
 | `UiField`, `UiTextInput`, `UiNumberInput`, `UiQuantityInput`, `UiSelect`, `UiSwitch` | Form controls. |
 | `UiEmpty`, `UiSkeleton` | Empty and loading states. |
 | `UiIcon` | AtmosOS nav icon set (`Icons/NavIcons.cs`), shared SVG assets (`shared/x`) and n12d aliases. |

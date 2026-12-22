@@ -36,6 +36,18 @@ public sealed class UiFormatTests
     }
 
     [Fact]
+    public void Moment_HasTheDateUnlessTheWholeRangeIsToday()
+    {
+        long today = new DateTimeOffset(DateTime.Today).ToUnixTimeMilliseconds();
+        const long Hour = 3_600_000;
+        Assert.Equal("01:00:00", UiFormat.Moment(today + Hour, today, today + (2 * Hour)));
+
+        long day = new DateTimeOffset(new DateTime(2026, 3, 4, 0, 0, 0, DateTimeKind.Local)).ToUnixTimeMilliseconds();
+        Assert.Equal("2026-03-04 05:00", UiFormat.Moment(day + (5 * Hour), day, day + (24 * Hour)));
+        Assert.Equal("2026-03-04 00:00:01", UiFormat.Moment(day + 1000, day, day + 60_000));
+    }
+
+    [Fact]
     public void Text_OnlyIsoTimestampsAreReformatted()
     {
         string iso = new DateTime(2026, 12, 22, 14, 2, 44, DateTimeKind.Local).ToUniversalTime().ToString("O");

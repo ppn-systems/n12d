@@ -30,6 +30,7 @@ và dùng luôn kết nối WebSocket mã hoá mà server đã có sẵn.
 - **Tự chỉ ra vấn đề.** Đột biến và rò rỉ được phân tích ngay trong trình duyệt, tóm gọn thành một kết luận.
 - **Tự đặt ngưỡng cảnh báo.** Chọn mức cao nhất hoặc thấp nhất cho một chỉ số và thời gian cho phép; vượt ngưỡng là dashboard báo ngay.
 - **Xem lại nhiều ngày.** Đọc lịch sử server đã ghi, hoặc tự ghi một phiên rồi xuất ra CSV.
+- **Mang dữ liệu đi phân tích.** Chọn chỉ số và số ngày rồi xuất ra Excel, CSV hoặc JSON, giữ từng mẫu hoặc lấy trung bình.
 - **Tiếng Anh và tiếng Việt**, giao diện sáng và tối, đổi qua lại không mất dữ liệu đang xem.
 
 ## Trên điện thoại

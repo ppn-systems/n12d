@@ -94,7 +94,7 @@ public sealed class PagesTests(TestBed bed) : BrowserTest(bed)
         {
             // A heading and three recorded days, and the chart of a metric picked at first.
             await Expect(page.Main.GetByRole(AriaRole.Row)).ToHaveCountAsync(4);
-            await Expect(page.Main.GetByRole(AriaRole.Img, new() { Name = "Process.WorkingSetBytes" })).ToBeVisibleAsync();
+            await Expect(page.Main.GetByRole(AriaRole.Img, new() { NameRegex = new Regex("^(Process|Tiến trình) · ") }).First).ToBeVisibleAsync();
         }
         else if (entry.Href.Length == 0)
         {

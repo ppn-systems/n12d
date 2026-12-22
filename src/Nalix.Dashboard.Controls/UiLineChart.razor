@@ -26,7 +26,7 @@
                     <span class="uilc__legend-value">@Format(limit.Value)</span>
                 </span>
             }
-            <span class="uilc__time">@UiFormat.Time(_pointed ?? _end)</span>
+            <span class="uilc__time">@UiFormat.Moment(_pointed ?? _end, _start, _end)</span>
         </figcaption>
         <div class="uilc__plot" style="height: @(Height)px">
             <div class="uilc__canvas" data-plot tabindex="0" role="img" aria-label="@(AriaLabel ?? L["LineChart"])">
@@ -58,9 +58,9 @@
             </div>
         </div>
         <div class="uilc__xaxis" aria-hidden="true">
-            <span>@UiFormat.Time(_start)</span>
-            <span>@UiFormat.Time(_start + ((_end - _start) / 2))</span>
-            <span>@UiFormat.Time(_end)</span>
+            <span>@UiFormat.Moment(_start, _start, _end)</span>
+            <span>@UiFormat.Moment(_start + ((_end - _start) / 2), _start, _end)</span>
+            <span>@UiFormat.Moment(_end, _start, _end)</span>
         </div>
     }
 </figure>

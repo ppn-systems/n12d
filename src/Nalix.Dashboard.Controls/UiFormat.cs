@@ -255,6 +255,28 @@ public static class UiFormat
             .ToString("HH:mm:ss", CultureInfo.InvariantCulture);
     }
 
+    /// <summary>Formats a time on a chart or in a range, with its date unless everything in the range is today.</summary>
+    /// <param name="unixMilliseconds">The timestamp.</param>
+    /// <param name="from">The start of the range it is read in.</param>
+    /// <param name="to">The end of the range.</param>
+    /// <returns><c>HH:mm:ss</c>, or <c>yyyy-MM-dd HH:mm</c> with seconds only in a short range.</returns>
+    public static string Moment(long unixMilliseconds, long from, long to)
+    {
+        string time = Time(unixMilliseconds);
+        if (time == Dash)
+        {
+            return Dash;
+        }
+
+        DateTime today = DateTime.Today;
+        if (Local(Math.Min(from, unixMilliseconds)).Date == today && Local(Math.Max(to, unixMilliseconds)).Date == today)
+        {
+            return time;
+        }
+
+        return Local(unixMilliseconds).ToString(to - from > MillisecondsPerHour ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+    }
+
     /// <summary>
     /// Turns a metric or property name into readable words: <c>TotalBytesSent</c> becomes
     /// <c>Total bytes sent</c>, <c>IPAddress</c> becomes <c>IP address</c>, <c>max_depth</c> becomes <c>Max depth</c>.
@@ -362,6 +384,9 @@ public static class UiFormat
 
         return true;
     }
+
+    private static DateTime Local(long unixMilliseconds)
+        => DateTimeOffset.FromUnixTimeMilliseconds(Math.Clamp(unixMilliseconds, MinUnixMilliseconds, MaxUnixMilliseconds)).ToLocalTime().DateTime;
 
     private static string Timestamp(DateTimeOffset at) => at.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 

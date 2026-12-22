@@ -217,11 +217,90 @@
   <data name="His_NonePickedText" xml:space="preserve"><value>Pick up to {0} metrics above to chart them.</value></data>
   <data name="His_Meta" xml:space="preserve"><value>recorded every {0} · {1} days on disk</value></data>
   <data name="His_MetaOne" xml:space="preserve"><value>recorded every {0} · {1} day on disk</value></data>
+  <data name="Unit_Days" xml:space="preserve"><value>{0} d</value></data>
+  <data name="Unit_Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Unit_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Unit_Seconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="His_PerStep" xml:space="preserve"><value>avg / max per {0}</value></data>
   <data name="His_Avg" xml:space="preserve"><value>avg</value></data>
   <data name="His_Max" xml:space="preserve"><value>max</value></data>
   <data name="His_MaxAt" xml:space="preserve"><value>Maximum at</value></data>
   <data name="His_NoneInRange" xml:space="preserve"><value>Nothing recorded for this metric in the range.</value></data>
+
+  <data name="Exp_Open" xml:space="preserve"><value>Export</value></data>
+  <data name="Exp_Title" xml:space="preserve"><value>Export history</value></data>
+  <data name="Exp_Done" xml:space="preserve"><value>Export finished</value></data>
+  <data name="Exp_Data" xml:space="preserve"><value>Data</value></data>
+  <data name="Exp_Topics" xml:space="preserve"><value>By topic</value></data>
+  <data name="Exp_OnCharts" xml:space="preserve"><value>On the charts</value></data>
+  <data name="Exp_Pick" xml:space="preserve"><value>Choose</value></data>
+  <data name="Exp_Metrics" xml:space="preserve"><value>{0} metrics</value></data>
+  <data name="Exp_NotRecorded" xml:space="preserve"><value>Not recorded on this server</value></data>
+  <data name="Exp_PickAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="Exp_PickNone" xml:space="preserve"><value>Clear</value></data>
+  <data name="Exp_Period" xml:space="preserve"><value>Period</value></data>
+  <data name="Exp_OnScreen" xml:space="preserve"><value>The range on screen</value></data>
+  <data name="Exp_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Exp_LastDays" xml:space="preserve"><value>Last {0} days</value></data>
+  <data name="Exp_AllDays" xml:space="preserve"><value>All {0} days</value></data>
+  <data name="Exp_FromTo" xml:space="preserve"><value>From one day to another</value></data>
+  <data name="Exp_FromDay" xml:space="preserve"><value>From</value></data>
+  <data name="Exp_UntilDay" xml:space="preserve"><value>To, included</value></data>
+  <data name="Exp_Detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="Exp_EverySample" xml:space="preserve"><value>Every sample ({0})</value></data>
+  <data name="Exp_AveragePer" xml:space="preserve"><value>Average per {0}</value></data>
+  <data name="Exp_Minimum" xml:space="preserve"><value>Include the minimum</value></data>
+  <data name="Exp_MinimumHint" xml:space="preserve"><value>Average and maximum come from the server. The minimum has to be worked out from every sample, which takes longer.</value></data>
+  <data name="Exp_SampleHint" xml:space="preserve"><value>The server does not tell the exact time of a sample: a row can be up to {0} off.</value></data>
+  <data name="Exp_Format" xml:space="preserve"><value>File</value></data>
+  <data name="Format_Excel" xml:space="preserve"><value>Excel (.xlsx)</value></data>
+  <data name="Format_Excel_Hint" xml:space="preserve"><value>With a summary sheet. Opens correctly in every language of Excel.</value></data>
+  <data name="Format_CsvWide" xml:space="preserve"><value>CSV, one column per metric</value></data>
+  <data name="Format_CsvWide_Hint" xml:space="preserve"><value>For pandas, R and other tools.</value></data>
+  <data name="Format_CsvLong" xml:space="preserve"><value>CSV, one row per value</value></data>
+  <data name="Format_CsvLong_Hint" xml:space="preserve"><value>Columns time, metric, value: for databases and pivot tables.</value></data>
+  <data name="Format_Json" xml:space="preserve"><value>JSON</value></data>
+  <data name="Format_Json_Hint" xml:space="preserve"><value>For scripts, with units and summary.</value></data>
+  <data name="Exp_Estimate" xml:space="preserve"><value>About {0} rows, {1}</value></data>
+  <data name="Exp_Takes" xml:space="preserve"><value>takes about {0}</value></data>
+  <data name="Exp_Covers" xml:space="preserve"><value>{0} metrics, {1}</value></data>
+  <data name="Exp_TooLongForExcel" xml:space="preserve"><value>Excel shows only the first {0} rows of this file. Choose fewer days, fewer metrics or averages if you want to open it there.</value></data>
+  <data name="Exp_Running" xml:space="preserve"><value>Export progress</value></data>
+  <data name="Exp_Progress" xml:space="preserve"><value>{0} rows, {1}</value></data>
+  <data name="Exp_Left" xml:space="preserve"><value>about {0} left</value></data>
+  <data name="Exp_RunningHint" xml:space="preserve"><value>Keep this page open. The file is saved once everything has arrived.</value></data>
+  <data name="Exp_Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Exp_DoneText" xml:space="preserve"><value>{0} rows, {1}, in {2}.</value></data>
+  <data name="Exp_Shared" xml:space="preserve"><value>{0} rows hold the average of samples the server recorded too close together to tell apart.</value></data>
+  <data name="Exp_Summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Exp_SummaryOfSamples" xml:space="preserve"><value>Worked out from every sample. 95% of the samples do not exceed the P95 value.</value></data>
+  <data name="Exp_SummaryOfAverages" xml:space="preserve"><value>Worked out from the averages, so the lowest average is not the lowest sample. The maximum is the highest sample.</value></data>
+  <data name="Exp_LowestAverage" xml:space="preserve"><value>Lowest average</value></data>
+  <data name="Exp_P95" xml:space="preserve"><value>P95</value></data>
+  <data name="Exp_P95OfAverages" xml:space="preserve"><value>P95 of averages</value></data>
+  <data name="Exp_Min" xml:space="preserve"><value>min</value></data>
+  <data name="Exp_SaveSummary" xml:space="preserve"><value>Summary (CSV)</value></data>
+  <data name="Exp_Again" xml:space="preserve"><value>New export</value></data>
+  <data name="Exp_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Group_CpuMemory" xml:space="preserve"><value>CPU and memory</value></data>
+  <data name="Group_GarbageCollector" xml:space="preserve"><value>Garbage collector</value></data>
+  <data name="Group_Traffic" xml:space="preserve"><value>Connections and traffic</value></data>
+  <data name="Group_Packets" xml:space="preserve"><value>Packet processing</value></data>
+  <data name="Group_Protection" xml:space="preserve"><value>Protection</value></data>
+  <data name="File_Data" xml:space="preserve"><value>Data</value></data>
+  <data name="File_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="File_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="File_Metric" xml:space="preserve"><value>Metric</value></data>
+  <data name="File_Path" xml:space="preserve"><value>Name on the server</value></data>
+  <data name="File_Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="File_Source" xml:space="preserve"><value>Server {0}, from {1} to {2}.</value></data>
+  <data name="File_Zone" xml:space="preserve"><value>Times are local, UTC{0}.</value></data>
+  <data name="File_Sample" xml:space="preserve"><value>Each row is one sample, recorded every {0}. The server does not tell the exact time of a sample: a row can be up to {1} off.</value></data>
+  <data name="File_Bucket" xml:space="preserve"><value>Each row covers {0}: the average and the highest sample.</value></data>
+  <data name="File_BucketMinimum" xml:space="preserve"><value>Each row covers {0}: the average, the lowest and the highest sample.</value></data>
+  <data name="File_GapSample" xml:space="preserve"><value>While the server recorded nothing there are no rows.</value></data>
+  <data name="File_GapBucket" xml:space="preserve"><value>Empty cells mean that the server recorded nothing at that time.</value></data>
+  <data name="File_Digits" xml:space="preserve"><value>The server stores numbers with about 7 significant digits.</value></data>
 
   <data name="Day_Title" xml:space="preserve"><value>Days</value></data>
   <data name="Day_Hint" xml:space="preserve"><value>Newest first. Click a day to chart all of it.</value></data>
@@ -259,6 +338,12 @@
   <data name="Notice_HistoryRefused" xml:space="preserve"><value>History query failed ({0}).</value></data>
   <data name="Notice_RangeIncomplete" xml:space="preserve"><value>Enter both a start and an end time.</value></data>
   <data name="Notice_RangeReversed" xml:space="preserve"><value>The end must be after the start.</value></data>
+  <data name="Notice_AnswerLost" xml:space="preserve"><value>The connection to the server was lost.</value></data>
+  <data name="Notice_ExportNoMetrics" xml:space="preserve"><value>Choose at least one metric.</value></data>
+  <data name="Notice_ExportEmpty" xml:space="preserve"><value>Nothing was recorded in this period.</value></data>
+  <data name="Notice_ExportTooLong" xml:space="preserve"><value>An Excel sheet holds at most {0} rows. Choose fewer days, averages, or CSV.</value></data>
+  <data name="Notice_ExportFailed" xml:space="preserve"><value>The export stopped at {0}%, no file was saved: {1}</value></data>
+  <data name="Notice_ExportMismatch" xml:space="preserve"><value>The server answered with other times than asked.</value></data>
   <data name="Notice_Spike" xml:space="preserve"><value>Spike: {0} vs baseline {1} ± {2} (z = {3})</value></data>
   <data name="Notice_Rising" xml:space="preserve"><value>Rising by {0}/min over {1} min (R² {2}, p {3})</value></data>
   <data name="Notice_AboveLimit" xml:space="preserve"><value>{0}, above the limit of {1} for the last {2}</value></data>

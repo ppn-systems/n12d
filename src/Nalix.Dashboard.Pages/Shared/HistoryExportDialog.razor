@@ -1,0 +1,573 @@
+@implements IDisposable
+@inject MetricNames Names
+@inject IHistoryReader Reader
+@inject IHistoryDocuments Documents
+@inject IFileSaver Files
+@inject DashboardStore Store
+@using Nalix.Dashboard.Application.History.Export
+@using Nalix.Dashboard.Domain.History
+@using Nalix.Dashboard.Domain.History.Export
+
+<UiDialog @ref="_dialog" Open="Open" OnClose="CloseAsync" Dismissible="@(_running is null)" Title="@L[_result is null ? "Exp_Title" : "Exp_Done"]">
+    <ChildContent>
+        @if (_running is not null)
+        {
+            <div class="export-run">
+                <p class="export-run__percent">@UiFormat.Number(Math.Floor(_progress.Done * 100))%</p>
+                <progress class="export-run__bar" max="1" value="@_progress.Done.ToString("0.###", CultureInfo.InvariantCulture)" aria-label="@L["Exp_Running"]"></progress>
+                <p>@L["Exp_Progress", UiFormat.Number(_progress.Rows), UiFormat.Bytes(_progress.Bytes)]@(_progress.Remaining is { } left ? " · " + L["Exp_Left", About(left)] : null)</p>
+                <p class="ui-muted">@L["Exp_RunningHint"]</p>
+            </div>
+        }
+        else if (_result is not null && _info is not null)
+        {
+            <div class="export-done">
+                <p class="export-file ui-mono">@_result.FileName</p>
+                <p>@L["Exp_DoneText", UiFormat.Number(_result.Rows), UiFormat.Bytes(_result.Bytes), About(_result.Elapsed)]</p>
+                @if (_result.SharedBuckets > 0)
+                {
+                    <p class="export-warn">@L["Exp_Shared", UiFormat.Number(_result.SharedBuckets)]</p>
+                }
+                <h3 class="export-title">@L["Exp_Summary"]</h3>
+                <p class="ui-muted">@L[_info.Request.ReadsEverySample ? "Exp_SummaryOfSamples" : "Exp_SummaryOfAverages"]</p>
+                <div class="export-table-wrap" tabindex="0" role="region" aria-label="@L["Exp_Summary"]">
+                    <table class="export-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">@_info.Texts.Metric</th>
+                                <th scope="col">@_info.Texts.Minimum</th>
+                                <th scope="col">@_info.Texts.Average</th>
+                                <th scope="col">@_info.Texts.Percentile95</th>
+                                <th scope="col">@_info.Texts.Maximum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int m = 0; m < _result.Summary.Count; m++)
+                            {
+                                MetricSummary metric = _result.Summary[m];
+                                <tr>
+                                    <th scope="row" title="@metric.Path">@_info.Names[m]</th>
+                                    <td>@Show(metric.Path, metric.Minimum)</td>
+                                    <td>@Show(metric.Path, metric.Average)</td>
+                                    <td>@Show(metric.Path, metric.Percentile95)</td>
+                                    <td>@Show(metric.Path, metric.Maximum)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="export-form">
+                @if (_error is not null)
+                {
+                    <p class="export-error" role="alert">@L.Text(_error)</p>
+                }
+
+                <fieldset class="export-part">
+                    <legend class="export-title">@L["Exp_Data"]</legend>
+                    <UiSegmented Options="@SourceOptions" Value="@_source" ValueChanged="SetSource" />
+                    @if (_source == Topics)
+                    {
+                        <div class="export-topics">
+                            @foreach (MetricGroup group in Enum.GetValues<MetricGroup>())
+                            {
+                                int count = _groupSizes.GetValueOrDefault(group);
+                                <label class="export-choice @(count == 0 ? "is-off" : null)">
+                                    <input type="checkbox" checked="@(_groups.Contains(group) && count > 0)" disabled="@(count == 0)" @onchange="() => ToggleGroup(group)" />
+                                    <span>@L["Group_" + group]</span>
+                                    <small>@(count == 0 ? L["Exp_NotRecorded"] : L["Exp_Metrics", count])</small>
+                                </label>
+                            }
+                        </div>
+                    }
+                    else if (_source == Charts)
+                    {
+                        <ul class="export-names">
+                            @foreach (string path in Selected)
+                            {
+                                <li title="@path">@Names.Full(path)</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="export-search">
+                            <UiTextInput Value="@_search" ValueChanged="Search" Placeholder="@L["Pick_Filter"]" AutoComplete="off" Type="search" />
+                            <UiButton Variant="UiButtonVariant.Ghost" OnClick="PickAllFound">@L["Exp_PickAll"]</UiButton>
+                            <UiButton Variant="UiButtonVariant.Ghost" OnClick="PickNone" Disabled="@(_picked.Count == 0)">@L["Exp_PickNone"]</UiButton>
+                        </div>
+                        <div class="export-list">
+                            @if (_found.Count == 0)
+                            {
+                                <p class="ui-muted">@L["Pick_NoMatch"]</p>
+                            }
+                            @foreach (IGrouping<string, string> section in _found)
+                            {
+                                <h4 class="export-list__title">@Names.Section(section.Key)</h4>
+                                @foreach (string path in section)
+                                {
+                                    <label class="export-choice" @key="path" title="@path">
+                                        <input type="checkbox" checked="@_picked.Contains(path)" @onchange="() => TogglePath(path)" />
+                                        <span>@Names.Short(path)</span>
+                                    </label>
+                                }
+                            }
+                        </div>
+                    }
+                </fieldset>
+
+                <div class="export-pair">
+                    <UiField Label="@L["Exp_Period"]" For="export-period">
+                        <UiSelect Id="export-period" Options="@_periods" Value="@_period" ValueChanged="SetPeriod" />
+                    </UiField>
+                    <UiField Label="@L["Exp_Detail"]" For="export-detail">
+                        <UiSelect Id="export-detail" Options="@_details" Value="@_detail" ValueChanged="SetDetail" />
+                    </UiField>
+                    @if (_period == FromTo)
+                    {
+                        <UiField Label="@L["Exp_FromDay"]" For="export-from">
+                            <UiSelect Id="export-from" Options="@_dates" Value="@_fromDay" ValueChanged="v => { _fromDay = v; Plan(); }" />
+                        </UiField>
+                        <UiField Label="@L["Exp_UntilDay"]" For="export-to">
+                            <UiSelect Id="export-to" Options="@_dates" Value="@_toDay" ValueChanged="v => { _toDay = v; Plan(); }" />
+                        </UiField>
+                    }
+                </div>
+                @if (_detail == EverySample)
+                {
+                    <p class="ui-muted">@L["Exp_SampleHint", L.Interval(Catalog.IntervalMs / 2)]</p>
+                }
+                else
+                {
+                    <div class="export-minimum">
+                        <UiSwitch Label="@L["Exp_Minimum"]" Value="@_minimum" ValueChanged="v => { _minimum = v; Plan(); }" />
+                        <p class="ui-muted">@L["Exp_MinimumHint"]</p>
+                    </div>
+                }
+
+                <fieldset class="export-part">
+                    <legend class="export-title">@L["Exp_Format"]</legend>
+                    <div class="export-formats">
+                        @foreach (HistoryFileFormat format in Enum.GetValues<HistoryFileFormat>())
+                        {
+                            <label class="export-format">
+                                <input type="radio" name="export-format" checked="@(_format == format)" @onchange="() => { _format = format; Plan(); }" />
+                                <span>
+                                    <strong>@L["Format_" + format]</strong>
+                                    <small>@L[$"Format_{format}_Hint"]</small>
+                                </span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        @if (_running is not null)
+        {
+            <UiButton Variant="UiButtonVariant.Secondary" OnClick="Stop">@L["Exp_Stop"]</UiButton>
+        }
+        else if (_result is not null)
+        {
+            <UiButton Variant="UiButtonVariant.Ghost" OnClick="Again">@L["Exp_Again"]</UiButton>
+            <UiButton Variant="UiButtonVariant.Secondary" OnClick="SaveSummaryAsync"><UiIcon Name="download" /> @L["Exp_SaveSummary"]</UiButton>
+            <UiButton OnClick="CloseAsync">@L["Exp_Close"]</UiButton>
+        }
+        else
+        {
+            <div class="export-estimate" role="status">
+                @if (_problem is not null)
+                {
+                    <p class="export-warn">@L.Text(_problem)</p>
+                }
+                else if (_plan is not null)
+                {
+                    <p><strong>@L["Exp_Estimate", UiFormat.Number(Round(_plan.Rows)), UiFormat.Bytes(_plan.Bytes)]</strong> · @L["Exp_Takes", About(TimeSpan.FromSeconds(_plan.Requests * (WorkPerRequestMs + (1.5 * _roundTripMs)) / 1000))]</p>
+                    <p class="ui-muted">@L["Exp_Covers", _request?.Metrics.Count ?? 0, _covers]</p>
+                    @if (_plan.ExceedsSpreadsheet && _format != HistoryFileFormat.Json)
+                    {
+                        <p class="export-warn">@L["Exp_TooLongForExcel", UiFormat.Number(HistoryExportRequest.SpreadsheetRows)]</p>
+                    }
+                }
+            </div>
+            <UiButton Disabled="@(_problem is not null || _plan is null)" OnClick="ExportAsync"><UiIcon Name="download" /> @L["Exp_Open"]</UiButton>
+        }
+    </Footer>
+</UiDialog>
+
+@code {
+    private const string Topics = "topics";
+    private const string Charts = "charts";
+    private const string Pick = "pick";
+    private const string OnScreen = "screen";
+    private const string FromTo = "days";
+    private const string EverySample = "0";
+
+    // Reading, sending and unpacking one piece, measured in Chromium. A slow line or phone takes longer; the progress then tells the real time.
+    private const double WorkPerRequestMs = 35;
+    private static readonly TimeSpan s_refresh = TimeSpan.FromMilliseconds(200);
+
+    private readonly HashSet<MetricGroup> _groups = [MetricGroup.CpuMemory];
+    private readonly HashSet<string> _picked = new(StringComparer.Ordinal);
+    private UiDialog? _dialog;
+    private bool _wasOpen;
+    private bool _restart;
+    private string _source = Topics;
+    private string _search = string.Empty;
+    private List<IGrouping<string, string>> _found = [];
+    private Dictionary<MetricGroup, int> _groupSizes = [];
+    private IReadOnlyList<DateOnly> _recorded = [];
+    private List<KeyValuePair<string, string>> _periods = [];
+    private List<KeyValuePair<string, string>> _details = [];
+    private List<KeyValuePair<string, string>> _dates = [];
+    private string _period = OnScreen;
+    private string _detail = EverySample;
+    private string _fromDay = string.Empty;
+    private string _toDay = string.Empty;
+    private bool _minimum;
+    private HistoryFileFormat _format = HistoryFileFormat.Excel;
+    private HistoryExportRequest? _request;
+    private HistoryExportPlan? _plan;
+    private string _covers = string.Empty;
+    private double _roundTripMs = double.PositiveInfinity;
+    private Notice? _problem;
+    private Notice? _error;
+    private CancellationTokenSource? _running;
+    private HistoryExportProgress _progress;
+    private long _shownAt;
+    private HistoryFileInfo? _info;
+    private HistoryExportResult? _result;
+
+    /// <summary>Gets or sets a value indicating whether the dialog is open.</summary>
+    [Parameter]
+    public bool Open { get; set; }
+
+    /// <summary>Raised when the dialog wants to be closed.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    /// <summary>Gets or sets what the server has recorded.</summary>
+    [EditorRequired]
+    [Parameter]
+    public HistoryCatalog Catalog { get; set; } = default!;
+
+    /// <summary>Gets or sets the metrics on screen.</summary>
+    [EditorRequired]
+    [Parameter]
+    public IReadOnlyList<string> Selected { get; set; } = [];
+
+    /// <summary>Gets or sets the range on screen.</summary>
+    [EditorRequired]
+    [Parameter]
+    public HistoryRange Range { get; set; } = default!;
+
+    /// <summary>Gets or sets what the server is called on screen.</summary>
+    [EditorRequired]
+    [Parameter]
+    public string Server { get; set; } = string.Empty;
+
+    private static long Now => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+    private IReadOnlyList<KeyValuePair<string, string>> SourceOptions =>
+    [
+        new(Topics, L["Exp_Topics"]),
+        new(Charts, L["Exp_OnCharts"]),
+        new(Pick, L["Exp_Pick"]),
+    ];
+
+    /// <summary>Stops an export that is still running: the page was left or the server exchanged.</summary>
+    public void Dispose()
+    {
+        _running?.Cancel();
+        _running?.Dispose();
+        _running = null;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen)
+        {
+            Prepare();
+        }
+
+        _wasOpen = Open;
+    }
+
+    /// <inheritdoc/>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The button that was pressed is gone with the content, and the focus with it.
+        if (_restart && _dialog is not null)
+        {
+            _restart = false;
+            await _dialog.RestartAsync();
+        }
+    }
+
+    private string About(TimeSpan time) => time.TotalMinutes < 1
+        ? L.Interval(Math.Max(1, (long)Math.Ceiling(time.TotalSeconds)) * 1000)
+        : L.Interval((long)Math.Round(time.TotalMinutes) * 60_000);
+
+    // Two digits are all an estimate knows.
+    private static double Round(long value)
+    {
+        double unit = value < 100 ? 1 : Math.Pow(10, Math.Floor(Math.Log10(value)) - 1);
+        return Math.Round(value / unit) * unit;
+    }
+
+    private static string Show(string path, double value) => UiFormat.Auto(path[(path.LastIndexOf('.') + 1)..], value);
+
+    private static string Key(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    // Choices of the last time are kept as long as they still exist.
+    private void Prepare()
+    {
+        _result = null;
+        _error = null;
+        _groupSizes = Enum.GetValues<MetricGroup>().ToDictionary(static g => g, g => Catalog.Metrics.Count(m => MetricGroups.Contains(g, m)));
+        if (_picked.Count == 0)
+        {
+            _picked.UnionWith(Selected);
+        }
+
+        _recorded = RecordedDates.Of(Catalog, TimeZoneInfo.Local);
+        _dates = [.. _recorded.Reverse().Select(static d => new KeyValuePair<string, string>(Key(d), Key(d)))];
+        _periods = [new(OnScreen, L["Exp_OnScreen"])];
+        if (_recorded.Contains(DateOnly.FromDateTime(DateTime.Today)))
+        {
+            _periods.Add(new("1", L["Exp_Today"]));
+        }
+
+        foreach (int days in new[] { 2, 3, 5, 7, 14, 30, 60, 90 }.Where(n => n < _recorded.Count).Append(_recorded.Count).Where(static n => n > 1))
+        {
+            _periods.Add(new(days.ToString(CultureInfo.InvariantCulture), L[days == _recorded.Count ? "Exp_AllDays" : "Exp_LastDays", days]));
+        }
+
+        _periods.Add(new(FromTo, L["Exp_FromTo"]));
+        if (!_periods.Exists(p => p.Key == _period))
+        {
+            _period = OnScreen;
+        }
+
+        if (!_dates.Exists(d => d.Key == _fromDay) || !_dates.Exists(d => d.Key == _toDay))
+        {
+            _fromDay = _toDay = _dates.Count > 0 ? _dates[0].Key : string.Empty;
+        }
+
+        _details = [new(EverySample, L["Exp_EverySample", L.Interval(Catalog.IntervalMs)])];
+        foreach (long step in new long[] { 60_000, 300_000, 3_600_000 }.Where(s => s > Catalog.IntervalMs))
+        {
+            _details.Add(new(step.ToString(CultureInfo.InvariantCulture), L["Exp_AveragePer", L.Interval(step)]));
+        }
+
+        Search(_search);
+        Plan();
+    }
+
+    private void SetSource(string source)
+    {
+        _source = source;
+        Plan();
+    }
+
+    private void SetPeriod(string period)
+    {
+        _period = period;
+        Plan();
+    }
+
+    private void SetDetail(string detail)
+    {
+        _detail = detail;
+        Plan();
+    }
+
+    private void ToggleGroup(MetricGroup group)
+    {
+        if (!_groups.Remove(group))
+        {
+            _ = _groups.Add(group);
+        }
+
+        Plan();
+    }
+
+    private void TogglePath(string path)
+    {
+        if (!_picked.Remove(path))
+        {
+            _ = _picked.Add(path);
+        }
+
+        Plan();
+    }
+
+    private void Search(string text)
+    {
+        _search = text;
+        _found = [.. Catalog.Metrics.Where(m => Names.Matches(m, _search.Trim())).GroupBy(static m => m.Split('.', 2)[0])];
+    }
+
+    private void PickAllFound()
+    {
+        _picked.UnionWith(_found.SelectMany(static g => g));
+        Plan();
+    }
+
+    private void PickNone()
+    {
+        _picked.Clear();
+        Plan();
+    }
+
+    private IReadOnlyList<string> Metrics() => _source switch
+    {
+        Topics => [.. Catalog.Metrics.Where(m => _groups.Any(g => MetricGroups.Contains(g, m)))],
+        Charts => [.. Selected.Where(Catalog.Metrics.Contains)],
+        _ => [.. Catalog.Metrics.Where(_picked.Contains)],
+    };
+
+    private Notice? Period(out long from, out long to)
+    {
+        long now = Now;
+        if (_period == OnScreen)
+        {
+            Notice? wrong = Range.Resolve(now, Catalog.Days.Count > 0 ? Catalog.Days[0].From : null, out from, out to);
+            to = Math.Min(to, now);
+            return wrong ?? (from >= to ? new Notice(NoticeCode.ExportEmpty) : null);
+        }
+
+        from = to = now;
+        if (_recorded.Count == 0)
+        {
+            return new Notice(NoticeCode.ExportEmpty);
+        }
+
+        (DateOnly first, DateOnly last) = _period == FromTo
+            ? (DateOnly.ParseExact(_fromDay, "yyyy-MM-dd", CultureInfo.InvariantCulture), DateOnly.ParseExact(_toDay, "yyyy-MM-dd", CultureInfo.InvariantCulture))
+            : (_recorded[^int.Parse(_period, CultureInfo.InvariantCulture)], _recorded[^1]);
+        from = RecordedDates.Start(first, TimeZoneInfo.Local);
+        to = RecordedDates.Start(last.AddDays(1), TimeZoneInfo.Local) - 1;
+        return from >= to ? new Notice(NoticeCode.RangeReversed) : null;
+    }
+
+    private void Plan()
+    {
+        _error = null;
+        _plan = null;
+
+        // The best seen: a single answer may have been held up by whatever the page was loading.
+        _roundTripMs = Math.Min(_roundTripMs, Store.Latest?.RoundTripMs ?? 100);
+        _request = null;
+        IReadOnlyList<string> metrics = Metrics();
+        _problem = metrics.Count == 0 ? new Notice(NoticeCode.ExportNoMetrics) : Period(out _, out _);
+        if (_problem is not null)
+        {
+            return;
+        }
+
+        _ = Period(out long from, out long to);
+        long step = long.Parse(_detail, CultureInfo.InvariantCulture);
+        _request = new HistoryExportRequest(metrics, from, to, step, step > 0 && _minimum, _format);
+        _plan = HistoryExportPlan.Create(Catalog, _request, (long)TimeZoneInfo.Local.GetUtcOffset(DateTimeOffset.FromUnixTimeMilliseconds(from)).TotalMilliseconds);
+        long end = Math.Min(to, Now);
+        _covers = $"{UiFormat.Moment(from, from, to)} – {UiFormat.Moment(end, from, to)}";
+        _problem = _plan.Rows == 0 ? new Notice(NoticeCode.ExportEmpty)
+            : _format == HistoryFileFormat.Excel && _plan.ExceedsSpreadsheet ? new Notice(NoticeCode.ExportTooLong, UiFormat.Number(HistoryExportRequest.SpreadsheetRows))
+            : null;
+    }
+
+    private async Task ExportAsync()
+    {
+        // Planned again: "the last hour" has moved on while the dialog was open.
+        Plan();
+        if (_request is null || _problem is not null)
+        {
+            return;
+        }
+
+        _info = Describe(_request);
+        _progress = default;
+        using CancellationTokenSource running = new();
+        _running = running;
+        _restart = true;
+        try
+        {
+            _result = await new HistoryExporter(Reader, Documents, Files).RunAsync(_info, OnProgress, running.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // Stopped by the user, who sees the form again as it was.
+        }
+        catch (NoticeException ex)
+        {
+            _error = ex.Notice;
+        }
+        finally
+        {
+            _running = null;
+            _restart = true;
+        }
+    }
+
+    private void OnProgress(HistoryExportProgress progress)
+    {
+        _progress = progress;
+        long now = Environment.TickCount64;
+        if (now - _shownAt >= s_refresh.TotalMilliseconds)
+        {
+            _shownAt = now;
+            StateHasChanged();
+        }
+    }
+
+    private void Stop() => _running?.Cancel();
+
+    private void Again()
+    {
+        _restart = true;
+        Prepare();
+    }
+
+    // Also reached when a browser closes the dialog although an export is running.
+    private Task CloseAsync()
+    {
+        Stop();
+        return OnClose.InvokeAsync();
+    }
+
+    private async Task SaveSummaryAsync()
+    {
+        if (_info is not null && _result is not null)
+        {
+            await Files.SaveAsync(HistoryFileName.Of(_info) + "-summary.csv", "text/csv;charset=utf-8", Documents.Summarize(_info, _result.Summary));
+        }
+    }
+
+    private HistoryFileInfo Describe(HistoryExportRequest request)
+    {
+        DateTimeOffset from = DateTimeOffset.FromUnixTimeMilliseconds(request.From).ToLocalTime();
+        DateTimeOffset to = DateTimeOffset.FromUnixTimeMilliseconds(Math.Min(request.To, Now)).ToLocalTime();
+        string step = L.Interval(request.EverySample ? Catalog.IntervalMs : request.StepMs);
+        string zone = from.ToString("zzz", CultureInfo.InvariantCulture);
+        string[] explanation =
+        [
+            L["File_Source", Server, from.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), to.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)],
+            L["File_Zone", zone],
+            L[request.EverySample ? "File_Sample" : request.Minimum ? "File_BucketMinimum" : "File_Bucket", step, L.Interval(Catalog.IntervalMs / 2)],
+            L[request.EverySample ? "File_GapSample" : "File_GapBucket"],
+            L["File_Digits"],
+            L[request.ReadsEverySample ? "Exp_SummaryOfSamples" : "Exp_SummaryOfAverages"],
+        ];
+        bool samples = request.ReadsEverySample;
+        return new HistoryFileInfo(request, Server, Catalog.IntervalMs, TimeZoneInfo.Local, [.. request.Metrics.Select(Names.Full)], new HistoryFileTexts(
+            L["File_Data"], L["Exp_Summary"], L["File_Notes"], L["File_Time"], L["File_Metric"], L["File_Path"], L["File_Unit"],
+            L[samples ? "Met_Min" : "Exp_LowestAverage"], L["Met_Average"], L[samples ? "Exp_P95" : "Exp_P95OfAverages"], L["Met_Max"],
+            L["His_Avg"], L["Exp_Min"], L["His_Max"], explanation));
+    }
+}
