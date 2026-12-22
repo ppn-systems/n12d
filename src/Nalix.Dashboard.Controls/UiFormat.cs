@@ -265,7 +265,7 @@ public static class UiFormat
             return Dash;
         }
 
-        if (text.Length >= 20 && text[4] == '-' && text[10] == 'T'
+        if (text.Length >= 19 && text[4] == '-' && text[10] == 'T'
             && (UiDigits.TryReadUtc(text, out DateTimeOffset at) || DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out at)))
         {
             return at.Year is > 1 and < 9999 ? UiDigits.Timestamp(at) : Dash;

@@ -130,6 +130,9 @@
   color: var(--text-muted);
 }
 
+/* Rows of a windowed list have one height, and a name broken in the middle of a word is hard to read: what is cut off here
+   shows in the hint (js/table.js). */
+.ui-table ::deep tbody > tr > .is-text:has(> small) > *,
 .is-windowed ::deep tbody > tr > .is-text,
 .is-windowed ::deep tbody > tr > .is-text > *,
 .is-windowed ::deep tbody > tr > th > span {
@@ -138,6 +141,7 @@
   white-space: nowrap;
 }
 
+.ui-table ::deep tbody > tr > .is-text:has(> small) > span,
 .is-windowed ::deep tbody > tr > .is-text > span,
 .is-windowed ::deep tbody > tr > th > span {
   display: block;
