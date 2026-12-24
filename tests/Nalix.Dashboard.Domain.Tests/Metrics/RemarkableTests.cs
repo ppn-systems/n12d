@@ -32,6 +32,23 @@ public sealed class RemarkableTests
     }
 
     [Theory]
+    [InlineData("Dropped", 100, 900, 90)]
+    [InlineData("Dropped", 5, 900, 99.4)]
+    [InlineData("Dropped", 10, 5, double.NaN)]
+    [InlineData("SlowCallbacks", 100, 25, 25)]
+    public void Share_KnowsWhetherTheFailuresAreAmongTheAttempts(string field, int invoked, int failed, double expected)
+    {
+        ObservationSnapshot snapshot = ReportFixtures.Snapshot(1, "{\"Connections\":{\"AsyncCallback\":{\"TotalInvoked\":" + invoked + ",\"" + field + "\":" + failed + "}}}");
+        MetricHistory history = new(2);
+        history.Record(snapshot);
+        ReportNode callbacks = snapshot.Root.Get("Connections")!.Get("AsyncCallback")!;
+
+        Assert.Equal(expected, Remarkable.Share(callbacks, field), 0.05);
+        Assert.Equal(expected, Remarkable.Share(history, "Connections.AsyncCallback." + field, out string whole), 0.05);
+        Assert.Equal("TotalInvoked", whole);
+    }
+
+    [Theory]
     [InlineData("UnhealthyPoolCount", 0, Remark.None)]
     [InlineData("UnhealthyPoolCount", 1, Remark.Problem)]
     [InlineData("AverageTimeMs", 2200, Remark.Notable)]

@@ -33,6 +33,17 @@ public sealed class MetricHistoryTests
         // 2000 ms of CPU over 1000 ms wall on 4 cores = 50 %.
         Assert.Equal(50, history.Get(MetricPaths.CpuPercent)!.Latest, 1e-9);
         Assert.Equal(5000, history.Get(MetricPaths.AllocationBytesPerSecond)!.Latest, 1e-9);
+        // The one collection of generation 1 is among the two of generation 0.
+        Assert.Equal(2, history.Get(MetricPaths.GcPerSecond)!.Latest, 1e-9);
+    }
+
+    [Fact]
+    public void Record_WithoutTheOlderGenerations_StillCountsCollections()
+    {
+        MetricHistory history = new(10);
+        history.Record(ReportFixtures.Snapshot(10_000, """{"Process":{"Gen0Collections":1}}"""));
+        history.Record(ReportFixtures.Snapshot(11_000, """{"Process":{"Gen0Collections":4}}"""));
+
         Assert.Equal(3, history.Get(MetricPaths.GcPerSecond)!.Latest, 1e-9);
     }
 

@@ -75,8 +75,8 @@ public sealed class DiagnosticsAnalyzer
             }
         }
 
-        // A counter always climbs, and its bursts are those of its rate.
-        if (!watched && !Counters.Contains(metric) && history.Get(metric) is { } series)
+        // A counter always climbs, and its bursts are those of its rate. A clock climbs by itself.
+        if (!watched && !Counters.Contains(metric) && !Clocks.Contains(metric) && history.Get(metric) is { } series)
         {
             SCAN(series, s_anySpike.Detect, findings);
             SCAN(series, s_anyTrend.Detect, findings);

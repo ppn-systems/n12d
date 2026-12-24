@@ -29,11 +29,21 @@ public sealed class MetricRecorder
     private double[] _values = [];
     private int _omitted;
 
+    private readonly TimeProvider _time;
+    private DateTimeOffset? _stoppedAt;
+
+    /// <summary>Initializes a new instance of the <see cref="MetricRecorder"/> class.</summary>
+    /// <param name="time">The clock, the system's by default.</param>
+    public MetricRecorder(TimeProvider? time = null) => _time = time ?? TimeProvider.System;
+
     /// <summary>Gets a value indicating whether samples are being captured.</summary>
     public bool IsRecording { get; private set; }
 
     /// <summary>Gets when the current or last recording started.</summary>
     public DateTimeOffset? StartedAt { get; private set; }
+
+    /// <summary>Gets how long the current or last recording has lasted, or <see langword="null"/> without one.</summary>
+    public TimeSpan? Duration => (_stoppedAt ?? _time.GetUtcNow()) - StartedAt;
 
     /// <summary>Gets the number of captured rows.</summary>
     public int RowCount => _rows.Count;
@@ -49,13 +59,19 @@ public sealed class MetricRecorder
     {
         Clear();
         IsRecording = true;
-        StartedAt = DateTimeOffset.Now;
+        StartedAt = _time.GetLocalNow();
     }
 
     /// <summary>Stops capturing; captured rows stay available for export.</summary>
     public void Stop()
     {
+        if (!IsRecording)
+        {
+            return;
+        }
+
         IsRecording = false;
+        _stoppedAt = _time.GetUtcNow();
         _paths.Clear();
         _values = [];
     }
@@ -68,6 +84,7 @@ public sealed class MetricRecorder
         _rows.Clear();
         OmittedCount = 0;
         StartedAt = null;
+        _stoppedAt = null;
     }
 
     /// <summary>

@@ -18,7 +18,8 @@ public static class Counters
     // By section, then by field: nested objects and table rows share the names of their section.
     private static readonly FrozenDictionary<string, FrozenSet<string>> s_fields = new Dictionary<string, FrozenSet<string>>(StringComparer.Ordinal)
     {
-        ["Process"] = SET("TotalAllocatedBytes", "Gen0Collections", "Gen1Collections", "Gen2Collections", "ThreadPoolCompletedItems", "LockContentions"),
+        ["Process"] = SET("TotalAllocatedBytes", "Gen0Collections", "Gen1Collections", "Gen2Collections", "ThreadPoolCompletedItems", "LockContentions",
+            "CpuTimeMs", "GcTotalPauseMs"),
         ["Dispatch"] = SET("WakeSignals", "WakeReads", "TotalExecutions", "TotalDropped", "TotalErrors", "DeserializationErrors"),
         ["Connections"] = SET(
             "TotalBytesSent", "TotalBytesReceived", "TotalPacketsDropped", "TotalInvoked", "Dropped", "SlowCallbacks", "FairnessCollisions",
@@ -36,7 +37,7 @@ public static class Counters
         ["Listeners"] = SET(
             "TotalAccepted", "TotalRejected", "QueueFullRejections", "LimiterRejections", "TotalErrors", "ProxyProtocolErrors", "TicketsIssued",
             "TicketsExpired", "TotalGuardRejections", "DatagramsReceived", "BytesReceived", "TotalDropped", "DroppedMalformed", "DroppedUnknown",
-            "DroppedUnauthenticated", "Fired", "StaleSkips", "DatagramsSent", "DatagramsLost", "DatagramsDropped"),
+            "DroppedUnauthenticated", "Fired", "StaleSkips"),
         ["Protocols"] = SET("TotalMessages", "TotalErrors"),
         ["ConnectionGuard"] = SET("TotalAttempts", "TotalRejections", "TotalCleaned"),
         ["PolicyRateLimiter"] = SET("CheckCounter", "TotalCleaned"),
@@ -51,7 +52,12 @@ public static class Counters
     {
         ArgumentNullException.ThrowIfNull(path);
         int section = path.IndexOf('.', StringComparison.Ordinal);
-        return section > 0 && s_fields.TryGetValue(path[..section], out FrozenSet<string>? fields) && fields.Contains(MetricPaths.FieldOf(path));
+
+        // Listeners.DATAGRAM.Engines sums the sessions that are open now, so it falls when one closes.
+        // Looked up as spans, because the metric page asks at every sample.
+        return section > 0 && !path.Contains(".Engines.", StringComparison.Ordinal)
+            && s_fields.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(path.AsSpan(0, section), out FrozenSet<string>? fields)
+            && fields.GetAlternateLookup<ReadOnlySpan<char>>().Contains(path.AsSpan(path.LastIndexOf('.') + 1));
     }
 
     private static FrozenSet<string> SET(params string[] fields) => fields.ToFrozenSet(StringComparer.Ordinal);

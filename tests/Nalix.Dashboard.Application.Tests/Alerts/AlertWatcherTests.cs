@@ -6,6 +6,7 @@ using Nalix.Dashboard.Application.Diagnostics;
 using Nalix.Dashboard.Application.Ports;
 using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Application.Tests.TestSupport;
+using Nalix.Dashboard.TestKit;
 using Nalix.Dashboard.Domain.Alerts;
 using Nalix.Dashboard.Domain.Connection;
 using Nalix.Dashboard.Domain.Diagnostics;

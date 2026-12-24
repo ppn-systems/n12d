@@ -1,6 +1,11 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using System.Text.Json;
+using Nalix.Dashboard.Domain.Metrics;
+using Nalix.Dashboard.FakeServer;
+using Nalix.Observability.Contracts;
+
 namespace Nalix.Dashboard.Controls.Tests;
 
 /// <summary>
@@ -20,6 +25,7 @@ public sealed class UiUnitTests
     [InlineData("WorkingSetBytes", "512", 512)]
     [InlineData("WorkingSetMB", "2 GiB", 2048)]
     [InlineData("AllocationBytesPerSecond", "1 KB/s", 1024)]
+    [InlineData("BytesRentedPerSecond", "1.5 MiB/s", 1_572_864)]
     [InlineData("RoundTripMs", "500", 500)]
     [InlineData("RoundTripMs", "1.5 s", 1500)]
     [InlineData("UptimeSeconds", "2m", 120)]
@@ -88,6 +94,54 @@ public sealed class UiUnitTests
         string symbol = UiUnit.For(name)[UiUnit.Best(UiUnit.For(name), value)].Symbol;
         Assert.NotEmpty(symbol);
         Assert.EndsWith(symbol, shown, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Bytes_AreTheSameOnScreenAndInFiles()
+    {
+        List<string> names = ["BytesRentedPerSecond", .. FieldsOfTheReports(), .. MetricsOfTheHistory()];
+        Assert.All(names, static name => Assert.True(
+            UiFormat.IsBytes(name) == MetricUnit.Of(name) is "bytes" or "bytes/s" or "MiB" or "MiB/s", name + ": " + MetricUnit.Of(name)));
+        Assert.Equal("1.2 MiB/s", UiFormat.Auto("BytesRentedPerSecond", 1_258_291));
+    }
+
+    private static List<string> FieldsOfTheReports()
+    {
+        using Stream file = typeof(UiUnitTests).Assembly.GetManifestResourceStream("reports.json")!;
+        using JsonDocument reports = JsonDocument.Parse(file);
+        List<string> fields = [];
+        Add(reports.RootElement);
+        Assert.NotEmpty(fields);
+        return fields;
+
+        void Add(JsonElement node)
+        {
+            foreach (JsonProperty property in node.ValueKind == JsonValueKind.Object ? node.EnumerateObject() : default)
+            {
+                if (property.Value.ValueKind == JsonValueKind.Number)
+                {
+                    fields.Add(property.Name);
+                }
+
+                Add(property.Value);
+            }
+
+            foreach (JsonElement item in node.ValueKind == JsonValueKind.Array ? node.EnumerateArray() : default)
+            {
+                Add(item);
+            }
+        }
+    }
+
+    private static List<string> MetricsOfTheHistory()
+    {
+        byte[] query = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, long>
+        {
+            [RuntimeObservationHistory.From] = 0,
+            [RuntimeObservationHistory.To] = long.MaxValue,
+        });
+        using JsonDocument catalog = JsonDocument.Parse(new FakeHistory(new FakeReports()).Answer(query, 1_700_000_000_000)!);
+        return [.. catalog.RootElement.GetProperty(RuntimeObservationHistory.Metrics).EnumerateArray().Select(static m => MetricPaths.FieldOf(m.GetString()!))];
     }
 
     [Fact]

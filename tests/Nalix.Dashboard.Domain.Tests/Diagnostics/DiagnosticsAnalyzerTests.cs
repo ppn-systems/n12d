@@ -1,10 +1,12 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using System.Globalization;
 using Nalix.Dashboard.Domain.Diagnostics;
 using Nalix.Dashboard.Domain.Metrics;
 using Nalix.Dashboard.Domain.Notices;
 using Nalix.Dashboard.Domain.Tests.TestSupport;
+using Nalix.Dashboard.TestKit;
 
 namespace Nalix.Dashboard.Domain.Tests.Diagnostics;
 
@@ -14,6 +16,32 @@ namespace Nalix.Dashboard.Domain.Tests.Diagnostics;
 public sealed class DiagnosticsAnalyzerTests
 {
     private readonly DiagnosticsAnalyzer _analyzer = new();
+
+    [Fact]
+    public void ClocksAndCountersOfTime_HaveNothingToFind()
+    {
+        MetricHistory history = new(600);
+        for (int i = 0; i < 600; i++)
+        {
+            string json = string.Create(CultureInfo.InvariantCulture, $$$"""
+                {"Process":{"UptimeMs":{{{600_000 + (i * 1000)}}},"CpuTimeMs":{{{1000 + (i * 20)}}},"GcTotalPauseMs":{{{10 + i}}}},
+                "ObjectPools":{"UptimeSeconds":{{{600 + i}}},"LastHealthCheckTicks":{{{639_000_000_000_000_000 + (i * 10_000_000L)}}}},
+                "Tasks":{"Process":{"UptimeDays":{{{(600 + i) / 86_400.0}}}},"WorkersRunning":{{{10 + (i / 3)}}}}}
+                """);
+            history.Record(ReportFixtures.Snapshot(SeriesFixtures.At(i), json), 1000);
+        }
+
+        foreach (string path in (string[])["Process.UptimeMs", "ObjectPools.UptimeSeconds", "Tasks.Process.UptimeDays",
+            "ObjectPools.LastHealthCheckTicks", "Process.CpuTimeMs", "Process.GcTotalPauseMs"])
+        {
+            Assert.True(history.Get(path)!.Count == 600, path);
+            Assert.Empty(_analyzer.Analyze(history, path, []));
+        }
+
+        Assert.NotEmpty(_analyzer.Analyze(history, "Tasks.WorkersRunning", []));
+        MetricRule limit = new("Process.UptimeMs", RuleDirection.Above, 1000, HoldSeconds: 5);
+        Assert.Single(_analyzer.Analyze(history, "Process.UptimeMs", [limit]));
+    }
 
     [Fact]
     public void CalmServer_IsHealthyAtEveryMoment()

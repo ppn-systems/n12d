@@ -8,7 +8,8 @@ namespace Nalix.Dashboard.Domain.Metrics;
 /// </summary>
 /// <remarks>
 /// Each value covers the last ten seconds, or the last minute for a counter that grows by less than one a second:
-/// four events a minute are "4 a minute", not a row of zeros with a spike of 60 now and then. A total that goes
+/// four events a minute are "4 a minute", not a row of zeros with a spike of 60 now and then. Bytes and time are amounts,
+/// not events, and are always read per second. A total that goes
 /// backwards, or a stretch without samples, starts afresh.
 /// </remarks>
 public sealed class CounterRate
@@ -24,7 +25,7 @@ public sealed class CounterRate
     private const double Hysteresis = 2;
 
     private readonly MetricSeries _total;
-    private readonly bool _isBytes;
+    private readonly bool _isAmount;
     private long _next;
     private long _anchor = -1;
     private bool _resumed;
@@ -33,7 +34,7 @@ public sealed class CounterRate
     internal CounterRate(MetricSeries total)
     {
         _total = total;
-        _isBytes = total.Path.Contains("Bytes", StringComparison.Ordinal);
+        _isAmount = MetricUnit.Of(total.Path) is "bytes" or "ms";
         PerSecond = new MetricSeries(total.Path, total.Capacity);
     }
 
@@ -71,7 +72,7 @@ public sealed class CounterRate
 
     private void DECIDE(double uptimeMs)
     {
-        if (_isBytes || !(uptimeMs > 0))
+        if (_isAmount || !(uptimeMs > 0))
         {
             return;
         }

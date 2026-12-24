@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\..\src\Nalix.Dashboard.Pages\Nalix.Dashboard.Pages.csproj" />
+    <ProjectReference Include="..\Nalix.Dashboard.TestKit\Nalix.Dashboard.TestKit.csproj" />
   </ItemGroup>
 </Project>

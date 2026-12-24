@@ -38,6 +38,8 @@ public static class MetricText
         ArgumentNullException.ThrowIfNull(rate);
         return rate.IsSlow
             ? value => localizer["Unit_PerMinute", UiFormat.Compact(value)]
-            : UiFormat.IsBytes(field) ? static value => UiFormat.Bytes(value) + "/s" : UiFormat.Rate;
+            : UiFormat.IsBytes(field) ? static value => UiFormat.Bytes(value) + "/s"
+            : MetricUnit.Of(field) == "ms" ? static value => UiFormat.Duration(value) + "/s"
+            : UiFormat.Rate;
     }
 }

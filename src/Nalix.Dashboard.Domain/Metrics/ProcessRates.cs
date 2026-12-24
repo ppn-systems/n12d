@@ -38,10 +38,8 @@ public sealed class ProcessRates
             emit(MetricPaths.AllocationBytesPerSecond, bytesPerMs * 1000);
         }
 
-        if (process.TryGetNumber("Gen0Collections", out double gen0)
-            && process.TryGetNumber("Gen1Collections", out double gen1)
-            && process.TryGetNumber("Gen2Collections", out double gen2)
-            && _collections.TryAdvance(time, gen0 + gen1 + gen2, out double collectionsPerMs))
+        // .NET counts a collection of an older generation in every younger one too, so generation 0 alone is all of them.
+        if (process.TryGetNumber("Gen0Collections", out double gen0) && _collections.TryAdvance(time, gen0, out double collectionsPerMs))
         {
             emit(MetricPaths.GcPerSecond, collectionsPerMs * 1000);
         }

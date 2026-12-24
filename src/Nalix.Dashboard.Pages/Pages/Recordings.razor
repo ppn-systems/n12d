@@ -49,9 +49,7 @@
 
     private MetricRecorder Recorder => Store.Recorder;
 
-    private string Duration => Recorder.StartedAt is { } started
-        ? UiFormat.Duration((DateTimeOffset.Now - started).TotalMilliseconds)
-        : "—";
+    private string Duration => UiFormat.Duration(Recorder.Duration?.TotalMilliseconds ?? double.NaN);
 
     private async Task ExportAsync()
     {

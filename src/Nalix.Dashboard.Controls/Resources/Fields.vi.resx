@@ -150,7 +150,7 @@
   <data name="MinUptimeSeconds" xml:space="preserve"><value>Kết nối ngắn nhất</value></data>
   <data name="AsyncCallback" xml:space="preserve"><value>Callback bất đồng bộ</value></data>
   <data name="PendingProcess" xml:space="preserve"><value>Đang chờ xử lý</value></data>
-  <data name="PendingPost" xml:space="preserve"><value>Đang chờ gửi</value></data>
+  <data name="PendingPost" xml:space="preserve"><value>Chờ xử lý sau khi gửi</value></data>
   <data name="TotalInvoked" xml:space="preserve"><value>Tổng lượt gọi</value></data>
   <data name="SlowCallbacks" xml:space="preserve"><value>Callback chậm</value></data>
   <data name="FairnessCollisions" xml:space="preserve"><value>Trùng khoá phân phối</value></data>
