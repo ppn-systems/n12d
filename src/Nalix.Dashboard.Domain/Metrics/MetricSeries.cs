@@ -126,7 +126,7 @@ public sealed class MetricSeries
     /// <returns>Times and values, oldest first.</returns>
     public (long[] Times, double[] Values) Since(long time)
     {
-        int low = IndexOf(time);
+        int low = FIRST(time);
         long[] times = new long[Count - low];
         double[] values = new double[times.Length];
         COPY(_times, low, times);
@@ -145,7 +145,7 @@ public sealed class MetricSeries
         }
 
         // The first sample returned has nothing before it to be separated from.
-        long first = Added - Count + IndexOf(time);
+        long first = Added - Count + FIRST(time);
         int skip = 0;
         while (skip < _breaks.Count && _breaks[skip] <= first)
         {
@@ -175,12 +175,9 @@ public sealed class MetricSeries
     /// <returns><see langword="true"/> when nothing was measured just before it.</returns>
     internal bool IsBreak(long number) => _breaks.Count > 0 && _breaks.BinarySearch(number) >= 0;
 
-    /// <summary>Finds the first sample taken at or after a time.</summary>
-    /// <param name="time">The earliest time, Unix milliseconds.</param>
-    /// <returns>Its index among the kept samples, or <see cref="Count"/> when all are older.</returns>
-    internal int IndexOf(long time)
+    // Times are ascending, so the first one to keep is found by bisection.
+    private int FIRST(long time)
     {
-        // Times are ascending, so it is found by bisection.
         int low = 0;
         int high = Count;
         while (low < high)

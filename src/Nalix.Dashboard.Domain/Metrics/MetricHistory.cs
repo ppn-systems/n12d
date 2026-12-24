@@ -35,6 +35,7 @@ public sealed class MetricHistory
     private readonly Dictionary<string, CounterRate> _counters = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CounterGrowth> _growths = new(StringComparer.Ordinal);
     private readonly ProcessRates _rates = new();
+    private readonly ServerRestarts _restarts = new();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MetricHistory"/> class.
@@ -153,11 +154,11 @@ public sealed class MetricHistory
 
         if (!_growths.TryGetValue(path, out CounterGrowth? growth))
         {
-            growth = new CounterGrowth(series);
+            growth = new CounterGrowth(series, _restarts);
             _growths.Add(path, growth);
         }
 
-        return growth.Update(Get("Process.UptimeMs"));
+        return growth.Update();
     }
 
     /// <summary>
@@ -183,6 +184,10 @@ public sealed class MetricHistory
         if (snapshot.Get(Sections.Process) is { } process)
         {
             _rates.Update(process, snapshot.SampledAt, (path, value) => _series.Add(path, value, isItem: false));
+            if (process.TryGetNumber("UptimeMs", out double uptimeMs))
+            {
+                _restarts.Observe(snapshot.SampledAt, uptimeMs);
+            }
         }
     }
 

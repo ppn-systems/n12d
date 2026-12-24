@@ -26,6 +26,54 @@ public sealed class CounterGrowthTests
     }
 
     [Fact]
+    public void Restart_IsNotForgottenWhenTheUptimeRingIs()
+    {
+        MetricHistory history = new(600);
+        Record(history, 1000, 60_000, 900_000);
+        Record(history, 2000, 61_000, 1_000_000);
+
+        // The page was closed for 702 seconds, more than the ring holds, and the server restarted right away.
+        for (int i = 1; i < 702; i++)
+        {
+            Record(history, 2000 + (i * 1000), (i * 1000) - 500, null);
+        }
+
+        Record(history, 704_000, 701_500, 5000);
+
+        Assert.Equal(105_000, history.Change(Path));
+    }
+
+    [Fact]
+    public void RestartInAGap_IsSeenThoughTheUptimeRose()
+    {
+        MetricHistory history = new(10);
+        Record(history, 1000, 60_000, 900);
+        Record(history, 601_000, 300_000, 40);
+
+        Assert.Equal(40, history.Change(Path));
+    }
+
+    [Fact]
+    public void Restart_CountsTheNewTotalThoughItIsHigher()
+    {
+        MetricHistory history = new(10);
+        Record(history, 1000, 60_000, 400);
+        Record(history, 2000, 500, 5000);
+
+        Assert.Equal(5000, history.Change(Path));
+    }
+
+    [Fact]
+    public void ClockCorrectionOfTheServer_IsNoRestart()
+    {
+        MetricHistory history = new(10);
+        Record(history, 1000, 18_000_000, 100);
+        Record(history, 2000, 17_997_000, 150);
+
+        Assert.Equal(50, history.Change(Path));
+    }
+
+    [Fact]
     public void FallWithoutARestart_CountsAsNothing()
     {
         MetricHistory history = new(10);
@@ -119,15 +167,17 @@ public sealed class CounterGrowthTests
             long time = 0;
             long uptime = 10_000;
             long total = 1000;
-            for (int i = random.Next(2, 80); i > 0; i--)
+            int unsampled = 0;
+            for (int i = random.Next(2, 200); i > 0; i--)
             {
-                long passed = random.Next(10) == 0 ? random.Next(5000, 100_000) : 1000;
+                int passed = random.Next(10) == 0 ? random.Next(5000, 100_000) : 1000;
                 time += passed;
                 uptime += passed;
                 total += random.Next(100);
                 if (random.Next(12) == 0)
                 {
-                    uptime = random.Next(1, 5000);
+                    // Restarted since the previous sample, so it cannot have been up for longer than that.
+                    uptime = random.Next(1, passed);
                     total = random.Next(random.Next(2) == 0 ? 50 : 5000);
                 }
                 else if (random.Next(15) == 0)
@@ -135,8 +185,13 @@ public sealed class CounterGrowthTests
                     total -= random.Next(100);
                 }
 
-                // Now and then the counter's section was not asked for.
-                long? sampled = random.Next(8) == 0 ? null : total;
+                // Now and then the counter's section was not asked for, sometimes for longer than the ring holds.
+                if (random.Next(40) == 0)
+                {
+                    unsampled = capacity + random.Next(1, 20);
+                }
+
+                long? sampled = unsampled-- > 0 || random.Next(8) == 0 ? null : total;
                 samples.Add((time, uptime, sampled));
                 Record(history, time, uptime, sampled);
             }
@@ -149,16 +204,12 @@ public sealed class CounterGrowthTests
                 continue;
             }
 
-            (long Time, long Uptime, long? Total)[] uptimes = [.. samples.TakeLast(capacity)];
+            long[] restarts = [.. samples.Zip(samples.Skip(1)).Where(static p => p.Second.Uptime < p.Second.Time - p.First.Time).Select(static p => p.Second.Time)];
             long expected = 0;
             for (int i = 1; i < kept.Length; i++)
             {
-                long since = kept[i - 1].Time;
-                long until = kept[i].Time;
-                long step = kept[i].Total!.Value - kept[i - 1].Total!.Value;
-                (long Time, long Uptime, long? Total)[] between = [.. uptimes.Where(s => s.Time >= since && s.Time <= until)];
-                bool restarted = between.Zip(between.Skip(1)).Any(static pair => pair.Second.Uptime < pair.First.Uptime);
-                expected += step >= 0 ? step : restarted ? kept[i].Total!.Value : 0;
+                bool restarted = restarts.Any(at => at > kept[i - 1].Time && at <= kept[i].Time);
+                expected += restarted ? kept[i].Total!.Value : Math.Max(0, kept[i].Total!.Value - kept[i - 1].Total!.Value);
             }
 
             Assert.True(expected == actual, $"seed {seed}: {expected} expected, {actual}");
