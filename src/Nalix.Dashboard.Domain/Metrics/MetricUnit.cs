@@ -11,11 +11,20 @@ public static class MetricUnit
     // The first match decides, so longer endings come before the shorter ones they end with.
     private static readonly (string Ending, string Unit)[] s_endings =
     [
-        ("BytesPerSecond", "bytes/s"), ("BytesRentedPerSecond", "bytes/s"), ("PerSecond", "1/s"), ("MBps", "MiB/s"), ("MB", "MiB"),
+        ("PerSecond", "1/s"), ("MBps", "MiB/s"), ("MB", "MiB"),
         ("Ms", "ms"), ("Us", "µs"), ("Seconds", "s"), ("Secs", "s"), ("Days", "d"), ("Ticks", "ticks"),
         ("HitRate", "%"), ("RejectionRate", "%"), ("CpuThreshold", "%"), ("Permille", "‰"),
         ("Throughput", "1/s"), ("CreationRate", "1/s"), ("EWMARate", "1/s"),
     ];
+
+    /// <summary>Tells whether a metric is bytes per second, as <c>BytesRentedPerSecond</c> is.</summary>
+    /// <param name="field">The field name.</param>
+    /// <returns><see langword="true"/> when it names bytes and ends in <c>PerSecond</c>.</returns>
+    public static bool IsByteRate(string field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        return field.EndsWith("PerSecond", StringComparison.Ordinal) && field.Contains("Bytes", StringComparison.Ordinal);
+    }
 
     /// <summary>Gets the unit of a metric.</summary>
     /// <param name="path">The metric path or its last part.</param>
@@ -24,6 +33,11 @@ public static class MetricUnit
     {
         ArgumentNullException.ThrowIfNull(path);
         string field = MetricPaths.FieldOf(path);
+        if (IsByteRate(field))
+        {
+            return "bytes/s";
+        }
+
         foreach ((string ending, string unit) in s_endings)
         {
             if (field.EndsWith(ending, StringComparison.Ordinal))

@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using System.Globalization;
+using Nalix.Dashboard.Domain.Metrics;
 
 namespace Nalix.Dashboard.Controls;
 
@@ -35,7 +36,7 @@ public sealed record UiUnit(string Symbol, double Factor, params string[] Aliase
     public static IReadOnlyList<UiUnit> For(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return ENDS(name, "BytesPerSecond") ? s_byteRate
+        return MetricUnit.IsByteRate(name) ? s_byteRate
             : ENDS(name, "MBps") ? s_mebibyteRate
             : UiFormat.IsByteCount(name) ? s_bytes
             : ENDS(name, "MB") ? s_mebibytes

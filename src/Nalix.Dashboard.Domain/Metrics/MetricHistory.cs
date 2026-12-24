@@ -33,6 +33,7 @@ public sealed class MetricHistory
     private readonly MetricPathCache _paths = new(MetricSeriesSet.MaxSeries * 2);
     private readonly HashSet<string> _longLists = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CounterRate> _counters = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, CounterGrowth> _growths = new(StringComparer.Ordinal);
     private readonly ProcessRates _rates = new();
 
     /// <summary>
@@ -44,7 +45,11 @@ public sealed class MetricHistory
     {
         Capacity = capacity;
         _followed = previous?._followed ?? new FollowedMetrics();
-        _series = new MetricSeriesSet(capacity, _followed, path => _counters.Remove(path));
+        _series = new MetricSeriesSet(capacity, _followed, path =>
+        {
+            _ = _counters.Remove(path);
+            _ = _growths.Remove(path);
+        });
     }
 
     /// <summary>Gets the samples kept per series.</summary>
@@ -126,6 +131,33 @@ public sealed class MetricHistory
 
         rate.Update(Get("Process.UptimeMs")?.Latest ?? double.NaN);
         return rate;
+    }
+
+    /// <summary>
+    /// Gets how much a metric changed over its kept samples: the latest less the oldest, and for a counter what was
+    /// counted, across restarts of the server.
+    /// </summary>
+    /// <param name="path">The metric path.</param>
+    /// <returns>The change, or NaN when the metric was never seen.</returns>
+    public double Change(string path)
+    {
+        if (Get(path) is not { Count: > 0 } series)
+        {
+            return double.NaN;
+        }
+
+        if (!Counters.Contains(path))
+        {
+            return series.Latest - series.Values[0];
+        }
+
+        if (!_growths.TryGetValue(path, out CounterGrowth? growth))
+        {
+            growth = new CounterGrowth(series);
+            _growths.Add(path, growth);
+        }
+
+        return growth.Update(Get("Process.UptimeMs"));
     }
 
     /// <summary>

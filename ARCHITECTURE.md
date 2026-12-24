@@ -74,9 +74,11 @@ takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
    stack and reusing cached strings, since the same names arrive every tick.
 4. `MetricHistory` appends the numeric leaves to fixed-size ring buffers keyed by path (`MetricSeriesSet`)
    (`Dispatch.MiddlewareMetrics[Auth].TotalExecutions`) and derives rates from cumulative counters
-   (CPU %, allocation rate, GC/s) through `ProcessRates`. Every other counter named in `Counters` gets its growth from
-   `MetricHistory.Rate(path)`, a `CounterRate` worked out when a view first asks for it. A counter that goes backwards means
-   the server restarted.
+   (CPU %, allocation rate, GC/s) through `ProcessRates`; GC/s is that of generation 0, which counts every collection.
+   Every other counter named in `Counters` gets its growth from `MetricHistory.Rate(path)`, a `CounterRate` worked out when
+   a view first asks for it; a total that goes backwards starts the rate afresh. `MetricHistory.Change(path)` adds up what a
+   counter gained over the kept samples: a fall counts the new total only if `Process.UptimeMs` fell too (a restart), and
+   nothing otherwise. `Clocks` lists the uptimes and times of day, which are shown as they are and never analysed.
 
    Lists of more than 32 items are not kept, except the items somebody opened (`Follow`, the last 16) or set a limit on
    (`Require`). Values outside lists and items of lists have separate limits, so a server with a thousand object pools leaves

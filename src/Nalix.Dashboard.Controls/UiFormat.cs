@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using System.Globalization;
+using Nalix.Dashboard.Domain.Metrics;
 
 namespace Nalix.Dashboard.Controls;
 
@@ -170,7 +171,7 @@ public static class UiFormat
     /// <returns>The formatted text.</returns>
     public static string Auto(string name, double value)
     {
-        if (name.EndsWith("BytesPerSecond", StringComparison.Ordinal))
+        if (MetricUnit.IsByteRate(name))
         {
             return double.IsFinite(value) ? Bytes(value) + "/s" : Dash;
         }
@@ -247,7 +248,7 @@ public static class UiFormat
     {
         ArgumentNullException.ThrowIfNull(name);
         return IsByteCount(name)
-            || name.EndsWith("BytesPerSecond", StringComparison.Ordinal)
+            || MetricUnit.IsByteRate(name)
             || name.EndsWith("MB", StringComparison.Ordinal)
             || name.EndsWith("MBps", StringComparison.Ordinal);
     }

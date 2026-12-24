@@ -116,6 +116,26 @@ public sealed class CounterRateTests
         Assert.Null(_history.Rate("Dispatch.TotalPackets"));
     }
 
+    [Fact]
+    public void CounterOfTime_IsReadPerSecondHoweverSlow()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            _history.Record(ReportFixtures.Snapshot(i * 1000L, "{\"Process\":{\"UptimeMs\":1209600000,\"CpuTimeMs\":" + (i * 500) + ",\"GcTotalPauseMs\":" + i + "}}"), 1000);
+        }
+
+        Assert.Equal(500, _history.Rate("Process.CpuTimeMs")!.PerSecond.Latest, 1e-9);
+        Assert.False(_history.Rate("Process.GcTotalPauseMs")!.IsSlow, "a time is never read per minute");
+    }
+
+    [Fact]
+    public void Counters_LeaveOutTheSumsOverOpenSessions()
+    {
+        Assert.True(Counters.Contains("Listeners.DATAGRAM.Metrics.DatagramsReceived"), "counted by the listener");
+        Assert.False(Counters.Contains("Listeners.DATAGRAM.Engines.DatagramsReceived"), "falls when a session closes");
+        Assert.False(Counters.Contains("Listeners.DATAGRAM.Engines.DatagramsSent"), "falls when a session closes");
+    }
+
     private void Feed(int from, int count, Func<int, long> total)
     {
         for (int i = from; i < from + count; i++)

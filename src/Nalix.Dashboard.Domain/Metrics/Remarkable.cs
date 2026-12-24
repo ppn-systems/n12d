@@ -33,18 +33,20 @@ public static class Remarkable
     private const double MinAttempts = 20;
     private const double SlowMs = 1000;
 
-    // What went wrong, and what it is part of: the first one that the same object reports.
-    private static readonly FrozenDictionary<string, string[]> s_wholes = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    // What went wrong, and what it is counted against: the first one that the same object reports.
+    private static readonly FrozenDictionary<string, Attempts> s_wholes = new Dictionary<string, Attempts>(StringComparer.Ordinal)
     {
-        ["TotalConsumesFailed"] = ["TotalConsumesAttempted"],
-        ["TotalStoresFailed"] = ["TotalStoresAttempted"],
-        ["TotalStoresRejectedByPolicy"] = ["TotalStoresAttempted"],
-        ["TotalRejections"] = ["TotalAttempts"],
-        ["TotalErrors"] = ["TotalExecutions", "TotalMessages"],
-        ["TotalDropped"] = ["DatagramsReceived"],
-        ["Dropped"] = ["TotalInvoked"],
-        ["SlowCallbacks"] = ["TotalInvoked"],
-        ["TotalCacheMisses"] = ["TotalGetOperations"],
+        ["TotalConsumesFailed"] = Within("TotalConsumesAttempted"),
+        ["TotalStoresFailed"] = Within("TotalStoresAttempted"),
+        ["TotalStoresRejectedByPolicy"] = Within("TotalStoresAttempted"),
+        ["TotalRejections"] = Within("TotalAttempts"),
+        ["TotalErrors"] = Within("TotalExecutions", "TotalMessages"),
+        ["TotalDropped"] = Within("DatagramsReceived"),
+
+        // A refused callback is not counted as invoked.
+        ["Dropped"] = Beside("TotalInvoked"),
+        ["SlowCallbacks"] = Within("TotalInvoked"),
+        ["TotalCacheMisses"] = Within("TotalGetOperations"),
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>Gets the share of a failure count among the attempts reported beside it.</summary>
@@ -54,8 +56,8 @@ public static class Remarkable
     public static double Share(ReportNode parent, string field)
     {
         ArgumentNullException.ThrowIfNull(parent);
-        return s_wholes.TryGetValue(field, out string[]? wholes) && parent.Get(field) is { } part
-            ? SHARE(part.Number, wholes, name => parent.Get(name)?.Number, out _)
+        return s_wholes.TryGetValue(field, out Attempts attempts) && parent.Get(field) is { } part
+            ? SHARE(part.Number, attempts, name => parent.Get(name)?.Number, out _)
             : double.NaN;
     }
 
@@ -69,8 +71,8 @@ public static class Remarkable
         ArgumentNullException.ThrowIfNull(history);
         whole = string.Empty;
         string field = MetricPaths.FieldOf(path);
-        return s_wholes.TryGetValue(field, out string[]? wholes) && history.Get(path) is { } part
-            ? SHARE(part.Latest, wholes, name => history.Get(path[..^field.Length] + name)?.Latest, out whole)
+        return s_wholes.TryGetValue(field, out Attempts attempts) && history.Get(path) is { } part
+            ? SHARE(part.Latest, attempts, name => history.Get(path[..^field.Length] + name)?.Latest, out whole)
             : double.NaN;
     }
 
@@ -91,12 +93,13 @@ public static class Remarkable
         _ => Remark.None,
     };
 
-    private static double SHARE(double part, string[] wholes, Func<string, double?> read, out string field)
+    private static double SHARE(double part, Attempts attempts, Func<string, double?> read, out string field)
     {
-        foreach (string name in wholes)
+        foreach (string name in attempts.Fields)
         {
-            if (read(name) is { } whole)
+            if (read(name) is { } count)
             {
+                double whole = attempts.HoldsFailures ? count : count + part;
                 field = name;
                 return whole >= MinAttempts ? part / whole * 100 : double.NaN;
             }
@@ -105,4 +108,12 @@ public static class Remarkable
         field = string.Empty;
         return double.NaN;
     }
+
+    // The failures are counted in the field as well.
+    private static Attempts Within(params string[] fields) => new(fields, HoldsFailures: true);
+
+    // The field counts only what did not fail, so the failures come on top of it.
+    private static Attempts Beside(params string[] fields) => new(fields, HoldsFailures: false);
+
+    private readonly record struct Attempts(string[] Fields, bool HoldsFailures);
 }

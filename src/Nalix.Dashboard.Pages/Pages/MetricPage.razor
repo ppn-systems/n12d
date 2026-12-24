@@ -158,7 +158,7 @@ else
         _max = double.NegativeInfinity;
         _chart.Extend(ref _min, ref _max);
         _mean = Nalix.Dashboard.Domain.Statistics.SeriesMath.Mean(_chart.Values.Span);
-        _delta = data.Latest - data.Values[0];
+        _delta = Store.History.Change(Path!);
         _findings = _analyzer.Analyze(Store.History, Path!, _rules);
     }
 }

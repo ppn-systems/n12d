@@ -40,6 +40,49 @@ public sealed class MetricRecorderTests
         Assert.Contains(MetricPaths.RoundTripMs, recorder.ToTable().Columns);
     }
 
+    [Fact]
+    public void Duration_StandsStillOnceStopped()
+    {
+        ManualTime time = new();
+        MetricRecorder recorder = new(time);
+        Assert.Null(recorder.Duration);
+
+        recorder.Start();
+        time.Advance(TimeSpan.FromMinutes(5));
+        Assert.Equal(TimeSpan.FromMinutes(5), recorder.Duration);
+        recorder.Stop();
+        time.Advance(TimeSpan.FromHours(1));
+        recorder.Stop();
+        Assert.Equal(TimeSpan.FromMinutes(5), recorder.Duration);
+
+        recorder.Clear();
+        Assert.Null(recorder.Duration);
+        recorder.Start();
+        Assert.Equal(TimeSpan.Zero, recorder.Duration);
+    }
+
+    [Fact]
+    public void Duration_StandsStillAfterTheLastRow()
+    {
+        ManualTime time = new();
+        MetricRecorder recorder = new(time);
+        MetricHistory history = new(2);
+        ObservationSnapshot snapshot = ReportFixtures.Snapshot(1000, """{"Sessions":{"TotalStoresAttempted":1}}""");
+        history.Record(snapshot);
+        recorder.Start();
+        for (int i = 0; i < MetricRecorder.MaxRows; i++)
+        {
+            recorder.Capture(history, snapshot);
+        }
+
+        time.Advance(TimeSpan.FromMinutes(5));
+        recorder.Capture(history, snapshot);
+        time.Advance(TimeSpan.FromHours(1));
+
+        Assert.False(recorder.IsRecording, "full");
+        Assert.Equal(TimeSpan.FromMinutes(5), recorder.Duration);
+    }
+
     private static (MetricRecorder Recorder, MetricHistory History) Record(int pools)
     {
         MetricRecorder recorder = new();
