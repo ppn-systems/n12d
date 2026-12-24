@@ -25,10 +25,6 @@ public sealed class LoadDetector(double warning, double critical, double timesUs
     /// <summary>How long a value must stay above the critical limit, in milliseconds.</summary>
     public const long CriticalMs = 30_000;
 
-    // Lasting load may dip: four samples in five above the limit are enough. Slow sampling still needs this many.
-    private const double LastingShare = 0.8;
-    private const int MinSamples = 5;
-
     private const long BaselineMs = 300_000;
 
     /// <summary>
@@ -81,7 +77,7 @@ public sealed class LoadDetector(double warning, double critical, double timesUs
             from--;
         }
 
-        bool known = start - from >= MinSamples;
+        bool known = start - from >= LastingLoad.MinSamples;
         double usual = known ? SeriesMath.Median(values[from..start]) : double.NaN;
         double warnAt = warning;
         double criticalAt = critical;
@@ -92,17 +88,16 @@ public sealed class LoadDetector(double warning, double critical, double timesUs
             criticalAt = known ? Math.Max(critical, usual * timesUsual) : double.PositiveInfinity;
         }
 
-        Stretch severe = LASTING(times, values, start, last, criticalAt, CriticalMs);
-        Stretch stretch = severe.Count > 0 ? severe : LASTING(times, values, start, last, warnAt, WarningMs);
-        if (stretch.Count > 0)
+        LastingLoad? severe = LastingLoad.Find(times, values, start, last, criticalAt, CriticalMs);
+        if ((severe ?? LastingLoad.Find(times, values, start, last, warnAt, WarningMs)) is { } load)
         {
-            FindingSeverity severity = severe.Count > 0 ? FindingSeverity.Critical : FindingSeverity.Warning;
-            Quantity value = new(metric, stretch.Mean);
-            Quantity duration = new("DurationMs", times[stretch.Last] - times[stretch.First]);
+            FindingSeverity severity = severe is null ? FindingSeverity.Warning : FindingSeverity.Critical;
+            Quantity value = new(metric, load.Mean);
+            Quantity duration = new("DurationMs", load.DurationMs);
             Notice message = known
                 ? new Notice(NoticeCode.StaysHigh, value, duration, new Quantity(metric, usual))
                 : new Notice(NoticeCode.AlwaysHigh, value, duration);
-            output.Add(new DiagnosticFinding(FindingKind.Spike, severity, metric, message, stretch.Mean, times[stretch.Last]) { Since = times[stretch.First] });
+            output.Add(new DiagnosticFinding(FindingKind.Spike, severity, metric, message, load.Mean, times[load.Last]) { Since = times[load.First] });
             return;
         }
 
@@ -122,65 +117,5 @@ public sealed class LoadDetector(double warning, double critical, double timesUs
             Notice message = new(NoticeCode.Spike, new Quantity(metric, values[peak]), new Quantity(metric, usual));
             output.Add(new DiagnosticFinding(FindingKind.Spike, FindingSeverity.Info, metric, message, values[peak], times[peak]) { Since = times[start] });
         }
-    }
-
-    // Slides a window of the given length over the incident; every place where most of it is above the limit belongs to
-    // the lasting stretch.
-    private static Stretch LASTING(ReadOnlySpan<long> times, ReadOnlySpan<double> values, int start, int last, double limit, long lengthMs)
-    {
-        Stretch stretch = default;
-        int left = start;
-        int above = 0;
-        int counted = start;
-        double sum = 0;
-        for (int i = start; i <= last; i++)
-        {
-            above += values[i] >= limit ? 1 : 0;
-            while (i - left >= MinSamples && times[i] - times[left + 1] >= lengthMs)
-            {
-                above -= values[left] >= limit ? 1 : 0;
-                left++;
-            }
-
-            int size = i - left + 1;
-            if (size < MinSamples || times[i] - times[left] < lengthMs || above < size * LastingShare || values[i] < limit)
-            {
-                continue;
-            }
-
-            if (stretch.Count == 0)
-            {
-                // It began where the values first went over the limit, which may be before the window.
-                stretch.First = left;
-                while (stretch.First > start && values[stretch.First - 1] >= limit)
-                {
-                    stretch.First--;
-                }
-            }
-
-            for (counted = stretch.Count == 0 ? stretch.First : Math.Max(counted, left); counted <= i; counted++)
-            {
-                if (values[counted] >= limit)
-                {
-                    sum += values[counted];
-                    stretch.Count++;
-                }
-            }
-
-            stretch.Last = i;
-        }
-
-        // The average of a noisy stretch has no decimals worth reading, and half a queued item does not exist.
-        double mean = stretch.Count > 0 ? sum / stretch.Count : 0;
-        stretch.Mean = Math.Round(mean, mean < 10 ? 1 : 0);
-        return stretch;
-    }
-
-    private struct Stretch
-    {
-        public int First;
-        public int Last;
-        public int Count;
-        public double Mean;
     }
 }

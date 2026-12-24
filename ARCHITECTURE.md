@@ -102,6 +102,12 @@ severity.
   drops must recur (`RecurrenceDetector`), and memory, threads or a queue must climb for minutes (`TrendDetector`). How
   unusual a value is never decides by itself; bursts of allocation, traffic, GC or connections are `Info`, and so is memory
   climbing in the first five minutes of a server.
+- Lasting load is told as measured (`LastingLoad`). A window begins and ends at a sample at or above the limit and is the
+  shortest one that is long enough; four in five of its samples are at or above the limit. Windows that overlap or touch are
+  a stretch. The duration is that of the stretches added up, not the time between them, and the value is the mean of every
+  sample in them, dips included.
+- Time in which nothing was measured is not load. `SamplingPace` alone says what a pause in sampling is, for this and for
+  the user's limits: a step longer than 3 s and than three usual steps. NaN samples say nothing.
 - A metric has one finding per incident; repeats within two minutes are folded, and all bursts of a metric are one row with
   their number and peak. `At` is when it was last seen and `Since` when it began, as far as the kept samples show; both can
   move, so neither identifies an incident.
@@ -118,8 +124,11 @@ only the limit is reported. A breach that ended is past for the verdict and hide
   switching servers, which drops the samples, starts every hold again. The rules are the same for every server.
 - **Starting is strict**: every sample of the hold must be past the limit, two at least. **Ending is lenient**: it takes three
   samples in a row within the limit. NaN and missing samples do neither; a pause in sampling ends the run.
+- **The sentence does not claim more than was seen.** "Above the limit for the last 5 min" and a present value are only said
+  if every sample since the breach began was past the limit. Otherwise it went on and off, and the worst value is given.
+  For an ended breach only the samples from its first to its last breaching one count.
 - A rule has at most one finding, dated to its latest breaching sample. An ended breach is reported for five more minutes,
-  in the past tense (`WasAboveLimit`).
+  in the past tense (`WasAboveLimit`, `WasAboveLimitOnAndOff`).
 - The section of an enabled rule is sampled on every tick, whichever view is open.
 - `MetricRulesJsonConverter` skips stored rules it cannot read, one by one, so that a rule from another version never costs
   the other settings. `MetricRule.Clean` drops invalid ones and keeps 20 at most, one per

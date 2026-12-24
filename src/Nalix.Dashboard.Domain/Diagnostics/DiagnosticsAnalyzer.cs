@@ -1,7 +1,6 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
-using System.Buffers;
 using Nalix.Dashboard.Domain.Metrics;
 using Nalix.Dashboard.Domain.Statistics;
 
@@ -112,29 +111,18 @@ public sealed class DiagnosticsAnalyzer
 
     private static void SCAN(MetricSeries series, Detect detect, List<DiagnosticFinding> findings)
     {
-        int count = series.Count;
-        long[] times = ArrayPool<long>.Shared.Rent(count);
-        double[] values = ArrayPool<double>.Shared.Rent(count);
-        try
+        using SeriesCopy samples = new(series);
+        if (Counters.Contains(series.Path))
         {
-            series.CopyTo(times, values);
-            if (Counters.Contains(series.Path))
-            {
-                SKIP_GAPS(series, values);
-            }
+            SKIP_GAPS(series, samples.Values);
+        }
 
-            detect(series.Path, times.AsSpan(0, count), values.AsSpan(0, count), findings);
-        }
-        finally
-        {
-            ArrayPool<long>.Shared.Return(times);
-            ArrayPool<double>.Shared.Return(values);
-        }
+        detect(series.Path, samples.Times, samples.Values, findings);
     }
 
     // Nobody knows when a counter gained what it gained while nothing was measured, for example while the computer slept.
     // Read as one jump it would look like many errors within a second, so it is taken out.
-    private static void SKIP_GAPS(MetricSeries series, double[] values)
+    private static void SKIP_GAPS(MetricSeries series, Span<double> values)
     {
         int[] breaks = series.BreaksSince(series.Times[0]);
         double unseen = 0;

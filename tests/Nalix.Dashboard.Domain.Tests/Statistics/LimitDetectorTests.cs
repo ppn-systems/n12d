@@ -65,13 +65,35 @@ public sealed class LimitDetectorTests
     public void Detect_UpToTwoCalmSamples_DoNotEndTheBreach()
     {
         DiagnosticFinding? hovering = Detect(s_rule, [.. Repeat(90, 6), 70, 70, 90, 70, 90, 70, 70]);
-        Assert.Equal(NoticeCode.AboveLimit, hovering?.Message.Code);
-        Assert.Equal(new Quantity("DurationMs", 10_000), hovering?.Message.Args[2]);
+        Assert.Equal(NoticeCode.AboveLimitOnAndOff, hovering?.Message.Code);
+        Assert.Equal([new Quantity(Metric, 90), new Quantity(Metric, 80), new Quantity("DurationMs", 12_000)], hovering?.Message.Args);
 
         DiagnosticFinding? recovered = Detect(s_rule, [.. Repeat(90, 5), 97, 70, 70, 70]);
         Assert.Equal(NoticeCode.WasAboveLimit, recovered?.Message.Code);
         Assert.Equal(new Quantity(Metric, 97), recovered?.Message.Args[0]);
         Assert.Equal(6000, recovered?.At);
+    }
+
+    // Each sentence, above a limit of 80 and, mirrored, below it.
+    [Theory]
+    [InlineData(new double[] { 90, 90, 90, 90, 90, 97, 91 }, NoticeCode.AboveLimit, NoticeCode.BelowLimit, 91, 6000)]
+    [InlineData(new double[] { 90, 90, 90, 90, 90, 97, 70, 91 }, NoticeCode.AboveLimitOnAndOff, NoticeCode.BelowLimitOnAndOff, 97, 7000)]
+    [InlineData(new double[] { 90, 90, 90, 90, 90, 97, 91, 70 }, NoticeCode.AboveLimitOnAndOff, NoticeCode.BelowLimitOnAndOff, 97, 7000)]
+    [InlineData(new double[] { 90, 90, 90, 90, 90, 97, 91, 70, 70 }, NoticeCode.AboveLimitOnAndOff, NoticeCode.BelowLimitOnAndOff, 97, 8000)]
+    [InlineData(new double[] { 90, 90, 90, 90, 90, 97, 70, 70, 70 }, NoticeCode.WasAboveLimit, NoticeCode.WasBelowLimit, 97, 5000)]
+    [InlineData(new double[] { 90, 90, 90, 90, 90, 97, 70, 91, 70, 70, 70 }, NoticeCode.WasAboveLimitOnAndOff, NoticeCode.WasBelowLimitOnAndOff, 97, 7000)]
+    public void Detect_SaysWhetherTheBreachWasUnbroken(double[] values, NoticeCode above, NoticeCode below, double value, int durationMs)
+    {
+        Check(s_rule, values, above, value);
+        Check(s_rule with { Direction = RuleDirection.Below }, [.. values.Select(static v => 160 - v)], below, 160 - value);
+
+        void Check(MetricRule rule, double[] samples, NoticeCode code, double told)
+        {
+            DiagnosticFinding? finding = Detect(rule, samples);
+            Assert.Equal(code, finding?.Message.Code);
+            Assert.Equal([new Quantity(Metric, told), new Quantity(Metric, 80), new Quantity("DurationMs", durationMs)], finding?.Message.Args);
+            Assert.Equal(code >= NoticeCode.WasAboveLimit && code is not (NoticeCode.AboveLimitOnAndOff or NoticeCode.BelowLimitOnAndOff), finding?.HasEnded);
+        }
     }
 
     [Fact]
