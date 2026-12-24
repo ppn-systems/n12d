@@ -53,13 +53,16 @@ public sealed class LimitDetector
             return;
         }
 
-        IReadOnlyList<long> times = series.Times;
-        IReadOnlyList<double> values = series.Values;
+        using SeriesCopy samples = new(series);
+        ReadOnlySpan<long> times = samples.Times;
+        ReadOnlySpan<double> values = samples.Values;
         Run run = default;
         Run ended = default;
-        SamplingPace pace = series.Count > 2 ? SamplingPace.From(times[0], times[1], times[2]) : default;
+        int previous = -1;
+        long previousTime = 0;
+        long step = 0;
 
-        for (int i = 0; i < series.Count; i++)
+        for (int i = 0; i < values.Length; i++)
         {
             double value = values[i];
             if (!double.IsFinite(value))
@@ -68,11 +71,16 @@ public sealed class LimitDetector
             }
 
             long time = times[i];
-            if (pace.Next(time))
+            long elapsed = time - previousTime;
+            if (previous >= 0 && SamplingPace.MayBePause(elapsed, step) && SamplingPace.IsPause(times, values, previous, time))
             {
                 ended = run.Held ? run : ended;
                 run = default;
             }
+
+            step = previous < 0 ? 0 : elapsed;
+            previous = i;
+            previousTime = time;
 
             if (rule.IsBreachedBy(value))
             {
@@ -92,11 +100,11 @@ public sealed class LimitDetector
         // A hold longer than the kept history can never be seen in full; a breach that fills the history is the most
         // there will ever be, and staying silent about it would be worse than reporting it early.
         bool fillsHistory = series.Count == series.Capacity && run.Samples == series.Count;
-        bool current = (run.Held || fillsHistory) && !pace.IsPause(history.LatestTime);
+        bool current = (run.Held || fillsHistory) && previous >= 0 && !SamplingPace.IsPause(times, values, previous, history.LatestTime);
         Run found = current || run.Held ? run : ended;
         if (found.Samples > 0 && history.LatestTime - found.Last <= RememberMs)
         {
-            output.Add(CREATE_FINDING(rule, found, current, pace.Previous));
+            output.Add(CREATE_FINDING(rule, found, current, times[previous]));
         }
     }
 

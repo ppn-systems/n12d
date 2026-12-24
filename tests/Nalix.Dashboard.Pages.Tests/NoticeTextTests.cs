@@ -16,6 +16,7 @@ public sealed class NoticeTextTests
 {
     [Theory]
     [InlineData(NoticeCode.StaysHigh, "95.0% on average for 1m 18s, usually 5.0%", "Trung bình 95.0% suốt 1m 18s, bình thường 5.0%")]
+    [InlineData(NoticeCode.AlwaysHigh, "95.0% on average for 1m 18s", "Trung bình 95.0% suốt 1m 18s")]
     [InlineData(NoticeCode.AboveLimit, "95.0%, above the limit of 80.0% for the last 1m 18s", "95.0%, vượt ngưỡng 80.0% suốt 1m 18s qua")]
     [InlineData(NoticeCode.BelowLimit, "95.0%, below the limit of 80.0% for the last 1m 18s", "95.0%, dưới ngưỡng 80.0% suốt 1m 18s qua")]
     [InlineData(NoticeCode.WasAboveLimit, "Was above the limit of 80.0% for 1m 18s, up to 95.0%", "Đã vượt ngưỡng 80.0% trong 1m 18s, cao nhất 95.0%")]
@@ -28,9 +29,12 @@ public sealed class NoticeTextTests
     {
         Quantity value = new(MetricPaths.CpuPercent, 95);
         Quantity duration = new("DurationMs", 78_000);
-        Notice notice = code == NoticeCode.StaysHigh
-            ? new Notice(code, value, duration, new Quantity(MetricPaths.CpuPercent, 5))
-            : new Notice(code, value, new Quantity(MetricPaths.CpuPercent, 80), duration);
+        Notice notice = code switch
+        {
+            NoticeCode.StaysHigh => new Notice(code, value, duration, new Quantity(MetricPaths.CpuPercent, 5)),
+            NoticeCode.AlwaysHigh => new Notice(code, value, duration),
+            _ => new Notice(code, value, new Quantity(MetricPaths.CpuPercent, 80), duration)
+        };
 
         UiLanguage language = new();
         ResxStringLocalizer<PageTexts> texts = new(language);

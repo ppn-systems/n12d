@@ -25,157 +25,144 @@ internal readonly record struct LastingLoad(int First, int Last, long DurationMs
     private const double Share = 0.8;
 
     /// <summary>Looks for lasting load between two samples, in one pass.</summary>
+    /// <remarks>
+    /// The window and the stretches are locals of one loop: it runs for every sample in the WebAssembly interpreter, where a
+    /// call or a field costs as much as the work itself.
+    /// </remarks>
     public static LastingLoad? Find(ReadOnlySpan<long> times, ReadOnlySpan<double> values, int start, int last, double limit, long lengthMs)
     {
-        SamplingPace pace = PACE_BEFORE(times, values, start);
-        Window window = default;
-        Stretches stretches = default;
-        bool begun = false;
+        // The window ends at the sample read. Its edge is the latest sample from which on there is enough time and enough
+        // samples; it only moves forward. The window begins at the anchor: the last sample at or above the limit at or
+        // before the edge. runStart is where the values went over the limit, in the unbroken run that leads to the anchor.
+        int edge = 0;
+        int size = 0;    // samples from the edge on
+        int above = 0;   // of those, at or above the limit
+        int anchor = -1;
+        int behind = 0;  // samples after the anchor, up to the edge
+        int runStart = 0;
+        bool edgeHigh = false;
+        int previous = -1;
+        long previousTime = 0;
+        long step = 0;   // the one before this sample
+
+        // The stretches: where the first began, and the latest one.
+        int first = -1;
+        int from = 0;
+        int to = 0;
+        long closedMs = 0;
+        int count = 0;
+        double sum = 0;
+
         for (int i = start; i <= last; i++)
         {
-            if (!double.IsFinite(values[i]))
+            double value = values[i];
+            if (!double.IsFinite(value))
             {
                 continue;
             }
 
-            if (pace.Next(times[i]) || !begun)
+            long time = times[i];
+            bool high = value >= limit;
+            long elapsed = time - previousTime;
+            if (previous < 0 || (SamplingPace.MayBePause(elapsed, step) && SamplingPace.IsPause(times, values, previous, time)))
             {
-                window = new Window(i, values[i] >= limit);
-                begun = true;
+                edge = runStart = i;
+                size = above = behind = 0;
+                anchor = high ? i : -1;
+                edgeHigh = high;
             }
 
-            if (window.Slide(times, values, i, limit, lengthMs))
+            step = previous < 0 ? 0 : elapsed;
+            previous = i;
+            previousTime = time;
+            size++;
+            if (high)
             {
-                stretches.Add(times, values, window.RunStart, i);
+                above++;
             }
-        }
 
-        return stretches.Total(times);
-    }
-
-    // The pace remembers two steps, so the three samples before the incident tell what the whole series would.
-    private static SamplingPace PACE_BEFORE(ReadOnlySpan<long> times, ReadOnlySpan<double> values, int start)
-    {
-        SamplingPace pace = times.Length > 2 ? SamplingPace.From(times[0], times[1], times[2]) : default;
-        int from = start;
-        for (int seen = 0; from > 0 && seen < 3; from--)
-        {
-            seen += double.IsFinite(values[from - 1]) ? 1 : 0;
-        }
-
-        for (int i = from; i < start; i++)
-        {
-            if (double.IsFinite(values[i]))
+            while (size > MinSamples)
             {
-                _ = pace.Next(times[i]);
-            }
-        }
-
-        return pace;
-    }
-
-    // The shortest window that ends at the sample read last. Its edge is the latest sample from which on there is enough
-    // time and enough samples; it only moves forward. The window begins at the anchor: the last sample at or above the
-    // limit at or before the edge.
-    private struct Window(int first, bool above)
-    {
-        private int _edge = first;
-        private int _size;      // samples from the edge on
-        private int _above;     // of those, at or above the limit
-        private int _anchor = above ? first : -1;
-        private int _behind;    // samples after the anchor, up to the edge
-
-        /// <summary>Where the values went over the limit, in the unbroken run that leads to the anchor.</summary>
-        public int RunStart { get; private set; } = first;
-
-        /// <summary>Takes in the sample at <paramref name="end"/>. True if the window that ends there is mostly above the limit.</summary>
-        public bool Slide(ReadOnlySpan<long> times, ReadOnlySpan<double> values, int end, double limit, long lengthMs)
-        {
-            bool high = values[end] >= limit;
-            _size++;
-            _above += high ? 1 : 0;
-            while (_size > MinSamples)
-            {
-                int next = _edge + 1;
-                while (!double.IsFinite(values[next]))
+                int next = edge + 1;
+                double passed = values[next];
+                while (!double.IsFinite(passed))
                 {
-                    next++;
+                    passed = values[++next];
                 }
 
-                if (times[end] - times[next] < lengthMs)
+                if (time - times[next] < lengthMs)
                 {
                     break;
                 }
 
-                bool leaving = values[_edge] >= limit;
-                _size--;
-                _above -= leaving ? 1 : 0;
-                _edge = next;
-                if (values[next] >= limit)
+                size--;
+                if (edgeHigh)
                 {
-                    RunStart = leaving ? RunStart : next;
-                    _anchor = next;
-                    _behind = 0;
+                    above--;
+                }
+
+                edge = next;
+                if (passed >= limit)
+                {
+                    runStart = edgeHigh ? runStart : next;
+                    anchor = next;
+                    behind = 0;
+                    edgeHigh = true;
                 }
                 else
                 {
-                    _behind++;
+                    behind++;
+                    edgeHigh = false;
                 }
-            }
-
-            if (!high || _anchor < 0 || times[end] - times[_anchor] < lengthMs)
-            {
-                return false;
             }
 
             // Behind the edge only the anchor is above the limit.
-            int size = _size + _behind;
-            return size >= MinSamples && _above + (_behind > 0 ? 1 : 0) >= size * Share;
+            if (!high || anchor < 0 || time - times[anchor] < lengthMs || size + behind < MinSamples
+                || above + (behind > 0 ? 1 : 0) < (size + behind) * Share)
+            {
+                continue;
+            }
+
+            // Windows that overlap or touch are one stretch, so only its end moves. One that is over is added up.
+            if (first < 0 || runStart > to)
+            {
+                if (first < 0)
+                {
+                    first = runStart;
+                }
+                else
+                {
+                    closedMs += times[to] - times[from];
+                    ADD_UP(values[from..(to + 1)], ref sum, ref count);
+                }
+
+                from = runStart;
+            }
+
+            to = i;
         }
+
+        if (first < 0)
+        {
+            return null;
+        }
+
+        ADD_UP(values[from..(to + 1)], ref sum, ref count);
+
+        // The average of a noisy stretch has no decimals worth reading, and half a queued item does not exist.
+        double mean = sum / count;
+        return new LastingLoad(first, to, closedMs + times[to] - times[from], Math.Round(mean, mean < 10 ? 1 : 0));
     }
 
-    // Joins the windows to stretches and adds up what is in them.
-    private struct Stretches
+    private static void ADD_UP(ReadOnlySpan<double> stretch, ref double sum, ref int count)
     {
-        private int _first;
-        private int _from;      // of the latest stretch
-        private int _last;
-        private int _next;      // the first sample of the latest stretch that is not added up yet
-        private int _count;
-        private long _closedMs; // of the stretches before the latest
-        private double _sum;
-
-        public void Add(ReadOnlySpan<long> times, ReadOnlySpan<double> values, int from, int to)
+        foreach (double value in stretch)
         {
-            if (_count == 0 || from > _last)
+            if (double.IsFinite(value))
             {
-                _first = _count == 0 ? from : _first;
-                _closedMs += _count == 0 ? 0 : times[_last] - times[_from];
-                _from = _next = from;
+                sum += value;
+                count++;
             }
-
-            for (; _next <= to; _next++)
-            {
-                if (double.IsFinite(values[_next]))
-                {
-                    _sum += values[_next];
-                    _count++;
-                }
-            }
-
-            _last = to;
-        }
-
-        public readonly LastingLoad? Total(ReadOnlySpan<long> times)
-        {
-            if (_count == 0)
-            {
-                return null;
-            }
-
-            // The average of a noisy stretch has no decimals worth reading, and half a queued item does not exist.
-            double mean = _sum / _count;
-            return new LastingLoad(_first, _last, _closedMs + times[_last] - times[_from], Math.Round(mean, mean < 10 ? 1 : 0));
         }
     }
 }

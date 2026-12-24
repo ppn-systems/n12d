@@ -4,48 +4,63 @@
 namespace Nalix.Dashboard.Domain.Statistics;
 
 /// <summary>
-/// Follows the times of the samples and tells what is a pause in sampling: a step much longer than the usual one. Nobody
-/// saw what happened meanwhile. Slow sampling is not a pause.
+/// Tells what is a pause in sampling: a step much longer than the usual one. Nobody saw what happened meanwhile. Slow
+/// sampling is not a pause.
 /// </summary>
-internal struct SamplingPace
+internal static class SamplingPace
 {
     // A step longer than this, and than this many times the usual step, is a pause and not the sampling interval.
     private const long MinPauseMs = 3000;
     private const int PauseSteps = 3;
 
-    // The usual step is the longer of the last two: opening a view takes an extra sample, which cuts one step short.
-    private long _last;
-    private long _step;
-
-    /// <summary>Gets the time of the sample read last, or 0 before the first.</summary>
-    public long Previous { get; private set; }
+    // The usual step is the longest of this many before: opening a view takes an extra sample, which cuts one step short.
+    private const int StepsLookedBack = 2;
 
     /// <summary>
-    /// A pace that has read nothing yet. Before the first steps only the next ones can tell, and the shorter one is the
-    /// interval.
+    /// The part of the rule that needs no looking back, for a loop to ask before <see cref="IsPause"/>: nearly every step
+    /// ends here, and a call with the series costs more than the rest of the loop.
     /// </summary>
-    public static SamplingPace From(long first, long second, long third)
+    /// <param name="elapsed">The time since the sample read last.</param>
+    /// <param name="step">A step the usual one is taken from, such as the one before; 0 if none is known.</param>
+    public static bool MayBePause(long elapsed, long step) => elapsed > MinPauseMs && elapsed > PauseSteps * step;
+
+    /// <summary>
+    /// True if the time from the sample at <paramref name="previous"/> to <paramref name="time"/> is a pause. Samples
+    /// whose value says nothing are no samples here.
+    /// </summary>
+    /// <param name="times">The times of the whole series.</param>
+    /// <param name="values">Its values.</param>
+    /// <param name="previous">The index of the sample read last.</param>
+    /// <param name="time">The time of the sample after it, or the time that has come.</param>
+    public static bool IsPause(ReadOnlySpan<long> times, ReadOnlySpan<double> values, int previous, long time)
     {
-        long step = Math.Min(second - first, third - second);
-        return new SamplingPace { _last = step, _step = step };
+        long elapsed = time - times[previous];
+        return MayBePause(elapsed, 0) && IS_LONGER_THAN_USUAL(times, values, previous, elapsed);
     }
 
-    /// <summary>Reads the next sample. True if there was a pause before it.</summary>
-    public bool Next(long time)
+    private static bool IS_LONGER_THAN_USUAL(ReadOnlySpan<long> times, ReadOnlySpan<double> values, int previous, long elapsed)
     {
-        bool paused = false;
-        if (Previous > 0)
+        int later = previous;
+        int steps = 0;
+        for (int i = previous - 1; i >= 0 && steps < StepsLookedBack; i--)
         {
-            paused = IsPause(time);
-            long elapsed = time - Previous;
-            _step = Math.Max(_last, elapsed);
-            _last = elapsed;
+            if (!double.IsFinite(values[i]))
+            {
+                continue;
+            }
+
+            // Slow sampling is told by the first step already.
+            if (elapsed <= PauseSteps * (times[later] - times[i]))
+            {
+                return false;
+            }
+
+            later = i;
+            steps++;
         }
 
-        Previous = time;
-        return paused;
+        // At the start of a series only the next steps can tell, and the shorter one is the interval.
+        return steps == StepsLookedBack || times.Length <= 2
+            || elapsed > PauseSteps * Math.Min(times[1] - times[0], times[2] - times[1]);
     }
-
-    /// <summary>True if the time from the sample read last to <paramref name="time"/> is a pause.</summary>
-    public readonly bool IsPause(long time) => time - Previous > Math.Max(MinPauseMs, PauseSteps * _step);
 }
