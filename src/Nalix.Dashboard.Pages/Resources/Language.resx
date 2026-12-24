@@ -394,6 +394,10 @@
   <data name="Notice_BelowLimit" xml:space="preserve"><value>{0}, below the limit of {1} for the last {2}</value></data>
   <data name="Notice_WasAboveLimit" xml:space="preserve"><value>Was above the limit of {1} for {2}, up to {0}</value></data>
   <data name="Notice_WasBelowLimit" xml:space="preserve"><value>Was below the limit of {1} for {2}, down to {0}</value></data>
+  <data name="Notice_AboveLimitOnAndOff" xml:space="preserve"><value>Up to {0} in the last {2}, above the limit of {1} on and off</value></data>
+  <data name="Notice_BelowLimitOnAndOff" xml:space="preserve"><value>Down to {0} in the last {2}, below the limit of {1} on and off</value></data>
+  <data name="Notice_WasAboveLimitOnAndOff" xml:space="preserve"><value>Was above the limit of {1} on and off for {2}, up to {0}</value></data>
+  <data name="Notice_WasBelowLimitOnAndOff" xml:space="preserve"><value>Was below the limit of {1} on and off for {2}, down to {0}</value></data>
 
   <data name="Limit_Title" xml:space="preserve"><value>Limits</value></data>
   <data name="Limit_Hint" xml:space="preserve"><value>Choose how high or low a number may go. To set a limit for any metric, open its page.</value></data>

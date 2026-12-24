@@ -394,6 +394,10 @@
   <data name="Notice_BelowLimit" xml:space="preserve"><value>{0}, dưới ngưỡng {1} suốt {2} qua</value></data>
   <data name="Notice_WasAboveLimit" xml:space="preserve"><value>Đã vượt ngưỡng {1} trong {2}, cao nhất {0}</value></data>
   <data name="Notice_WasBelowLimit" xml:space="preserve"><value>Đã xuống dưới ngưỡng {1} trong {2}, thấp nhất {0}</value></data>
+  <data name="Notice_AboveLimitOnAndOff" xml:space="preserve"><value>Cao nhất {0} trong {2} qua, lúc vượt lúc không vượt ngưỡng {1}</value></data>
+  <data name="Notice_BelowLimitOnAndOff" xml:space="preserve"><value>Thấp nhất {0} trong {2} qua, lúc dưới lúc không dưới ngưỡng {1}</value></data>
+  <data name="Notice_WasAboveLimitOnAndOff" xml:space="preserve"><value>Đã vượt ngưỡng {1} từng lúc trong {2}, cao nhất {0}</value></data>
+  <data name="Notice_WasBelowLimitOnAndOff" xml:space="preserve"><value>Đã xuống dưới ngưỡng {1} từng lúc trong {2}, thấp nhất {0}</value></data>
 
   <data name="Limit_Title" xml:space="preserve"><value>Ngưỡng cảnh báo</value></data>
   <data name="Limit_Hint" xml:space="preserve"><value>Dashboard sẽ báo khi chỉ số vượt mức bạn đặt. Muốn đặt cho chỉ số khác, mở trang của chỉ số đó.</value></data>

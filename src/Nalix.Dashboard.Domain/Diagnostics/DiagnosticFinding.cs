@@ -54,5 +54,6 @@ public sealed record DiagnosticFinding(FindingKind Kind, FindingSeverity Severit
     public long Since { get; init; } = At;
 
     /// <summary>Gets a value indicating whether it says itself that it has ended, as a breach of a user's limit does.</summary>
-    public bool HasEnded => Message.Code is NoticeCode.WasAboveLimit or NoticeCode.WasBelowLimit;
+    public bool HasEnded => Message.Code is NoticeCode.WasAboveLimit or NoticeCode.WasBelowLimit
+        or NoticeCode.WasAboveLimitOnAndOff or NoticeCode.WasBelowLimitOnAndOff;
 }

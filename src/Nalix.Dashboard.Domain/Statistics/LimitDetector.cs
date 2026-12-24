@@ -17,6 +17,9 @@ namespace Nalix.Dashboard.Domain.Statistics;
 /// hovers around the limit is one breach and not many.
 /// </para>
 /// <para>
+/// A breach that had samples within the limit in it is told as one that went on and off.
+/// </para>
+/// <para>
 /// Missing and NaN samples say nothing: they neither start nor end a breach. A pause in sampling much longer than the
 /// interval ends the run, because nobody saw what happened meanwhile.
 /// </para>
@@ -32,10 +35,6 @@ public sealed class LimitDetector
 
     /// <summary>How long a breach is still reported after it ended, in milliseconds.</summary>
     public const long RememberMs = 5 * 60_000;
-
-    // A step longer than this, and than this many times the usual step, is a pause and not the sampling interval.
-    private const long MinPauseMs = 3000;
-    private const int PauseSteps = 3;
 
     /// <summary>
     /// Appends a <see cref="FindingKind.Limit"/> finding if the rule is breached, or was a short while ago.
@@ -58,13 +57,7 @@ public sealed class LimitDetector
         IReadOnlyList<double> values = series.Values;
         Run run = default;
         Run ended = default;
-        int calm = 0;
-        long previous = 0;
-
-        // The usual step is the longer of the last two: opening a view takes an extra sample, which cuts one step short.
-        // At the start only the next steps can tell, and the shorter one is the interval.
-        long last = series.Count > 2 ? Math.Min(times[1] - times[0], times[2] - times[1]) : 0;
-        long step = last;
+        SamplingPace pace = series.Count > 2 ? SamplingPace.From(times[0], times[1], times[2]) : default;
 
         for (int i = 0; i < series.Count; i++)
         {
@@ -75,29 +68,21 @@ public sealed class LimitDetector
             }
 
             long time = times[i];
-            if (previous > 0)
+            if (pace.Next(time))
             {
-                if (IS_PAUSE(time - previous, step))
-                {
-                    ended = run.Held ? run : ended;
-                    run = default;
-                }
-
-                step = Math.Max(last, time - previous);
-                last = time - previous;
+                ended = run.Held ? run : ended;
+                run = default;
             }
 
-            previous = time;
             if (rule.IsBreachedBy(value))
             {
                 run.Add(time, value, rule);
-                calm = 0;
             }
             else if (!run.Held)
             {
                 run = default;
             }
-            else if (++calm == CalmSamples)
+            else if (++run.Calm == CalmSamples)
             {
                 ended = run;
                 run = default;
@@ -107,27 +92,34 @@ public sealed class LimitDetector
         // A hold longer than the kept history can never be seen in full; a breach that fills the history is the most
         // there will ever be, and staying silent about it would be worse than reporting it early.
         bool fillsHistory = series.Count == series.Capacity && run.Samples == series.Count;
-        bool current = (run.Held || fillsHistory) && !IS_PAUSE(history.LatestTime - previous, step);
+        bool current = (run.Held || fillsHistory) && !pace.IsPause(history.LatestTime);
         Run found = current || run.Held ? run : ended;
         if (found.Samples > 0 && history.LatestTime - found.Last <= RememberMs)
         {
-            output.Add(CREATE_FINDING(rule, found, current));
+            output.Add(CREATE_FINDING(rule, found, current, pace.Previous));
         }
     }
 
-    private static bool IS_PAUSE(long elapsed, long step) => elapsed > Math.Max(MinPauseMs, PauseSteps * step);
-
-    private static DiagnosticFinding CREATE_FINDING(MetricRule rule, Run run, bool current)
+    // "Above the limit for the last five minutes, now 95 %" is only true if no sample since it began was within the limit.
+    // Otherwise the sentence says that it went on and off, and gives the worst value.
+    private static DiagnosticFinding CREATE_FINDING(MetricRule rule, Run run, bool current, long latestSample)
     {
         bool above = rule.Direction == RuleDirection.Above;
-        NoticeCode code = current
-            ? above ? NoticeCode.AboveLimit : NoticeCode.BelowLimit
-            : above ? NoticeCode.WasAboveLimit : NoticeCode.WasBelowLimit;
+
+        // What came after an ended breach is no part of it.
+        bool onAndOff = run.Broken || (current && run.Calm > 0);
+        NoticeCode code = (current, onAndOff) switch
+        {
+            (true, false) => above ? NoticeCode.AboveLimit : NoticeCode.BelowLimit,
+            (true, true) => above ? NoticeCode.AboveLimitOnAndOff : NoticeCode.BelowLimitOnAndOff,
+            (false, false) => above ? NoticeCode.WasAboveLimit : NoticeCode.WasBelowLimit,
+            (false, true) => above ? NoticeCode.WasAboveLimitOnAndOff : NoticeCode.WasBelowLimitOnAndOff
+        };
         Notice message = new(
             code,
-            new Quantity(rule.Metric, current ? run.Latest : run.Worst),
+            new Quantity(rule.Metric, current && !onAndOff ? run.Latest : run.Worst),
             new Quantity(rule.Metric, rule.Limit),
-            new Quantity("DurationMs", run.Last - run.First));
+            new Quantity("DurationMs", (current && onAndOff ? latestSample : run.Last) - run.First));
 
         return new DiagnosticFinding(FindingKind.Limit, rule.Severity, rule.Metric, message, Math.Abs(run.Worst - rule.Limit), run.Last) { Since = run.First };
     }
@@ -141,6 +133,8 @@ public sealed class LimitDetector
         public double Worst;
         public int Samples;
         public bool Held;
+        public int Calm;    // samples within the limit since the last one past it
+        public bool Broken; // some lie between the first and the last one past it
 
         public void Add(long time, double value, MetricRule rule)
         {
@@ -150,6 +144,8 @@ public sealed class LimitDetector
                 Worst = value;
             }
 
+            Broken |= Calm > 0;
+            Calm = 0;
             Last = time;
             Latest = value;
             Worst = rule.Direction == RuleDirection.Above ? Math.Max(Worst, value) : Math.Min(Worst, value);

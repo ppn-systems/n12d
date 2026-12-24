@@ -126,5 +126,17 @@ public enum NoticeCode : byte
     WasAboveLimit,
 
     /// <summary>A breach that ended: it fell to {0}, below the limit of {1}, and lasted {2}.</summary>
-    WasBelowLimit
+    WasBelowLimit,
+
+    /// <summary>A breach going on now with samples within the limit in it: up to {0} in the last {2}, above the limit of {1} on and off.</summary>
+    AboveLimitOnAndOff,
+
+    /// <summary>A breach going on now with samples within the limit in it: down to {0} in the last {2}, below the limit of {1} on and off.</summary>
+    BelowLimitOnAndOff,
+
+    /// <summary>A breach that ended: it went on and off above the limit of {1} for {2} and peaked at {0}.</summary>
+    WasAboveLimitOnAndOff,
+
+    /// <summary>A breach that ended: it went on and off below the limit of {1} for {2} and fell to {0}.</summary>
+    WasBelowLimitOnAndOff
 }
