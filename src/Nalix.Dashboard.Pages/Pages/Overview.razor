@@ -53,12 +53,12 @@
     private UiTone QueueTone() => Lasting("Process.ThreadPoolPendingItems") > 100 ? UiTone.Warn : UiTone.Neutral;
 
     // Errors of last week are in the number; the mark is for those that happen now.
-    private UiTone ErrorTone() => Store.History.Rate("Dispatch.PipelineMetrics.TotalErrors")?.PerSecond.Latest > 0 ? UiTone.Warn : UiTone.Neutral;
+    private UiTone ErrorTone() => Store.History.Rate("Dispatch.PipelineMetrics.TotalErrors") is { IsCurrent: true, PerSecond.Latest: > 0 } ? UiTone.Warn : UiTone.Neutral;
 
     // A mark that comes and goes with every peak would say nothing.
     private double Lasting(string path)
     {
         int samples = Math.Max(5, 20_000 / Math.Max(1, Store.Settings.IntervalMs));
-        return Series(path) is { } series && series.Count >= samples ? Nalix.Dashboard.Domain.Statistics.SeriesMath.Median(series.Tail(samples)) : double.NaN;
+        return Series(path) is { } series && Store.History.IsCurrent(series) && series.Count >= samples ? Nalix.Dashboard.Domain.Statistics.SeriesMath.Median(series.Tail(samples)) : double.NaN;
     }
 }

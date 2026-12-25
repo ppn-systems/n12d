@@ -26,7 +26,7 @@ else
         @if (Data is { Count: > 0 } data)
         {
             <UiStatGroup>
-                <UiStat Label="@L["Met_Latest"]" Value="@Format(_latest)" Hint="@(_shown is null ? null : L["Unit_Total", FormatTotal(data.Latest)].Value)" />
+                <UiStat Label="@L["Met_Latest"]" Value="@Format(_chart.Current)" Hint="@(_shown is null ? null : L["Unit_Total", FormatTotal(Latest(data.Path))].Value)" />
                 <UiStat Label="@L["Met_Min"]" Value="@Format(_min)" />
                 <UiStat Label="@L["Met_Max"]" Value="@Format(_max)" />
                 <UiStat Label="@L["Met_Average"]" Value="@Format(_mean)" />
@@ -52,7 +52,7 @@ else
                 }
                 else
                 {
-                    <FindingList Findings="@_findings" Now="@data.LatestTime" />
+                    <FindingList Findings="@_findings" Now="@Store.History.LatestTime" />
                 }
             </UiCard>
         }
@@ -65,7 +65,6 @@ else
     private UiChartSeries _chart = new(string.Empty, default, default, UiTone.Accent);
     private CounterRate? _shown;
     private bool _total;
-    private double _latest = double.NaN;
     private double _min = double.NaN;
     private double _max = double.NaN;
     private double _mean = double.NaN;
@@ -143,17 +142,19 @@ else
     private void Summarize()
     {
         MetricSeries? data = Data;
-        if (data is null || data.Count == 0 || data.LatestTime == _analyzedAt)
+        // Once per sample, not once per new number: what is current, and whether a limit is breached now, changes without one.
+        if (data is null || data.Count == 0 || Store.History.LatestTime == _analyzedAt)
         {
             return;
         }
 
-        _analyzedAt = data.LatestTime;
+        _analyzedAt = Store.History.LatestTime;
 
         // A counter is read by how fast it grows, unless the viewer wants the total.
         _shown = _total ? null : Store.History.Rate(Path!);
-        _chart = _shown is null ? ChartWindow.Slice(data, Names.Short(Path!), 1, 0)! : ChartWindow.Slice(_shown, Names.Short(Path!), 1, 0);
-        _latest = _chart.Latest;
+        _chart = _shown is null
+            ? ChartWindow.Slice(data, Names.Short(Path!), 1, 0)! with { IsCurrent = Store.History.IsCurrent(data) }
+            : ChartWindow.Slice(_shown, Names.Short(Path!), 1, 0);
         _min = double.PositiveInfinity;
         _max = double.NegativeInfinity;
         _chart.Extend(ref _min, ref _max);

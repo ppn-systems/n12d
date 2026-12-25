@@ -11,4 +11,10 @@ namespace Nalix.Dashboard.Domain.Reports;
 /// <param name="Target">The request flag that selects the section.</param>
 /// <param name="Key">The top-level JSON property name (<see cref="RuntimeObservationSections"/>).</param>
 /// <param name="Slug">The URL segment used by the section page.</param>
-public sealed record SectionInfo(RuntimeObservationTargets Target, string Key, string Slug);
+public sealed record SectionInfo(RuntimeObservationTargets Target, string Key, string Slug)
+{
+    /// <summary>Tells whether a request for these sections asks for this one.</summary>
+    /// <param name="targets">The requested sections.</param>
+    /// <returns><see langword="true"/> when it does.</returns>
+    public bool IsAskedBy(RuntimeObservationTargets targets) => (targets & Target) != 0;
+}

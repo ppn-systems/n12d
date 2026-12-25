@@ -2,10 +2,10 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Application.Settings;
-using Nalix.Dashboard.Application.Tests.TestSupport;
 using Nalix.Dashboard.Domain.Connection;
 using Nalix.Dashboard.Domain.Diagnostics;
 using Nalix.Dashboard.Domain.Reports;
+using Nalix.Dashboard.TestKit;
 using Nalix.Observability.Contracts;
 
 namespace Nalix.Dashboard.Application.Tests;

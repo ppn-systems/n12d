@@ -92,18 +92,16 @@
                 continue;
             }
 
-            double? now = spec.Now?.Invoke();
-            UiChartSeries? first = now is null
-                ? ChartWindow.Slice(Series(spec.Path), spec.Label, 1, window)
-                : ChartWindow.SliceUpTo(Series(spec.Path), spec.Label, 1, window, Store.History.LatestTime);
-            if (first is null)
+            MetricSeries? series = Series(spec.Path);
+            if (series is null && spec.IsSent?.Invoke() != true)
             {
                 continue;
             }
 
-            UiChartSeries? second = spec.SecondPath is null ? null : ChartWindow.Slice(Series(spec.SecondPath), spec.SecondName ?? string.Empty, 2, window);
+            UiChartSeries first = Line(series, spec.Label, 1, window);
+            UiChartSeries? second = spec.SecondPath is { } path && Series(path) is { } other ? Line(other, spec.SecondName ?? string.Empty, 2, window) : null;
             _start = Math.Min(_start, first.Times.Span[0]);
-            _end = Math.Max(_end, first.Times.Span[^1]);
+            _end = Math.Max(_end, Math.Max(first.Times.Span[^1], second?.Times.Span[^1] ?? 0));
             _lanes.Add(new UiLane(
                 spec.Label,
                 second is null ? [first] : [first, second],
@@ -113,20 +111,25 @@
                 MetricUrl(spec.Path))
             {
                 Facts = spec.Facts?.Invoke() ?? [],
-                Now = now,
             });
         }
     }
+
+    private UiChartSeries Line(MetricSeries? series, string name, int slot, int window)
+        => ChartWindow.SliceUpTo(series, name, slot, window, Store.History.LatestTime, series is not null && Store.History.IsCurrent(series));
 
     private void AddCounter(LaneSpec spec, string name, CounterRate rate, int window)
     {
         // The rate begins later than the total, but the lane covers the same time as the others.
         MetricSeries total = Series(spec.Path)!;
-        _start = Math.Min(_start, window <= 0 ? total.Times[0] : Math.Max(total.Times[0], total.LatestTime - (window * 1000L)));
-        _end = Math.Max(_end, total.LatestTime);
+        long end = Store.History.IsCurrent(total) ? total.LatestTime : Store.History.LatestTime;
+        _start = Math.Min(_start, window <= 0 ? total.Times[0] : Math.Max(total.Times[0], end - (window * 1000L)));
+        UiChartSeries line = ChartWindow.SliceUpTo(rate, spec.Label, 1, window, Store.History.LatestTime);
+        _end = Math.Max(_end, Math.Max(end, line.Times.Span[^1]));
 
         List<UiFact> facts = [.. spec.Facts?.Invoke() ?? []];
-        if (rate.Total > 0)
+        // Nothing counted says nothing; a total that is not known reads as a dash.
+        if (rate.Total != 0)
         {
             facts.Add(new UiFact(L["Unit_Total", UiFormat.Auto(name, rate.Total)]));
             double share = Remarkable.Share(Store.History, spec.Path, out string whole);
@@ -138,7 +141,7 @@
 
         _lanes.Add(new UiLane(
             spec.Label,
-            [ChartWindow.Slice(rate, spec.Label, 1, window)],
+            [line],
             L.RateText(rate, name),
             UiFormat.IsBytes(name),
             spec.Tone?.Invoke() ?? UiTone.Neutral,

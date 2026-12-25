@@ -110,10 +110,10 @@ public sealed class DashboardStore : IAsyncDisposable
     public long SampleCount { get; private set; }
 
     /// <summary>
-    /// Gets the latest node of a section, even if the most recent tick did not sample it.
+    /// Gets the node of a section from the latest answer for it, even if the most recent tick did not sample it.
     /// </summary>
     /// <param name="section">The section.</param>
-    /// <returns>The node, or <see langword="null"/> when never received.</returns>
+    /// <returns>The node, or <see langword="null"/> when never received or missing from that answer.</returns>
     public ReportNode? GetSection(SectionInfo section)
     {
         ArgumentNullException.ThrowIfNull(section);
@@ -421,7 +421,7 @@ public sealed class DashboardStore : IAsyncDisposable
         }
 
         SampleCount++;
-        _samples.Add(snapshot, Settings.IntervalMs);
+        _samples.Add(snapshot, Settings.IntervalMs, targets);
         Recorder.Capture(History, snapshot);
         _supervisor.ReportSuccess();
         NOTIFY(StoreChange.Samples);

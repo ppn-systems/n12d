@@ -30,27 +30,42 @@ public static class ChartWindow
     }
 
     /// <summary>
-    /// Builds a chart series that ends now, for a metric the current report may be without: where it has no value, the
-    /// line stops and there is nothing to read.
+    /// Builds a chart series that ends now: where the latest value is not current, the line stops at it and there is
+    /// nothing to read after it.
     /// </summary>
     /// <param name="series">The source series, or <see langword="null"/>.</param>
     /// <param name="name">The legend name.</param>
     /// <param name="slot">The chart palette slot (1–7).</param>
     /// <param name="windowSeconds">The window; 0 keeps every sample.</param>
     /// <param name="now">The time of the latest sample, Unix milliseconds.</param>
-    /// <returns>The chart series; its last sample is at <paramref name="now"/>.</returns>
-    public static UiChartSeries SliceUpTo(MetricSeries? series, string name, int slot, int windowSeconds, long now)
+    /// <param name="isCurrent">Whether the latest value of the series is the one of now.</param>
+    /// <returns>The chart series; when not current, its last sample is a NaN at <paramref name="now"/>.</returns>
+    public static UiChartSeries SliceUpTo(MetricSeries? series, string name, int slot, int windowSeconds, long now, bool isCurrent)
     {
-        UiChartSeries cut = CUT(series, name, slot, windowSeconds, now);
-        if (cut.Times.Length > 0 && cut.Times.Span[^1] >= now)
+        // A current value may be older than the latest sample: a section nobody watches is not in every one.
+        if (isCurrent && series is { Count: > 0 })
         {
-            return cut;
+            return CUT(series, name, slot, windowSeconds, series.LatestTime);
         }
 
+        UiChartSeries cut = CUT(series, name, slot, windowSeconds, now);
         long[] times = [.. cut.Times.Span, now];
         double[] values = [.. cut.Values.Span, double.NaN];
         int[] breaks = [.. cut.Breaks.Span, cut.Times.Length];
-        return cut with { Times = times, Values = values, Breaks = breaks };
+        return cut with { Times = times, Values = values, Breaks = breaks, IsCurrent = false };
+    }
+
+    /// <summary>Builds a chart series of how fast a counter grows that ends now.</summary>
+    /// <param name="rate">The rate.</param>
+    /// <param name="name">The legend name.</param>
+    /// <param name="slot">The chart palette slot (1–7).</param>
+    /// <param name="windowSeconds">The window; 0 keeps every sample.</param>
+    /// <param name="now">The time of the latest sample, Unix milliseconds.</param>
+    /// <returns>The chart series, in the unit <see cref="MetricText.RateText"/> writes.</returns>
+    public static UiChartSeries SliceUpTo(CounterRate rate, string name, int slot, int windowSeconds, long now)
+    {
+        ArgumentNullException.ThrowIfNull(rate);
+        return PACE(rate, SliceUpTo(rate.PerSecond, name, slot, windowSeconds, now, rate.IsCurrent));
     }
 
     /// <summary>
@@ -64,11 +79,12 @@ public static class ChartWindow
     public static UiChartSeries Slice(CounterRate rate, string name, int slot, int windowSeconds)
     {
         ArgumentNullException.ThrowIfNull(rate);
-        if (Slice(rate.PerSecond, name, slot, windowSeconds) is not { } series)
-        {
-            return new UiChartSeries(name, default, default, UiTone.Accent, slot);
-        }
+        UiChartSeries series = Slice(rate.PerSecond, name, slot, windowSeconds) ?? new UiChartSeries(name, default, default, UiTone.Accent, slot);
+        return PACE(rate, series with { IsCurrent = rate.IsCurrent });
+    }
 
+    private static UiChartSeries PACE(CounterRate rate, UiChartSeries series)
+    {
         if (!rate.IsSlow)
         {
             return series;

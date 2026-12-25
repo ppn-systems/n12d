@@ -6,15 +6,14 @@ using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Domain.Connection;
 using Nalix.Dashboard.Domain.Notices;
 using Nalix.Dashboard.Domain.Reports;
-using Nalix.Dashboard.TestKit;
 using Nalix.Observability.Contracts;
 
-namespace Nalix.Dashboard.Application.Tests.TestSupport;
+namespace Nalix.Dashboard.TestKit;
 
 /// <summary>
 /// An in-memory stand-in for the transport and the settings store.
 /// </summary>
-internal sealed class FakeServer : IObservabilityConnection, ISnapshotSource, ISettingsStore
+public sealed class FakeServer : IObservabilityConnection, ISnapshotSource, ISettingsStore
 {
     public static readonly string Key = new('a', AccessKey.HexLength);
 

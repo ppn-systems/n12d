@@ -76,7 +76,7 @@ takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
    (`Dispatch.MiddlewareMetrics[Auth].TotalExecutions`) and derives rates from cumulative counters
    (CPU %, allocation rate, GC/s) through `ProcessRates`; GC/s is that of generation 0, which counts every collection.
    Every other counter named in `Counters` gets its growth from `MetricHistory.Rate(path)`, a `CounterRate` worked out when
-   a view first asks for it; a total that goes backwards starts the rate afresh. `MetricHistory.Change(path)` adds up what a
+   a view first asks for it; a total that goes backwards, a restart or a server clock set back starts the rate afresh. `MetricHistory.Change(path)` adds up what a
    counter gained over the kept samples. `ServerRestarts` notes a restart as it is recorded: `Process.UptimeMs` is shorter
    than the time since the previous sample. Across a restart the new total is what was counted; otherwise the increase is,
    and a fall counts as nothing. `Clocks` lists the uptimes and times of day, which are shown as they are and never analysed.
@@ -85,6 +85,10 @@ takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
    (`Require`). Values outside lists and items of lists have separate limits, so a server with a thousand object pools leaves
    room for every other section. `MetricRecorder` reads long lists from the report itself, up to 4,096 columns, and counts
    what it left out.
+   **Current.** A series keeps the last number there was; what stands for the present is `MetricHistory.Current(path)`
+   (`CounterRate.IsCurrent` for a rate): the value came with the latest answer for its section, or, without a section, with
+   the latest sample. A section that was asked for and did not come is forgotten and its values read a dash; one that was
+   not asked for keeps them. A lane ends now, so the line of a value that has stopped ends at its last number.
 5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
    `RenderOn`: a sample never re-renders the shell. Views draw a report of more than 8 KB after the browser task that read
    it (`DrawQueue`), and one that takes over 20 ms ends the turn, so scrolling and typing come in between. Charts draw at most 240 points per line, keeping

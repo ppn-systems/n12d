@@ -19,6 +19,11 @@ public sealed record UiChartSeries(string Name, ReadOnlyMemory<long> Times, Read
     /// </summary>
     public ReadOnlyMemory<int> Breaks { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether <see cref="Latest"/> is the value of now. It is for a chart of a chosen period.
+    /// </summary>
+    public bool IsCurrent { get; init; } = true;
+
     /// <summary>Gets the CSS colour of the line.</summary>
     public string Color => Slot is { } slot
         ? "var(--chart-" + Math.Clamp(slot, 1, 7).ToString(System.Globalization.CultureInfo.InvariantCulture) + ")"
@@ -48,6 +53,9 @@ public sealed record UiChartSeries(string Name, ReadOnlyMemory<long> Times, Read
             return double.NaN;
         }
     }
+
+    /// <summary>Gets the number to show while nothing is pointed at: <see cref="Latest"/> if it is current, or NaN.</summary>
+    public double Current => IsCurrent ? Latest : double.NaN;
 
     /// <summary>Reads the sample closest to a time.</summary>
     /// <param name="time">The time, Unix milliseconds.</param>
