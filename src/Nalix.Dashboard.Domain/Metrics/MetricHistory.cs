@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Nalix.Dashboard.Domain.Reports;
+using Nalix.Observability.Contracts;
 
 namespace Nalix.Dashboard.Domain.Metrics;
 
@@ -34,8 +35,9 @@ public sealed class MetricHistory
     private readonly HashSet<string> _longLists = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CounterRate> _counters = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CounterGrowth> _growths = new(StringComparer.Ordinal);
-    private readonly ProcessRates _rates = new();
     private readonly ServerRestarts _restarts = new();
+    private readonly SectionAnswers _answers = new();
+    private readonly ProcessRates _rates;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MetricHistory"/> class.
@@ -45,6 +47,7 @@ public sealed class MetricHistory
     public MetricHistory(int capacity, MetricHistory? previous = null)
     {
         Capacity = capacity;
+        _rates = new ProcessRates(_restarts);
         _followed = previous?._followed ?? new FollowedMetrics();
         _series = new MetricSeriesSet(capacity, _followed, path =>
         {
@@ -71,6 +74,23 @@ public sealed class MetricHistory
     /// <param name="path">The metric path.</param>
     /// <returns>The series, or <see langword="null"/> when never recorded.</returns>
     public MetricSeries? Get(string path) => _series.All.GetValueOrDefault(path);
+
+    /// <summary>
+    /// Gets the value of a metric as it is now. <see cref="MetricSeries.Latest"/> is the last number there was, which
+    /// the server may not report any more.
+    /// </summary>
+    /// <param name="path">The metric path.</param>
+    /// <returns>The value, or NaN when it is not known.</returns>
+    public double Current(string path) => Get(path) is { } series && IsCurrent(series) ? series.Latest : double.NaN;
+
+    /// <summary>Tells whether the latest value of a series is the one of now.</summary>
+    /// <param name="series">A series of this history.</param>
+    /// <returns><see langword="true"/> when it came with the latest answer for its section.</returns>
+    public bool IsCurrent(MetricSeries series)
+    {
+        ArgumentNullException.ThrowIfNull(series);
+        return _answers.IsCurrent(series);
+    }
 
     /// <summary>
     /// Keeps the item a metric belongs to from now on, even if it is in a long list. The latest few are remembered.
@@ -126,7 +146,7 @@ public sealed class MetricHistory
                 return null;
             }
 
-            rate = new CounterRate(total);
+            rate = new CounterRate(total, _answers, _restarts);
             _counters.Add(path, rate);
         }
 
@@ -166,13 +186,15 @@ public sealed class MetricHistory
     /// </summary>
     /// <param name="snapshot">The snapshot.</param>
     /// <param name="intervalMs">The time between samples, which tells a gap from a late sample; 0 when unknown.</param>
-    public void Record(ObservationSnapshot snapshot, double intervalMs = 0)
+    /// <param name="asked">The sections asked for; when omitted, the ones found count as asked.</param>
+    public void Record(ObservationSnapshot snapshot, double intervalMs = 0, RuntimeObservationTargets asked = RuntimeObservationTargets.NONE)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
 
         // Samples never overlap, so a slow answer stretches the interval without anything having been left out.
         double gapMs = intervalMs > 0 ? (MissedSamples * Math.Max(intervalMs, snapshot.RoundTripMs)) + TimerSlackMs : double.PositiveInfinity;
         _series.Begin(snapshot.SampledAt, gapMs);
+        _answers.Take(snapshot, asked);
 
         foreach (ReportNode section in snapshot.Root.Children)
         {
@@ -183,11 +205,13 @@ public sealed class MetricHistory
         _series.Add(MetricPaths.PayloadBytes, snapshot.PayloadBytes, isItem: false);
         if (snapshot.Get(Sections.Process) is { } process)
         {
-            _rates.Update(process, snapshot.SampledAt, (path, value) => _series.Add(path, value, isItem: false));
+            // Before the rates, which must not be worked out from two processes.
             if (process.TryGetNumber("UptimeMs", out double uptimeMs))
             {
                 _restarts.Observe(snapshot.SampledAt, uptimeMs);
             }
+
+            _rates.Update(process, snapshot.SampledAt, (path, value) => _series.Add(path, value, isItem: false));
         }
     }
 

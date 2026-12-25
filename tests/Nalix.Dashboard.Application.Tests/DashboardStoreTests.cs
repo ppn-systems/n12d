@@ -48,6 +48,39 @@ public sealed class DashboardStoreTests
     }
 
     [Fact]
+    public async Task Sample_ForgetsAWatchedSectionThatStoppedComing()
+    {
+        FakeServer server = new() { Report = """{"Process":{"UptimeMs":5},"Tasks":{"WorkersRunning":3}}""" };
+        DashboardStore store = await ConnectedAsync(server);
+        store.Watch(RuntimeObservationTargets.TASKS).Dispose();
+        Assert.NotNull(store.GetSection(Sections.Tasks));
+
+        server.Report = """{"Process":{"UptimeMs":5}}""";
+        store.Watch(RuntimeObservationTargets.TASKS).Dispose();
+        Assert.Null(store.GetSection(Sections.Tasks));
+        Assert.NotNull(store.GetSection(Sections.Process));
+
+        server.Report = """{"Process":{"UptimeMs":5},"Tasks":{"WorkersRunning":4}}""";
+        store.Watch(RuntimeObservationTargets.TASKS).Dispose();
+        Assert.Equal(4, store.GetSection(Sections.Tasks)?.Get("WorkersRunning")?.Number);
+        Assert.Equal(4, store.History.Current("Tasks.WorkersRunning"));
+    }
+
+    [Fact]
+    public async Task Sample_KeepsASectionItDidNotAskFor()
+    {
+        FakeServer server = new() { Report = """{"Process":{"UptimeMs":5},"Tasks":{"WorkersRunning":3}}""" };
+        DashboardStore store = await ConnectedAsync(server);
+        store.Watch(RuntimeObservationTargets.TASKS).Dispose();
+
+        server.Report = """{"Process":{"UptimeMs":5}}""";
+        store.Watch(RuntimeObservationTargets.SESSIONS).Dispose();
+
+        Assert.NotNull(store.GetSection(Sections.Tasks));
+        Assert.Equal(3, store.History.Current("Tasks.WorkersRunning"));
+    }
+
+    [Fact]
     public async Task Sample_OnlyAnnouncesSamples()
     {
         FakeServer server = new();

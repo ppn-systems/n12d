@@ -4,6 +4,7 @@
 using Nalix.Dashboard.Application.Settings;
 using Nalix.Dashboard.Domain.Metrics;
 using Nalix.Dashboard.Domain.Reports;
+using Nalix.Observability.Contracts;
 
 namespace Nalix.Dashboard.Application.Sampling;
 
@@ -20,23 +21,34 @@ internal sealed class SampleArchive
     /// <summary>Gets the most recent snapshot.</summary>
     public ObservationSnapshot? Latest { get; private set; }
 
-    /// <summary>Gets the latest node of a section, even if the most recent sample did not have it.</summary>
+    /// <summary>Gets the node of a section from the latest answer for it, even if the most recent sample did not ask.</summary>
     /// <param name="key">The section key.</param>
-    /// <returns>The node, or <see langword="null"/> when never received.</returns>
+    /// <returns>The node, or <see langword="null"/> when never received or missing from that answer.</returns>
     public ReportNode? Section(string key) => _sections.GetValueOrDefault(key);
 
     /// <summary>Keeps a sample.</summary>
     /// <param name="snapshot">The sample.</param>
     /// <param name="intervalMs">The time between samples.</param>
-    public void Add(ObservationSnapshot snapshot, double intervalMs)
+    /// <param name="asked">The sections it was asked for.</param>
+    public void Add(ObservationSnapshot snapshot, double intervalMs, RuntimeObservationTargets asked)
     {
         Latest = snapshot;
+
+        // What was asked for and is not in the answer is not the server's to say any more.
+        for (int i = 0; i < Sections.All.Count; i++)
+        {
+            if (Sections.All[i].IsAskedBy(asked))
+            {
+                _ = _sections.Remove(Sections.All[i].Key);
+            }
+        }
+
         foreach (ReportNode section in snapshot.Root.Children)
         {
             _sections[section.Name] = section;
         }
 
-        History.Record(snapshot, intervalMs);
+        History.Record(snapshot, intervalMs, asked);
     }
 
     /// <summary>Drops everything, for a server that has sent nothing yet.</summary>

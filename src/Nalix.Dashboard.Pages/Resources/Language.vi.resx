@@ -210,7 +210,7 @@
   <data name="Sec_Raw" xml:space="preserve"><value>JSON gốc</value></data>
   <data name="Sec_NoData" xml:space="preserve"><value>Chưa có dữ liệu</value></data>
   <data name="Sec_Waiting" xml:space="preserve"><value>Đang chờ mẫu đầu tiên…</value></data>
-  <data name="Sec_Unregistered" xml:space="preserve"><value>Server chưa bật thành phần này, hoặc nó chưa có báo cáo.</value></data>
+  <data name="Sec_Unregistered" xml:space="preserve"><value>Server chưa bật thành phần này, báo cáo của nó bị lỗi, hoặc chưa tới.</value></data>
   <data name="Sec_Measurements" xml:space="preserve"><value>Số liệu {0}</value></data>
   <data name="Sec_Truncated" xml:space="preserve"><value>Danh sách dài đã được cắt bớt cho vừa một phản hồi. Các tổng ở trên vẫn đúng; mở JSON gốc để xem dữ liệu đã gửi.</value></data>
   <data name="Sec_UnhealthyPools" xml:space="preserve"><value>Các pool này thường xuyên cạn nên phải tạo object mới thay vì dùng lại: {0}</value></data>

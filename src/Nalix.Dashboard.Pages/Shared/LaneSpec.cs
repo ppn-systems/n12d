@@ -15,9 +15,9 @@ namespace Nalix.Dashboard.Pages.Shared;
 /// <param name="SecondPath">The metric of the second line, in the same unit.</param>
 /// <param name="Facts">The facts beside the number, read on every render.</param>
 /// <param name="Tone">The state of the lane, read on every render.</param>
-/// <param name="Now">
-/// For a metric that only the current report can tell, read on every render: the headline number, NaN for a dash, or
-/// <see langword="null"/> when the server does not send it.
+/// <param name="IsSent">
+/// Tells whether the server sends the metric although there was no number of it yet, so that the lane is there with a
+/// dash; read on every render.
 /// </param>
 public sealed record LaneSpec(
     string Label,
@@ -27,4 +27,4 @@ public sealed record LaneSpec(
     string? SecondPath = null,
     Func<IReadOnlyList<UiFact>>? Facts = null,
     Func<UiTone>? Tone = null,
-    Func<double?>? Now = null);
+    Func<bool>? IsSent = null);

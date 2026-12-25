@@ -210,7 +210,7 @@
   <data name="Sec_Raw" xml:space="preserve"><value>Raw JSON</value></data>
   <data name="Sec_NoData" xml:space="preserve"><value>No data</value></data>
   <data name="Sec_Waiting" xml:space="preserve"><value>Waiting for the first sample…</value></data>
-  <data name="Sec_Unregistered" xml:space="preserve"><value>The server does not register this component, or it has not reported yet.</value></data>
+  <data name="Sec_Unregistered" xml:space="preserve"><value>The server does not register this component, its report failed, or it has not come yet.</value></data>
   <data name="Sec_Measurements" xml:space="preserve"><value>{0} measurements</value></data>
   <data name="Sec_Truncated" xml:space="preserve"><value>Long lists were shortened to fit one response. Totals above are exact; open Raw JSON for what was sent.</value></data>
   <data name="Sec_UnhealthyPools" xml:space="preserve"><value>These pools keep running empty, so objects are created instead of reused: {0}</value></data>

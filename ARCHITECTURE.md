@@ -85,6 +85,10 @@ takes no more than about 2 % of the time) and `AlertWatcher` (notifications).
    (`Require`). Values outside lists and items of lists have separate limits, so a server with a thousand object pools leaves
    room for every other section. `MetricRecorder` reads long lists from the report itself, up to 4,096 columns, and counts
    what it left out.
+   **Current.** A series keeps the last number there was; what stands for the present is `MetricHistory.Current(path)`
+   (`CounterRate.IsCurrent` for a rate): the value came with the latest answer for its section, or, without a section, with
+   the latest sample. A section that was asked for and did not come is forgotten and its values read a dash; one that was
+   not asked for keeps them. A lane ends now, so the line of a value that has stopped ends at its last number.
 5. `DashboardStore.Changed` says what changed (`StoreChange`), and each view re-renders only for the kinds in its
    `RenderOn`: a sample never re-renders the shell. Views draw a report of more than 8 KB after the browser task that read
    it (`DrawQueue`), and one that takes over 20 ms ends the turn, so scrolling and typing come in between. Charts draw at most 240 points per line, keeping

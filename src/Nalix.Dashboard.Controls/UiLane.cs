@@ -20,11 +20,6 @@ public sealed record UiLane(
     UiTone Tone = UiTone.Neutral,
     string? Href = null)
 {
-    /// <summary>
-    /// Gets the headline number when the last value of the first series does not tell it; NaN reads as a dash.
-    /// </summary>
-    public double? Now { get; init; }
-
     /// <summary>Gets the short facts beside the numbers.</summary>
     public IReadOnlyList<UiFact> Facts { get; init; } = [];
 }

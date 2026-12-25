@@ -7,8 +7,8 @@ namespace Nalix.Dashboard.Domain.Reports;
 /// The percentiles of the handler times in the dispatch report, and the seconds they cover.
 /// </summary>
 /// <remarks>
-/// They cover only the last while, so the current report alone says what they are. The samples kept of them end with the
-/// last number there was, which may be long ago.
+/// They cover only the last while, so the current report alone says what they are, and only it tells a server that has no
+/// number for one from a server that does not send it.
 /// </remarks>
 public static class HandlerTimes
 {

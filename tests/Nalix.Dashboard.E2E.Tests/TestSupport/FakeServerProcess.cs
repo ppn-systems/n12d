@@ -21,8 +21,10 @@ internal sealed class FakeServerProcess : IAsyncDisposable
 
     private readonly string _home = Directory.CreateTempSubdirectory("n12d-e2e-").FullName;
     private int? _connections;
-    private IReadOnlyList<string> _without = [];
     private Process? _process;
+
+    /// <summary>Gets or sets the dot paths of the reports it leaves out, from the next start on.</summary>
+    public IReadOnlyList<string> Without { get; set; } = [];
 
     /// <summary>Gets or sets the values it sends instead of those in the file, each as <c>path=json</c>, from the next start on.</summary>
     public IReadOnlyList<string> Values { get; set; } = [];
@@ -40,7 +42,7 @@ internal sealed class FakeServerProcess : IAsyncDisposable
     /// <returns>The running server.</returns>
     public static async Task<FakeServerProcess> StartAsync(int? connections = null, IReadOnlyList<string>? without = null, IReadOnlyList<string>? values = null)
     {
-        FakeServerProcess server = new() { _connections = connections, _without = without ?? [], Values = values ?? [] };
+        FakeServerProcess server = new() { _connections = connections, Without = without ?? [], Values = values ?? [] };
         for (int attempt = 1; ; attempt++)
         {
             // Another program can take the port between finding and using it.
@@ -104,7 +106,7 @@ internal sealed class FakeServerProcess : IAsyncDisposable
             start.Environment["N12D_FAKE_CONNECTIONS"] = connections.ToString(CultureInfo.InvariantCulture);
         }
 
-        start.Environment["N12D_FAKE_WITHOUT"] = string.Join(',', _without);
+        start.Environment["N12D_FAKE_WITHOUT"] = string.Join(',', Without);
         start.Environment["N12D_FAKE_VALUES"] = string.Join(',', Values);
 
         TaskCompletionSource<bool> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);

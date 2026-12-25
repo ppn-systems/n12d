@@ -10,9 +10,12 @@ namespace Nalix.Dashboard.Domain.Metrics;
 /// </summary>
 public sealed class ProcessRates
 {
+    private readonly ServerRestarts _restarts;
     private Counter _cpu = Counter.Empty;
     private Counter _allocated = Counter.Empty;
     private Counter _collections = Counter.Empty;
+
+    internal ProcessRates(ServerRestarts restarts) => _restarts = restarts;
 
     /// <summary>
     /// Feeds one process report and emits the rates since the previous one.
@@ -28,25 +31,25 @@ public sealed class ProcessRates
         if (process.TryGetNumber("CpuTimeMs", out double cpuMs)
             && process.TryGetNumber("ProcessorCount", out double cores)
             && cores > 0
-            && _cpu.TryAdvance(time, cpuMs, out double cpuMsPerMs))
+            && _cpu.TryAdvance(time, cpuMs, _restarts, out double cpuMsPerMs))
         {
             emit(MetricPaths.CpuPercent, Math.Clamp(cpuMsPerMs / cores * 100, 0, 100));
         }
 
-        if (process.TryGetNumber("TotalAllocatedBytes", out double allocated) && _allocated.TryAdvance(time, allocated, out double bytesPerMs))
+        if (process.TryGetNumber("TotalAllocatedBytes", out double allocated) && _allocated.TryAdvance(time, allocated, _restarts, out double bytesPerMs))
         {
             emit(MetricPaths.AllocationBytesPerSecond, bytesPerMs * 1000);
         }
 
         // .NET counts a collection of an older generation in every younger one too, so generation 0 alone is all of them.
-        if (process.TryGetNumber("Gen0Collections", out double gen0) && _collections.TryAdvance(time, gen0, out double collectionsPerMs))
+        if (process.TryGetNumber("Gen0Collections", out double gen0) && _collections.TryAdvance(time, gen0, _restarts, out double collectionsPerMs))
         {
             emit(MetricPaths.GcPerSecond, collectionsPerMs * 1000);
         }
     }
 
-    // The last reading of a cumulative counter. A counter that goes backwards means the server restarted:
-    // that interval has no meaningful rate.
+    // The last reading of a cumulative counter. An interval with a restart in it has no meaningful rate; a counter that
+    // goes backwards is one too, for a server that does not say how long it has been up.
     private struct Counter
     {
         private long _time;
@@ -54,10 +57,10 @@ public sealed class ProcessRates
 
         public static Counter Empty => new() { _value = double.NaN };
 
-        public bool TryAdvance(long time, double value, out double perMs)
+        public bool TryAdvance(long time, double value, ServerRestarts restarts, out double perMs)
         {
             double elapsedMs = time - _time;
-            bool valid = elapsedMs > 0 && value >= _value;
+            bool valid = elapsedMs > 0 && value >= _value && !restarts.Between(_time, time);
             perMs = valid ? (value - _value) / elapsedMs : double.NaN;
             _time = time;
             _value = value;

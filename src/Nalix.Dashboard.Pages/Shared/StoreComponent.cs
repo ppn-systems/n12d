@@ -83,12 +83,12 @@ public abstract class StoreComponent : ComponentBase, IDisposable
     /// <returns>The series, or <see langword="null"/>.</returns>
     protected MetricSeries? Series(string path) => Store.History.Get(path);
 
-    /// <summary>Gets the latest value of a metric, or NaN.</summary>
+    /// <summary>Gets the value of a metric as it is now, or NaN.</summary>
     /// <param name="path">The metric path.</param>
     /// <returns>The value.</returns>
-    protected double Latest(string path) => Store.History.Get(path)?.Latest ?? double.NaN;
+    protected double Latest(string path) => Store.History.Current(path);
 
-    /// <summary>Formats the latest value of a metric with <see cref="UiFormat.Auto"/> rules.</summary>
+    /// <summary>Formats the current value of a metric with <see cref="UiFormat.Auto"/> rules.</summary>
     /// <param name="path">The metric path.</param>
     /// <returns>The display text.</returns>
     protected string Show(string path)

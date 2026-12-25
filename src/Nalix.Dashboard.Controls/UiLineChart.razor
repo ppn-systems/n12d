@@ -170,7 +170,7 @@
         StateHasChanged();
     }
 
-    private string Reading(UiChartSeries series) => Format(_pointed is { } time ? series.At(time) : series.Latest);
+    private string Reading(UiChartSeries series) => Format(_pointed is { } time ? series.At(time) : series.Current);
 
     private string Format(double value) => double.IsFinite(value) ? (Formatter ?? UiFormat.Number)(value) : UiFormat.Dash;
 }

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 PPN Corporation. All rights reserved.
+﻿// Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
 using System.Net;
@@ -13,31 +13,37 @@ using Nalix.Dashboard.Controls.Localization;
 namespace Nalix.Dashboard.Controls.Tests;
 
 /// <summary>
-/// Renders <see cref="UiLanes"/> to HTML.
+/// Renders <see cref="UiLanes"/> and <see cref="UiLineChart"/> to HTML.
 /// </summary>
 public sealed class UiLanesTests
 {
     [Theory]
-    [InlineData(null, ">40<")]
-    [InlineData(12.0, ">12<")]
-    [InlineData(double.NaN, ">—<")]
-    public async Task HeadlineNumber_IsTheOneOfNowWhenThereIsOne(double? now, string shown)
+    [InlineData(true, ">40<", ">7<")]
+    [InlineData(false, ">—<", ">—<")]
+    public async Task HeadlineNumbers_AreTheLatestOnesOnlyWhenTheyAreCurrent(bool isCurrent, string first, string second)
+    {
+        UiChartSeries one = new("P95", new long[] { 1 }, new double[] { 40 }, UiTone.Accent) { IsCurrent = isCurrent };
+        UiChartSeries two = new("P99", new long[] { 1 }, new double[] { 7 }, UiTone.Accent) { IsCurrent = isCurrent };
+        UiLane lane = new("P95", [one, two], static v => UiFormat.Number(v));
+
+        string lanes = await RENDER<UiLanes>(nameof(UiLanes.Lanes), new[] { lane });
+        string chart = await RENDER<UiLineChart>(nameof(UiLineChart.Series), new[] { one });
+
+        Assert.Contains(first, lanes[lanes.IndexOf("uilanes__value", StringComparison.Ordinal)..lanes.IndexOf("uilanes__note", StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.Contains(second, lanes[lanes.IndexOf("uilanes__second", StringComparison.Ordinal)..], StringComparison.Ordinal);
+        Assert.Contains(first, chart[chart.IndexOf("uilc__legend", StringComparison.Ordinal)..], StringComparison.Ordinal);
+    }
+
+    private static async Task<string> RENDER<T>(string parameter, object value)
+        where T : IComponent
     {
         ServiceCollection services = new();
         services.AddSingleton<UiLanguage>().AddSingleton<IJSRuntime, NoScript>();
         services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxStringLocalizer<>));
         await using ServiceProvider provider = services.BuildServiceProvider();
         await using HtmlRenderer renderer = new(provider, NullLoggerFactory.Instance);
-        UiLane lane = new("P95", [new UiChartSeries("P95", new long[] { 1 }, new double[] { 40 }, UiTone.Accent)], static v => UiFormat.Number(v))
-        {
-            Now = now,
-        };
-
-        string html = await renderer.Dispatcher.InvokeAsync(async () => WebUtility.HtmlDecode((await renderer.RenderComponentAsync<UiLanes>(
-            ParameterView.FromDictionary(new Dictionary<string, object?> { [nameof(UiLanes.Lanes)] = new[] { lane } }))).ToHtmlString()));
-
-        Assert.Contains("class=\"uilanes__value\"" , html, StringComparison.Ordinal);
-        Assert.Contains(shown, html[html.IndexOf("uilanes__value", StringComparison.Ordinal)..html.IndexOf("uilanes__note", StringComparison.Ordinal)], StringComparison.Ordinal);
+        return await renderer.Dispatcher.InvokeAsync(async () => WebUtility.HtmlDecode((await renderer.RenderComponentAsync<T>(
+            ParameterView.FromDictionary(new Dictionary<string, object?> { [parameter] = value }))).ToHtmlString()));
     }
 
     private sealed class NoScript : IJSRuntime

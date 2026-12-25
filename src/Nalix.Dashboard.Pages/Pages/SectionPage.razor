@@ -82,7 +82,7 @@ else
         Func<UiTone>? tone = Remarkable.Of(MetricPaths.FieldOf(path), 1) == Remark.Problem ? () => Latest(path) > 0 ? UiTone.Warn : UiTone.Neutral : null;
         if (path == HandlerTimes.P95Path)
         {
-            return new LaneSpec(L["Lane_" + path], path, Facts: HandlerTimeFacts, Now: () => HandlerTime("P95TimeMs"));
+            return new LaneSpec(L["Lane_" + path], path, Facts: HandlerTimeFacts, IsSent: () => HandlerTime("P95TimeMs") is not null);
         }
 
         return SectionHighlights.Beside(path) is { } average

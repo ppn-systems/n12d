@@ -61,7 +61,7 @@ public static class Remarkable
             : double.NaN;
     }
 
-    /// <summary>Gets the share of a failure count among the attempts, from the latest samples.</summary>
+    /// <summary>Gets the share of a failure count among the attempts, from the current values.</summary>
     /// <param name="history">The samples.</param>
     /// <param name="path">The metric path of the failures.</param>
     /// <param name="whole">Receives the field with the attempts; empty without a share.</param>
@@ -71,8 +71,9 @@ public static class Remarkable
         ArgumentNullException.ThrowIfNull(history);
         whole = string.Empty;
         string field = MetricPaths.FieldOf(path);
-        return s_wholes.TryGetValue(field, out Attempts attempts) && history.Get(path) is { } part
-            ? SHARE(part.Latest, attempts, name => history.Get(path[..^field.Length] + name)?.Latest, out whole)
+        double part = history.Current(path);
+        return s_wholes.TryGetValue(field, out Attempts attempts) && double.IsFinite(part)
+            ? SHARE(part, attempts, name => history.Current(path[..^field.Length] + name) is var count && double.IsFinite(count) ? count : null, out whole)
             : double.NaN;
     }
 
