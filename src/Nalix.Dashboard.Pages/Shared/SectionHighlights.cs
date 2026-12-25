@@ -1,6 +1,8 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using Nalix.Dashboard.Domain.Reports;
+
 namespace Nalix.Dashboard.Pages.Shared;
 
 /// <summary>
@@ -33,7 +35,9 @@ public static class SectionHighlights
             "Dispatch.ReadyConnections",
             "Dispatch.PipelineMetrics.ActiveExecutions",
             "Dispatch.PipelineMetrics.TotalExecutions",
+            HandlerTimes.P95Path,
             "Dispatch.PipelineMetrics.TotalErrors",
+            "Dispatch.PipelineMetrics.Timeouts",
             "Dispatch.PipelineMetrics.TotalDropped",
         ],
         ["Connections"] =

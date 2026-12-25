@@ -116,6 +116,17 @@ public sealed class CounterRateTests
         Assert.Null(_history.Rate("Dispatch.TotalPackets"));
     }
 
+    [Theory]
+    [InlineData("Dispatch.PipelineMetrics.HandlerErrors")]
+    [InlineData("Dispatch.PipelineMetrics.Timeouts")]
+    [InlineData("Dispatch.PipelineMetrics.Denied")]
+    [InlineData("Dispatch.Handlers[Chat.Send].TotalTimeMs")]
+    [InlineData("Protocols.TCP.TotalMessagesSent")]
+    [InlineData("Sessions.Store.TotalEvicted")]
+    [InlineData("Sessions.Store.TotalReplaced")]
+    [InlineData("Sessions.Store.TotalDiscarded")]
+    public void Counters_HaveTheNewTotalsOfTheServer(string path) => Assert.True(Counters.Contains(path), path);
+
     [Fact]
     public void CounterOfTime_IsReadPerSecondHoweverSlow()
     {

@@ -33,9 +33,12 @@
     private IReadOnlyList<UiFact> DispatchFacts()
     {
         const string average = "Dispatch.PipelineMetrics.AverageTimeMs";
+        double? p95 = HandlerTimes.Read(Store.GetSection(Sections.Dispatch), "P95TimeMs");
+        double time = p95 ?? Latest(average);
+        string text = UiFormat.Duration(time);
         return
         [
-            new(L["Beside_Average", Show(average)], Remarkable.Of(MetricPaths.FieldOf(average), Latest(average)) != Remark.None),
+            new(p95 is null ? L["Beside_AverageSinceStart", text] : L["Beside_P95", text], Remarkable.Of(MetricPaths.FieldOf(p95 is null ? average : HandlerTimes.P95Path), time) != Remark.None),
             new(L["Over_Errors", Show("Dispatch.PipelineMetrics.TotalErrors")]),
         ];
     }

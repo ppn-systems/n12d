@@ -44,6 +44,14 @@ public sealed class UiFormatTests
     [InlineData(0.01, "< 0.1%")]
     public void Share_IsShort(double percent, string text) => Assert.Equal(text, UiFormat.Share(percent));
 
+    [Theory]
+    [InlineData("OpCode", 258, "0x0102")]
+    [InlineData("OpCode", 65535, "0xFFFF")]
+    [InlineData("TotalCongestionWindow", 1536, "1.5 KiB")]
+    [InlineData("CongestionWindow", 2048, "2.0 KiB")]
+    public void Auto_OperationCodesAndCongestionWindows(string name, double value, string text)
+        => Assert.Equal(text, UiFormat.Auto(name, value));
+
     [Fact]
     public void Auto_Port_HasNoThousandsSeparator() => Assert.Equal("57207", UiFormat.Auto("Port", 57207));
 

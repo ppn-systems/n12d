@@ -38,7 +38,7 @@ public sealed record UiUnit(string Symbol, double Factor, params string[] Aliase
         ArgumentNullException.ThrowIfNull(name);
         return MetricUnit.IsByteRate(name) ? s_byteRate
             : ENDS(name, "MBps") ? s_mebibyteRate
-            : UiFormat.IsByteCount(name) ? s_bytes
+            : MetricUnit.IsByteCount(name) ? s_bytes
             : ENDS(name, "MB") ? s_mebibytes
             : ENDS(name, "Ms") ? s_milliseconds
             : ENDS(name, "Us") ? s_microseconds

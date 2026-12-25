@@ -54,6 +54,22 @@ public sealed partial class UiTableTests
         Assert.Contains("<col style=\"width: calc(6ch + var(--ui-table-pad))\"", html, StringComparison.Ordinal);
     }
 
+    // What a tile marks, a cell marks too.
+    [Fact]
+    public async Task Cells_AreMarkedAsTheTilesAre()
+    {
+        ReportNode[] rows =
+        [
+            ReportNode.CreateObject("0", [ReportNode.CreateString("Name", "Move"), ReportNode.CreateNumber("HandlerErrors", 0), ReportNode.CreateNumber("Timeouts", 0)]),
+            ReportNode.CreateObject("1", [ReportNode.CreateString("Name", "Cast"), ReportNode.CreateNumber("HandlerErrors", 3), ReportNode.CreateNumber("Timeouts", 0)]),
+        ];
+
+        string html = await RenderAsync(rows);
+
+        Assert.Single(MarkedCell().Matches(html));
+        Assert.Contains("<span class=\"ui-notable\">3</span>", html, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("Hits", 4)]
     [InlineData("Max capacity", 8)]
@@ -62,15 +78,16 @@ public sealed partial class UiTableTests
     public void HeadWidth_IsTheShortestThatFitsOnTwoLines(string name, int expected) =>
         Assert.Equal(expected, UiTableMeasure.HeadWidth(name));
 
-    private static async Task<string> RenderAsync(int count)
+    private static Task<string> RenderAsync(int count) => RenderAsync([.. Enumerable.Range(0, count).Select(static i => ReportNode.CreateObject("0",
+        [ReportNode.CreateString("Type", "Shop.Orders.OrderPacket" + i), ReportNode.CreateNumber("Gets", i)]))]);
+
+    private static async Task<string> RenderAsync(ReportNode[] rows)
     {
         ServiceCollection services = new();
         services.AddSingleton<UiLanguage>().AddSingleton<FieldNames>().AddSingleton<IJSRuntime, NoScript>();
         services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxStringLocalizer<>));
         await using ServiceProvider provider = services.BuildServiceProvider();
         await using HtmlRenderer renderer = new(provider, NullLoggerFactory.Instance);
-        ReportNode[] rows = [.. Enumerable.Range(0, count).Select(static i => ReportNode.CreateObject("0",
-            [ReportNode.CreateString("Type", "Shop.Orders.OrderPacket" + i), ReportNode.CreateNumber("Gets", i)]))];
         return await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<UiTable>(ParameterView.FromDictionary(new Dictionary<string, object?>
         {
             [nameof(UiTable.Rows)] = rows,
@@ -81,6 +98,9 @@ public sealed partial class UiTableTests
 
     [GeneratedRegex("<tr data-row=")]
     private static partial Regex DrawnRow();
+
+    [GeneratedRegex("ui-notable")]
+    private static partial Regex MarkedCell();
 
     private sealed class NoScript : IJSRuntime
     {

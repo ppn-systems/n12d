@@ -19,7 +19,6 @@ internal static class UiIconAliases
         ["sessions"] = "staff",
         ["buffers"] = "group-platform",
         ["connection-guard"] = "shield-check",
-        ["concurrency-gate"] = "occupancy",
         ["policy-rate-limiter"] = "gauge",
         ["recordings"] = "camera",
         ["log"] = "audit-log",

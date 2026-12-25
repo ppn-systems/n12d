@@ -27,7 +27,7 @@ public static class MetricGroups
             MetricGroup.GarbageCollector => IS_COLLECTION(path) || s_heap.Contains(path),
             MetricGroup.Traffic => IN(path, "Connections.") || IN(path, "Sessions.") || IN(path, "Listeners.") || IN(path, "Protocols."),
             MetricGroup.Packets => IN(path, "Dispatch.") || IN(path, "Buffers.") || IN(path, "ObjectPools."),
-            MetricGroup.Protection => IN(path, "ConnectionGuard.") || IN(path, "ConcurrencyGate.") || IN(path, "PolicyRateLimiter.") || IN(path, "TokenBucketLimiter.")
+            MetricGroup.Protection => IN(path, "ConnectionGuard.") || IN(path, "PolicyRateLimiter.") || IN(path, "TokenBucketLimiter.")
                 || path.Contains("Dropped", StringComparison.Ordinal) || path.Contains("Reject", StringComparison.Ordinal),
             _ => false,
         };

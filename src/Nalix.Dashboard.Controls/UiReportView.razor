@@ -23,7 +23,7 @@ else
                             <dd class="ui-report__value">
                                 @if (child.Kind == ReportNodeKind.Number && OnMetricClick.HasDelegate)
                                 {
-                                    <button type="button" class="ui-report__link @EmphasisOf(child)" @onclick="@(() => OnMetricClick.InvokeAsync(path))">@UiFormat.Auto(child.Name, child.Number)</button>
+                                    <button type="button" class="ui-report__link @UiCss.RemarkClass(child.Name, child.Number)" @onclick="@(() => OnMetricClick.InvokeAsync(path))">@UiFormat.Auto(child.Name, child.Number)</button>
                                 }
                                 else if (child.Kind == ReportNodeKind.Boolean)
                                 {
@@ -39,7 +39,7 @@ else
                                 }
                                 else if (child.Kind == ReportNodeKind.Number)
                                 {
-                                    <span class="@EmphasisOf(child)">@UiFormat.Auto(child.Name, child.Number)</span>
+                                    <span class="@UiCss.RemarkClass(child.Name, child.Number)">@UiFormat.Auto(child.Name, child.Number)</span>
                                 }
                                 else
                                 {
@@ -172,13 +172,6 @@ else
 
         return true;
     }
-
-    private static string? EmphasisOf(ReportNode child) => Remarkable.Of(child.Name, child.Number) switch
-    {
-        Remark.Problem => "ui-notable is-problem",
-        Remark.Notable => "ui-notable",
-        _ => null,
-    };
 
     private static string JoinPath(string prefix, string name)
     {

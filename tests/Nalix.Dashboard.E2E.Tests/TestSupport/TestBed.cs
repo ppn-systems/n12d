@@ -37,7 +37,8 @@ public sealed class TestBed : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         Site = await SiteServer.StartAsync();
-        Server = await FakeServerProcess.StartAsync();
+        // One component is left out, for the page of a section the server does not have.
+        Server = await FakeServerProcess.StartAsync(without: ["TokenBucketLimiter"]);
 
         Assertions.SetDefaultExpectTimeout(TimeoutMs);
         _playwright = await Playwright.CreateAsync();

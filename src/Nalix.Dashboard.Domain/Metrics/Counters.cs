@@ -20,7 +20,8 @@ public static class Counters
     {
         ["Process"] = SET("TotalAllocatedBytes", "Gen0Collections", "Gen1Collections", "Gen2Collections", "ThreadPoolCompletedItems", "LockContentions",
             "CpuTimeMs", "GcTotalPauseMs"),
-        ["Dispatch"] = SET("WakeSignals", "WakeReads", "TotalExecutions", "TotalDropped", "TotalErrors", "DeserializationErrors"),
+        ["Dispatch"] = SET("WakeSignals", "WakeReads", "TotalExecutions", "TotalDropped", "TotalErrors", "DeserializationErrors",
+            "HandlerErrors", "Timeouts", "Denied", "TotalTimeMs"),
         ["Connections"] = SET(
             "TotalBytesSent", "TotalBytesReceived", "TotalPacketsDropped", "TotalInvoked", "Dropped", "SlowCallbacks", "FairnessCollisions",
             "FairnessEvictions", "TotalRegistrations", "TotalUnregistrations", "TotalTimeouts", "TotalStaleSkips"),
@@ -29,7 +30,8 @@ public static class Counters
             "RecurringErrorCount", "TotalRuns"),
         ["Sessions"] = SET(
             "TotalStoresAttempted", "TotalStoresSucceeded", "TotalStoresFailed", "TotalStoresRejectedByPolicy", "TotalConsumesAttempted",
-            "TotalConsumesSucceeded", "TotalConsumesFailed", "TotalStored", "TotalConsumed", "TotalExpired"),
+            "TotalConsumesSucceeded", "TotalConsumesFailed", "TotalStored", "TotalConsumed", "TotalExpired", "TotalEvicted", "TotalReplaced",
+            "TotalDiscarded"),
         ["Buffers"] = SET("RentCount", "ReturnCount", "TotalBytesRented"),
         ["ObjectPools"] = SET(
             "TotalGetOperations", "TotalReturnOperations", "TotalCacheHits", "TotalCacheMisses", "TotalCreated", "TotalDisposed", "TotalLeaked",
@@ -38,7 +40,7 @@ public static class Counters
             "TotalAccepted", "TotalRejected", "QueueFullRejections", "LimiterRejections", "TotalErrors", "ProxyProtocolErrors", "TicketsIssued",
             "TicketsExpired", "TotalGuardRejections", "DatagramsReceived", "BytesReceived", "TotalDropped", "DroppedMalformed", "DroppedUnknown",
             "DroppedUnauthenticated", "Fired", "StaleSkips"),
-        ["Protocols"] = SET("TotalMessages", "TotalErrors"),
+        ["Protocols"] = SET("TotalMessages", "TotalMessagesSent", "TotalErrors"),
         ["ConnectionGuard"] = SET("TotalAttempts", "TotalRejections", "TotalCleaned"),
         ["PolicyRateLimiter"] = SET("CheckCounter", "TotalCleaned"),
         ["TokenBucketLimiter"] = SET("TotalCleaned"),

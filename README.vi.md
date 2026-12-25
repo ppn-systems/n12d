@@ -26,7 +26,7 @@ và dùng luôn kết nối WebSocket mã hoá mà server đã có sẵn.
 ## Có gì trong này
 
 - **Chỉ cần thêm một extension.** Không agent, không endpoint HTTP, không cần database riêng cho số liệu.
-- **Số nào cũng có biểu đồ.** Bấm vào một con số bất kỳ trong 14 báo cáo để xem nó thay đổi theo thời gian. Server có thêm
+- **Số nào cũng có biểu đồ.** Bấm vào một con số bất kỳ trong 13 báo cáo để xem nó thay đổi theo thời gian. Server có thêm
   trường mới thì dashboard tự hiển thị.
 - **Tự chỉ ra vấn đề.** Quá tải kéo dài, lỗi lặp lại, rò rỉ bộ nhớ đều được phát hiện ngay trong trình duyệt và tóm gọn thành một kết luận. Tải tăng vọt trong chốc lát thì không báo động.
 - **Tự đặt ngưỡng cảnh báo.** Chọn mức cao nhất hoặc thấp nhất cho một chỉ số và thời gian cho phép; vượt ngưỡng là dashboard báo ngay.
@@ -69,7 +69,7 @@ cổng và đường dẫn. Khoá chỉ mở được báo cáo, nhưng hãy gi�
 
 ## Xem kỹ từng chi tiết
 
-Cả 14 báo cáo đều hiện đúng những gì server gửi về, trong các bảng bấm vào tên cột là sắp xếp. Bảng dài có ô tìm kiếm và vẫn
+Cả 13 báo cáo đều hiện đúng những gì server gửi về, trong các bảng bấm vào tên cột là sắp xếp. Bảng dài có ô tìm kiếm và vẫn
 cuộn mượt với hàng trăm dòng. Rê chuột vào một kiểu để xem tên đầy đủ, bấm vào con số để mở biểu đồ.
 
 ![Object pool: bảng tất cả các pool, đang hiện tên đầy đủ của một kiểu](docs/images/pools.png)

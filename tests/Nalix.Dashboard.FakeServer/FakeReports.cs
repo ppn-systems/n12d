@@ -12,8 +12,8 @@ namespace Nalix.Dashboard.FakeServer;
 /// </summary>
 /// <remarks>
 /// Every value is fixed except three counters of the process. They grow with the clock at a constant rate, so the
-/// dashboard always works out 25 % CPU and 4 MB/s of allocations. The file has no <c>ConcurrencyGate</c>, as on a
-/// server that does not use one.
+/// dashboard always works out 25 % CPU and 4 MB/s of allocations. The file has no <c>ConcurrencyGate</c>: no component
+/// of Nalix writes one.
 /// </remarks>
 public sealed class FakeReports
 {
@@ -46,7 +46,9 @@ public sealed class FakeReports
 
     /// <summary>Initializes a new instance of the <see cref="FakeReports"/> class.</summary>
     /// <param name="connections">The number of connections to report instead of the one in the file, to tell two servers apart.</param>
-    public FakeReports(int? connections = null)
+    /// <param name="without">Dot paths to leave out, as an older server or one without a component does.</param>
+    /// <param name="values">Values to send instead of those in the file, each as <c>path=json</c>.</param>
+    public FakeReports(int? connections = null, IReadOnlyList<string>? without = null, IReadOnlyList<string>? values = null)
     {
         using Stream file = typeof(FakeReports).Assembly.GetManifestResourceStream("reports.json")!;
         JsonNode reports = JsonNode.Parse(file)!;
@@ -55,7 +57,33 @@ public sealed class FakeReports
             reports[RuntimeObservationSections.Connections]!["TotalConnections"] = count;
         }
 
+        foreach (string path in without ?? [])
+        {
+            (JsonObject parent, string name) = LOCATE(reports, path);
+            _ = parent.Remove(name);
+        }
+
+        foreach (string pair in values ?? [])
+        {
+            string[] parts = pair.Split('=', 2);
+            (JsonObject parent, string name) = LOCATE(reports, parts[0]);
+            parent[name] = JsonNode.Parse(parts[1]);
+        }
+
         _reports = JsonSerializer.SerializeToElement(reports);
+    }
+
+    // A path that is not there would make a test about its absence pass for nothing.
+    private static (JsonObject Parent, string Name) LOCATE(JsonNode reports, string path)
+    {
+        string[] names = path.Split('.');
+        JsonObject parent = reports.AsObject();
+        foreach (string name in names[..^1])
+        {
+            parent = parent[name]!.AsObject();
+        }
+
+        return parent.ContainsKey(names[^1]) ? (parent, names[^1]) : throw new ArgumentException("No report has " + path, nameof(path));
     }
 
     /// <summary>Writes the requested sections as they are at a moment.</summary>
