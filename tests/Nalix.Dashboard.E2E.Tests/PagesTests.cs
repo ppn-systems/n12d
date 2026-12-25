@@ -11,7 +11,7 @@ namespace Nalix.Dashboard.E2E.Tests;
 
 public sealed class PagesTests(TestBed bed) : BrowserTest(bed)
 {
-    private const string Absent = "section/concurrency-gate";
+    private const string Absent = "section/token-bucket-limiter";
 
     [Theory]
     [InlineData(360, "en")]

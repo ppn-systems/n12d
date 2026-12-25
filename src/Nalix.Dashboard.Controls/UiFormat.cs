@@ -181,7 +181,7 @@ public static class UiFormat
             return double.IsFinite(value) ? Bytes(value * Kibi * Kibi) + "/s" : Dash;
         }
 
-        if (IsByteCount(name))
+        if (MetricUnit.IsByteCount(name))
         {
             return Bytes(value);
         }
@@ -226,6 +226,12 @@ public static class UiFormat
             return Rate(value);
         }
 
+        // An operation code is written as the text reports of the server write it.
+        if (double.IsFinite(value) && name == "OpCode")
+        {
+            return "0x" + ((ushort)value).ToString("X4", CultureInfo.InvariantCulture);
+        }
+
         // Identifiers, not quantities: no thousands separator.
         if (double.IsFinite(value) && name.EndsWith("Port", StringComparison.Ordinal))
         {
@@ -247,7 +253,7 @@ public static class UiFormat
     public static bool IsBytes(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return IsByteCount(name)
+        return MetricUnit.IsByteCount(name)
             || MetricUnit.IsByteRate(name)
             || name.EndsWith("MB", StringComparison.Ordinal)
             || name.EndsWith("MBps", StringComparison.Ordinal);
@@ -319,10 +325,6 @@ public static class UiFormat
 
     private static DateTime Local(long unixMilliseconds)
         => DateTimeOffset.FromUnixTimeMilliseconds(Math.Clamp(unixMilliseconds, MinUnixMilliseconds, MaxUnixMilliseconds)).ToLocalTime().DateTime;
-
-    // "ManagedHeapBytes", and also "TotalBytesSent" and "BytesReceived".
-    internal static bool IsByteCount(string name)
-        => name.Contains("Bytes", StringComparison.Ordinal) && !name.EndsWith("PerSecond", StringComparison.Ordinal);
 
     internal static bool IsPerSecond(string name) => name.EndsWith("PerSecond", StringComparison.Ordinal) || s_perSecond.Contains(name);
 

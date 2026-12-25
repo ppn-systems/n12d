@@ -17,12 +17,20 @@ namespace Nalix.Dashboard.Domain.Statistics;
 /// measured from; 0 when the limits alone decide.
 /// </param>
 /// <param name="mentionsPeaks">Whether a peak that did not last is worth an <see cref="FindingSeverity.Info"/> finding.</param>
-public sealed class LoadDetector(double warning, double critical, double timesUsual = 0, bool mentionsPeaks = true)
+/// <param name="warningMs">How long a value must stay above the warning limit, in milliseconds.</param>
+/// <param name="criticalMs">How long a value must stay above the critical limit, in milliseconds.</param>
+public sealed class LoadDetector(
+    double warning,
+    double critical,
+    double timesUsual = 0,
+    bool mentionsPeaks = true,
+    long warningMs = LoadDetector.WarningMs,
+    long criticalMs = LoadDetector.CriticalMs)
 {
-    /// <summary>How long a value must stay above the warning limit, in milliseconds.</summary>
+    /// <summary>How long a value must stay above the warning limit unless a watch says otherwise, in milliseconds.</summary>
     public const long WarningMs = 20_000;
 
-    /// <summary>How long a value must stay above the critical limit, in milliseconds.</summary>
+    /// <summary>How long a value must stay above the critical limit unless a watch says otherwise, in milliseconds.</summary>
     public const long CriticalMs = 30_000;
 
     private const long BaselineMs = 300_000;
@@ -88,8 +96,8 @@ public sealed class LoadDetector(double warning, double critical, double timesUs
             criticalAt = known ? Math.Max(critical, usual * timesUsual) : double.PositiveInfinity;
         }
 
-        LastingLoad? severe = LastingLoad.Find(times, values, start, last, criticalAt, CriticalMs);
-        if ((severe ?? LastingLoad.Find(times, values, start, last, warnAt, WarningMs)) is { } load)
+        LastingLoad? severe = LastingLoad.Find(times, values, start, last, criticalAt, criticalMs);
+        if ((severe ?? LastingLoad.Find(times, values, start, last, warnAt, warningMs)) is { } load)
         {
             FindingSeverity severity = severe is null ? FindingSeverity.Warning : FindingSeverity.Critical;
             Quantity value = new(metric, load.Mean);

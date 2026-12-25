@@ -32,6 +32,31 @@ public static class ChartWindow
     }
 
     /// <summary>
+    /// Builds a chart series that ends now, for a metric the current report may be without: where it has no value, the
+    /// line stops and there is nothing to read.
+    /// </summary>
+    /// <param name="series">The source series, or <see langword="null"/>.</param>
+    /// <param name="name">The legend name.</param>
+    /// <param name="slot">The chart palette slot (1–7).</param>
+    /// <param name="windowSeconds">The window; 0 keeps every sample.</param>
+    /// <param name="now">The time of the latest sample, Unix milliseconds.</param>
+    /// <returns>The chart series; its last sample is at <paramref name="now"/>.</returns>
+    public static UiChartSeries SliceUpTo(MetricSeries? series, string name, int slot, int windowSeconds, long now)
+    {
+        long cutoff = windowSeconds <= 0 ? long.MinValue : now - (windowSeconds * 1000L);
+        (long[] times, double[] values) = series?.Since(cutoff) ?? ([], []);
+        int[] breaks = series?.BreaksSince(cutoff) ?? [];
+        if (times.Length == 0 || times[^1] < now)
+        {
+            breaks = [.. breaks, times.Length];
+            times = [.. times, now];
+            values = [.. values, double.NaN];
+        }
+
+        return new UiChartSeries(name, times, values, UiTone.Accent, slot) { Breaks = breaks };
+    }
+
+    /// <summary>
     /// Builds a chart series of how fast a counter grows, in the unit <see cref="MetricText.RateText"/> writes.
     /// </summary>
     /// <param name="rate">The rate.</param>

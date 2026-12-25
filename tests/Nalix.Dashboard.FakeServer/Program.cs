@@ -13,6 +13,8 @@ using Nalix.Hosting.Protocols;
 //
 //   N12D_FAKE_KEY          the access key; without it one is generated and printed
 //   N12D_FAKE_CONNECTIONS  the number of connections it reports, to tell two servers apart
+//   N12D_FAKE_WITHOUT      dot paths of the reports to leave out, separated by commas
+//   N12D_FAKE_NULL         dot paths of the reports to send as null, separated by commas
 //   NALIX_BASE_PATH        where Nalix keeps its configuration and certificate; without it a new temporary folder
 //
 // Prints READY once it accepts connections, and stops at the end of its input or on Ctrl+C.
@@ -25,7 +27,10 @@ Environment.SetEnvironmentVariable("NALIX_BASE_PATH", home);
 
 Bytes32 accessKey = new(Convert.FromHexString(key));
 string? connections = Environment.GetEnvironmentVariable("N12D_FAKE_CONNECTIONS");
-FakeReports reports = new(connections is null ? null : int.Parse(connections, CultureInfo.InvariantCulture));
+FakeReports reports = new(
+    connections is null ? null : int.Parse(connections, CultureInfo.InvariantCulture),
+    PATHS("N12D_FAKE_WITHOUT"),
+    PATHS("N12D_FAKE_NULL"));
 FakeHistory history = new(reports);
 
 await using NetworkApplication server = NetworkApplication.CreateBuilder()
@@ -53,3 +58,5 @@ Console.CancelKeyPress += (_, e) =>
     _ = stop.TrySetResult();
 };
 _ = await Task.WhenAny(stop.Task, Console.In.ReadToEndAsync());
+
+static string[]? PATHS(string variable) => Environment.GetEnvironmentVariable(variable)?.Split(',', StringSplitOptions.RemoveEmptyEntries);

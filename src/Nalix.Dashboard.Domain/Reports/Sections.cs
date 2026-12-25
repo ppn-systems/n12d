@@ -37,9 +37,6 @@ public static class Sections
     /// <summary>Connection guard.</summary>
     public static readonly SectionInfo ConnectionGuard = new(RuntimeObservationTargets.CONNECTION_GUARD, RuntimeObservationSections.ConnectionGuard, "connection-guard");
 
-    /// <summary>Concurrency gate.</summary>
-    public static readonly SectionInfo ConcurrencyGate = new(RuntimeObservationTargets.CONCURRENCY_GATE, RuntimeObservationSections.ConcurrencyGate, "concurrency-gate");
-
     /// <summary>Policy rate limiter.</summary>
     public static readonly SectionInfo PolicyRateLimiter = new(RuntimeObservationTargets.POLICY_RATE_LIMITER, RuntimeObservationSections.PolicyRateLimiter, "policy-rate-limiter");
 
@@ -56,7 +53,7 @@ public static class Sections
     public static IReadOnlyList<SectionInfo> All { get; } =
     [
         Process, Dispatch, Connections, Sessions, Tasks, Buffers, ObjectPools,
-        Listeners, Protocols, ConnectionGuard, ConcurrencyGate, PolicyRateLimiter, TokenBucketLimiter, Instances,
+        Listeners, Protocols, ConnectionGuard, PolicyRateLimiter, TokenBucketLimiter, Instances,
     ];
 
     /// <summary>

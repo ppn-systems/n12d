@@ -21,7 +21,11 @@ internal sealed class FakeServerProcess : IAsyncDisposable
 
     private readonly string _home = Directory.CreateTempSubdirectory("n12d-e2e-").FullName;
     private int? _connections;
+    private IReadOnlyList<string> _without = [];
     private Process? _process;
+
+    /// <summary>Gets or sets the dot paths of the reports it sends as <c>null</c>, from the next start on.</summary>
+    public IReadOnlyList<string> Nulls { get; set; } = [];
 
     /// <summary>Gets the access key, made for this run.</summary>
     public string Key { get; } = RandomNumberGenerator.GetHexString(64, lowercase: true);
@@ -31,10 +35,12 @@ internal sealed class FakeServerProcess : IAsyncDisposable
 
     /// <summary>Starts a server on a free port.</summary>
     /// <param name="connections">The number of connections it reports; the usual 1,284 when omitted.</param>
+    /// <param name="without">Dot paths of the reports it leaves out.</param>
+    /// <param name="nulls">Dot paths of the reports it sends as <c>null</c>.</param>
     /// <returns>The running server.</returns>
-    public static async Task<FakeServerProcess> StartAsync(int? connections = null)
+    public static async Task<FakeServerProcess> StartAsync(int? connections = null, IReadOnlyList<string>? without = null, IReadOnlyList<string>? nulls = null)
     {
-        FakeServerProcess server = new() { _connections = connections };
+        FakeServerProcess server = new() { _connections = connections, _without = without ?? [], Nulls = nulls ?? [] };
         for (int attempt = 1; ; attempt++)
         {
             // Another program can take the port between finding and using it.
@@ -97,6 +103,9 @@ internal sealed class FakeServerProcess : IAsyncDisposable
         {
             start.Environment["N12D_FAKE_CONNECTIONS"] = connections.ToString(CultureInfo.InvariantCulture);
         }
+
+        start.Environment["N12D_FAKE_WITHOUT"] = string.Join(',', _without);
+        start.Environment["N12D_FAKE_NULL"] = string.Join(',', Nulls);
 
         TaskCompletionSource<bool> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
         ConcurrentQueue<string> output = new();

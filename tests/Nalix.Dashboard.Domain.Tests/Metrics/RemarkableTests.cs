@@ -54,6 +54,14 @@ public sealed class RemarkableTests
     [InlineData("AverageTimeMs", 2200, Remark.Notable)]
     [InlineData("AverageTimeMs", 12, Remark.None)]
     [InlineData("Uptime", 1e9, Remark.None)]
+    [InlineData("HandlerErrors", 1, Remark.Notable)]
+    [InlineData("Timeouts", 1, Remark.Notable)]
+    [InlineData("Denied", 1, Remark.Notable)]
+    [InlineData("HandlerErrors", 0, Remark.None)]
+    [InlineData("Timeouts", 0, Remark.None)]
+    [InlineData("Denied", 0, Remark.None)]
+    [InlineData("P95TimeMs", 1000, Remark.Notable)]
+    [InlineData("P95TimeMs", 999, Remark.None)]
     public void Of_KnowsTheValuesThatTell(string field, double value, Remark expected) => Assert.Equal(expected, Remarkable.Of(field, value));
 
     [Fact]

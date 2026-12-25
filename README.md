@@ -26,7 +26,7 @@ and speaks the encrypted WebSocket your server already has.
 ## What you get
 
 - **Nothing to add but one extension.** No agent, no HTTP endpoint, no metrics database.
-- **Every number has a chart.** Click any value in any of the 14 reports to follow it over time. New server fields appear on
+- **Every number has a chart.** Click any value in any of the 13 reports to follow it over time. New server fields appear on
   their own.
 - **It tells you what is wrong.** Lasting overload, recurring errors and leaks are found in your browser and summed up in one verdict. A passing burst raises no alarm.
 - **Your own limits.** Say how high or low a number may go, and for how long, and a breach becomes part of that verdict.
@@ -69,7 +69,7 @@ the host, port and path. The key only opens reports, but treat it like a passwor
 
 ## Read every detail
 
-All 14 reports show what the server sends, in tables you can sort. Long ones can be searched and scroll smoothly with
+All 13 reports show what the server sends, in tables you can sort. Long ones can be searched and scroll smoothly with
 hundreds of rows. Point at a type to see its full name, and click a number to chart it.
 
 ![Object pools: a table of every pool, with the full name of one type](docs/images/pools.png)

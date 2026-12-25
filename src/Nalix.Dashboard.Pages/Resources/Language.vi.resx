@@ -129,6 +129,11 @@
   <data name="Unit_PerMinute" xml:space="preserve"><value>{0}/phút</value></data>
   <data name="Unit_Total" xml:space="preserve"><value>tổng {0}</value></data>
   <data name="Beside_Average" xml:space="preserve"><value>TB {0}</value></data>
+  <data name="Beside_P95" xml:space="preserve"><value>P95 {0}</value></data>
+  <data name="Beside_AverageSinceStart" xml:space="preserve"><value>TB từ khi chạy {0}</value></data>
+  <data name="Beside_P50" xml:space="preserve"><value>P50 {0}</value></data>
+  <data name="Beside_P99" xml:space="preserve"><value>P99 {0}</value></data>
+  <data name="Beside_Window" xml:space="preserve"><value>trong {0} gần nhất</value></data>
   <data name="ShareOf_TotalConsumesAttempted" xml:space="preserve"><value>{0} số lần thử</value></data>
   <data name="ShareOf_TotalStoresAttempted" xml:space="preserve"><value>{0} số lần lưu</value></data>
   <data name="ShareOf_TotalAttempts" xml:space="preserve"><value>{0} số lần thử</value></data>
@@ -440,8 +445,6 @@
   <data name="Section_ObjectPools_Hint" xml:space="preserve"><value>Mức dùng và vòng đời của object trong pool.</value></data>
   <data name="Section_ConnectionGuard" xml:space="preserve"><value>Giới hạn kết nối</value></data>
   <data name="Section_ConnectionGuard_Hint" xml:space="preserve"><value>Giới hạn kết nối và cấm theo từng địa chỉ.</value></data>
-  <data name="Section_ConcurrencyGate" xml:space="preserve"><value>Giới hạn song song</value></data>
-  <data name="Section_ConcurrencyGate_Hint" xml:space="preserve"><value>Số yêu cầu xử lý cùng lúc và hàng chờ.</value></data>
   <data name="Section_PolicyRateLimiter" xml:space="preserve"><value>Giới hạn tần suất</value></data>
   <data name="Section_PolicyRateLimiter_Hint" xml:space="preserve"><value>Giới hạn tần suất theo từng chính sách.</value></data>
   <data name="Section_TokenBucketLimiter" xml:space="preserve"><value>Token bucket</value></data>
@@ -461,6 +464,8 @@
   <data name="Lane_Dispatch.ReadyConnections" xml:space="preserve"><value>Kết nối sẵn sàng</value></data>
   <data name="Lane_Dispatch.PipelineMetrics.ActiveExecutions" xml:space="preserve"><value>Đang chạy</value></data>
   <data name="Lane_Dispatch.PipelineMetrics.TotalExecutions" xml:space="preserve"><value>Gói tin đã xử lý</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.P95TimeMs" xml:space="preserve"><value>Thời gian xử lý (P95)</value></data>
+  <data name="Lane_Dispatch.PipelineMetrics.Timeouts" xml:space="preserve"><value>Quá hạn</value></data>
   <data name="Lane_Dispatch.PipelineMetrics.TotalErrors" xml:space="preserve"><value>Lỗi</value></data>
   <data name="Lane_Dispatch.PipelineMetrics.TotalDropped" xml:space="preserve"><value>Bị bỏ</value></data>
   <data name="Lane_Connections.TotalConnections" xml:space="preserve"><value>Kết nối</value></data>

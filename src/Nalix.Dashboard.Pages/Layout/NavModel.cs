@@ -40,7 +40,7 @@ public static class NavModel
         new("Nav_Overview", "overview", [new("Nav_Overview", "", "overview")]),
         new("Nav_Runtime", "process", PAGES(Sections.Process, Sections.Tasks, Sections.Buffers, Sections.ObjectPools, Sections.Instances)),
         new("Nav_Network", "connections", PAGES(Sections.Connections, Sections.Sessions, Sections.Dispatch, Sections.Listeners, Sections.Protocols)),
-        new("Nav_Protection", "connection-guard", PAGES(Sections.ConnectionGuard, Sections.ConcurrencyGate, Sections.PolicyRateLimiter, Sections.TokenBucketLimiter)),
+        new("Nav_Protection", "connection-guard", PAGES(Sections.ConnectionGuard, Sections.PolicyRateLimiter, Sections.TokenBucketLimiter)),
         Analysis,
     ];
 

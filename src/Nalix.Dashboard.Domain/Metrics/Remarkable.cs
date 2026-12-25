@@ -88,8 +88,8 @@ public static class Remarkable
     public static Remark Of(string field, double value) => field switch
     {
         "UnhealthyPoolCount" when value > 0 => Remark.Problem,
-        "TotalLeaked" when value > 0 => Remark.Notable,
-        "AverageTimeMs" or "AverageWorkerWaitTimeMs" when value >= SlowMs => Remark.Notable,
+        "TotalLeaked" or "HandlerErrors" or "Timeouts" or "Denied" when value > 0 => Remark.Notable,
+        "AverageTimeMs" or "P95TimeMs" or "AverageWorkerWaitTimeMs" when value >= SlowMs => Remark.Notable,
         _ => Remark.None,
     };
 

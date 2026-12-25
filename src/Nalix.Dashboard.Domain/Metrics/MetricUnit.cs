@@ -26,6 +26,16 @@ public static class MetricUnit
         return field.EndsWith("PerSecond", StringComparison.Ordinal) && field.Contains("Bytes", StringComparison.Ordinal);
     }
 
+    /// <summary>Tells whether a metric is a size in bytes, as <c>TotalBytesSent</c> and <c>CongestionWindow</c> are.</summary>
+    /// <param name="field">The field name.</param>
+    /// <returns><see langword="true"/> for a number of bytes, and not for bytes per second.</returns>
+    public static bool IsByteCount(string field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        return (field.Contains("Bytes", StringComparison.Ordinal) || field.EndsWith("CongestionWindow", StringComparison.Ordinal))
+            && !field.EndsWith("PerSecond", StringComparison.Ordinal);
+    }
+
     /// <summary>Gets the unit of a metric.</summary>
     /// <param name="path">The metric path or its last part.</param>
     /// <returns>The unit, or an empty text for a plain number.</returns>
@@ -47,6 +57,6 @@ public static class MetricUnit
         }
 
         // "TotalBytesSent" and "PercentTimeInGc" name the unit in the middle or in front.
-        return field.Contains("Bytes", StringComparison.Ordinal) ? "bytes" : field.Contains("Percent", StringComparison.Ordinal) ? "%" : string.Empty;
+        return IsByteCount(field) ? "bytes" : field.Contains("Percent", StringComparison.Ordinal) ? "%" : string.Empty;
     }
 }

@@ -267,4 +267,50 @@
   <data name="StaleEntrySeconds" xml:space="preserve"><value>Hạn của mục cũ</value></data>
   <data name="TokenScale" xml:space="preserve"><value>Hệ số token</value></data>
   <data name="Value" xml:space="preserve"><value>Giá trị</value></data>
+  <data name="HandlerErrors" xml:space="preserve"><value>Lỗi handler</value></data>
+  <data name="Timeouts" xml:space="preserve"><value>Quá hạn</value></data>
+  <data name="Denied" xml:space="preserve"><value>Bị từ chối</value></data>
+  <data name="P50TimeMs" xml:space="preserve"><value>Thời gian P50</value></data>
+  <data name="P95TimeMs" xml:space="preserve"><value>Thời gian P95</value></data>
+  <data name="P99TimeMs" xml:space="preserve"><value>Thời gian P99</value></data>
+  <data name="WindowSeconds" xml:space="preserve"><value>Khoảng đo P50–P99</value></data>
+  <data name="Handlers" xml:space="preserve"><value>Theo từng handler</value></data>
+  <data name="OpCode" xml:space="preserve"><value>Mã lệnh</value></data>
+  <data name="TotalTimeMs" xml:space="preserve"><value>Tổng thời gian</value></data>
+  <data name="LifetimeAvgMs" xml:space="preserve"><value>Thời gian giữ TB</value></data>
+  <data name="LifetimeP95Ms" xml:space="preserve"><value>Thời gian giữ P95</value></data>
+  <data name="LifetimeMaxMs" xml:space="preserve"><value>Thời gian giữ lâu nhất</value></data>
+  <data name="TotalEvicted" xml:space="preserve"><value>Tổng bị đẩy ra</value></data>
+  <data name="TotalReplaced" xml:space="preserve"><value>Tổng bị ghi đè</value></data>
+  <data name="TotalDiscarded" xml:space="preserve"><value>Tổng bị dọn bỏ</value></data>
+  <data name="StoreType" xml:space="preserve"><value>Loại kho phiên</value></data>
+  <data name="PendingTickets" xml:space="preserve"><value>Vé đang chờ</value></data>
+  <data name="ReceiveWorkers" xml:space="preserve"><value>Số worker nhận</value></data>
+  <data name="MaxSessions" xml:space="preserve"><value>Số phiên tối đa</value></data>
+  <data name="TicketLifetimeSeconds" xml:space="preserve"><value>Hạn của vé</value></data>
+  <data name="SocketReceiveBufferSize" xml:space="preserve"><value>Bộ đệm nhận của socket</value></data>
+  <data name="SocketSendBufferSize" xml:space="preserve"><value>Bộ đệm gửi của socket</value></data>
+  <data name="IdleTimeoutMs" xml:space="preserve"><value>Hạn chờ khi im lặng</value></data>
+  <data name="Channels" xml:space="preserve"><value>Số kênh</value></data>
+  <data name="TicketsIssued" xml:space="preserve"><value>Vé đã cấp</value></data>
+  <data name="TicketsExpired" xml:space="preserve"><value>Vé hết hạn</value></data>
+  <data name="TotalGuardRejections" xml:space="preserve"><value>Bị ConnectionGuard từ chối</value></data>
+  <data name="BytesReceived" xml:space="preserve"><value>Đã nhận</value></data>
+  <data name="DroppedMalformed" xml:space="preserve"><value>Bỏ vì sai định dạng</value></data>
+  <data name="DroppedUnknown" xml:space="preserve"><value>Bỏ vì không rõ kết nối</value></data>
+  <data name="DroppedUnauthenticated" xml:space="preserve"><value>Bỏ vì không xác thực được</value></data>
+  <data name="Timers" xml:space="preserve"><value>Bộ hẹn giờ</value></data>
+  <data name="Fired" xml:space="preserve"><value>Số lần kích hoạt</value></data>
+  <data name="StaleSkips" xml:space="preserve"><value>Bỏ qua vì đã cũ</value></data>
+  <data name="Engines" xml:space="preserve"><value>Truyền tin của các phiên đang mở</value></data>
+  <data name="SampledSessions" xml:space="preserve"><value>Số phiên được đo</value></data>
+  <data name="AverageRttUs" xml:space="preserve"><value>RTT TB</value></data>
+  <data name="MinMtu" xml:space="preserve"><value>MTU nhỏ nhất</value></data>
+  <data name="TotalCongestionWindow" xml:space="preserve"><value>Tổng cửa sổ tắc nghẽn</value></data>
+  <data name="TotalBytesInFlight" xml:space="preserve"><value>Đang trên đường truyền</value></data>
+  <data name="DatagramsSent" xml:space="preserve"><value>Datagram đã gửi</value></data>
+  <data name="DatagramsLost" xml:space="preserve"><value>Datagram bị mất</value></data>
+  <data name="DatagramsDropped" xml:space="preserve"><value>Datagram bị bỏ</value></data>
+  <data name="WebSocket" xml:space="preserve"><value>WebSocket</value></data>
+  <data name="TotalMessagesSent" xml:space="preserve"><value>Tổng tin đã gửi</value></data>
 </root>

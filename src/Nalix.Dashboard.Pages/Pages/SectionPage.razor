@@ -80,6 +80,11 @@ else
     private LaneSpec Lane(string path)
     {
         Func<UiTone>? tone = Remarkable.Of(MetricPaths.FieldOf(path), 1) == Remark.Problem ? () => Latest(path) > 0 ? UiTone.Warn : UiTone.Neutral : null;
+        if (path == HandlerTimes.P95Path)
+        {
+            return new LaneSpec(L["Lane_" + path], path, Facts: HandlerTimeFacts, Now: () => HandlerTime("P95TimeMs"));
+        }
+
         return SectionHighlights.Beside(path) is { } average
             ? new LaneSpec(L["Lane_" + path], path, Facts: () => Average(average), Tone: tone)
             : new LaneSpec(L["Lane_" + path], path, Tone: tone);
@@ -87,6 +92,18 @@ else
 
     private IReadOnlyList<UiFact> Average(string path) => double.IsFinite(Latest(path))
         ? [new UiFact(L["Beside_Average", Show(path)], Remarkable.Of(MetricPaths.FieldOf(path), Latest(path)) != Remark.None)]
+        : [];
+
+    private double? HandlerTime(string field) => HandlerTimes.Read(Store.GetSection(Sections.Dispatch), field);
+
+    // The other two percentiles, and how far back all three look: the server says so anew with every report.
+    private IReadOnlyList<UiFact> HandlerTimeFacts() => HandlerTime("WindowSeconds") is { } seconds
+        ?
+        [
+            new UiFact(L["Beside_P50", UiFormat.Duration(HandlerTime("P50TimeMs") ?? double.NaN)]),
+            new UiFact(L["Beside_P99", UiFormat.Duration(HandlerTime("P99TimeMs") ?? double.NaN)]),
+            new UiFact(L["Beside_Window", UiFormat.Duration(seconds * 1000)]),
+        ]
         : [];
 
     private void ToggleRaw() => _raw = !_raw;

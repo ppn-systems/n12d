@@ -48,8 +48,101 @@
       "TotalErrors": 0,
       "DeserializationErrors": 0,
       "AverageTimeMs": 0.42,
-      "MaxTimeMs": 39.4
-    }
+      "MaxTimeMs": 39.4,
+      "HandlerErrors": 3,
+      "Timeouts": 1,
+      "Denied": 5,
+      "P50TimeMs": 0.21,
+      "P95TimeMs": 12,
+      "P99TimeMs": 31,
+      "WindowSeconds": 90
+    },
+    "Handlers": [
+      {
+        "Name": "MovementController.Move",
+        "OpCode": 258,
+        "TotalExecutions": 6120400,
+        "HandlerErrors": 0,
+        "Timeouts": 0,
+        "Denied": 0,
+        "AverageTimeMs": 0.3,
+        "MaxTimeMs": 18.2,
+        "P50TimeMs": 0.18,
+        "P95TimeMs": 0.9,
+        "P99TimeMs": 4.1,
+        "TotalTimeMs": 1836120
+      },
+      {
+        "Name": "CombatController.CastSkill",
+        "OpCode": 513,
+        "TotalExecutions": 1840210,
+        "HandlerErrors": 3,
+        "Timeouts": 1,
+        "Denied": 0,
+        "AverageTimeMs": 0.71,
+        "MaxTimeMs": 39.4,
+        "P50TimeMs": 0.4,
+        "P95TimeMs": 14,
+        "P99TimeMs": 33,
+        "TotalTimeMs": 1306549.1
+      },
+      {
+        "Name": "InventoryController.MoveItem",
+        "OpCode": 771,
+        "TotalExecutions": 620030,
+        "HandlerErrors": 0,
+        "Timeouts": 0,
+        "Denied": 0,
+        "AverageTimeMs": 0.82,
+        "MaxTimeMs": 22.6,
+        "P50TimeMs": 0.5,
+        "P95TimeMs": 3.2,
+        "P99TimeMs": 9.8,
+        "TotalTimeMs": 508424.6
+      },
+      {
+        "Name": "ChatController.Send",
+        "OpCode": 1025,
+        "TotalExecutions": 410802,
+        "HandlerErrors": 0,
+        "Timeouts": 0,
+        "Denied": 2,
+        "AverageTimeMs": 0.12,
+        "MaxTimeMs": 8.4,
+        "P50TimeMs": 0.08,
+        "P95TimeMs": 0.3,
+        "P99TimeMs": 1.1,
+        "TotalTimeMs": 49296.24
+      },
+      {
+        "Name": "GuildController.Invite",
+        "OpCode": 1282,
+        "TotalExecutions": 20118,
+        "HandlerErrors": 0,
+        "Timeouts": 0,
+        "Denied": 0,
+        "AverageTimeMs": 1.9,
+        "MaxTimeMs": 31,
+        "P50TimeMs": 1.4,
+        "P95TimeMs": 6.5,
+        "P99TimeMs": 19,
+        "TotalTimeMs": 38224.2
+      },
+      {
+        "Name": "AccountController.ChangePassword",
+        "OpCode": 4097,
+        "TotalExecutions": 212,
+        "HandlerErrors": 0,
+        "Timeouts": 0,
+        "Denied": 3,
+        "AverageTimeMs": 24.6,
+        "MaxTimeMs": 38.1,
+        "P50TimeMs": null,
+        "P95TimeMs": null,
+        "P99TimeMs": null,
+        "TotalTimeMs": 5215.2
+      }
+    ]
   },
   "Tasks": {
     "UtcNow": "2026-01-15T09:30:00Z",
@@ -376,7 +469,10 @@
         "Outstanding": 0,
         "PeakOutstanding": 0,
         "ConsecutiveFailures": 0,
-        "Status": "OK"
+        "Status": "OK",
+        "LifetimeAvgMs": 0.8,
+        "LifetimeP95Ms": 2.4,
+        "LifetimeMaxMs": 61.5
       },
       {
         "Type": "Nalix.Network.Internal.Connections.ConnectionBacking",
@@ -394,7 +490,10 @@
         "Outstanding": 3,
         "PeakOutstanding": 3,
         "ConsecutiveFailures": 0,
-        "Status": "OK"
+        "Status": "OK",
+        "LifetimeAvgMs": 5400000,
+        "LifetimeP95Ms": 9100000,
+        "LifetimeMaxMs": 27000000
       },
       {
         "Type": "Nalix.Network.Connections.ConnectionEventArgs",
@@ -525,7 +624,10 @@
       "ActiveSessions": 1290,
       "TotalStored": 88390,
       "TotalConsumed": 5088,
-      "TotalExpired": 82012
+      "TotalExpired": 82012,
+      "TotalEvicted": 0,
+      "TotalReplaced": 0,
+      "TotalDiscarded": 0
     }
   },
   "Listeners": {
@@ -570,7 +672,7 @@
       "State": "RUNNING",
       "Disposed": false,
       "Sessions": 118,
-      "PendingTickets": 0,
+      "PendingTickets": 2,
       "Configuration": {
         "ReceiveWorkers": 1,
         "MaxSessions": 100000,
@@ -595,19 +697,19 @@
       },
       "Timers": {
         "Running": true,
-        "Fired": 0,
-        "StaleSkips": 0
+        "Fired": 412,
+        "StaleSkips": 9
       },
       "Engines": {
-        "SampledSessions": 0,
-        "AverageRttUs": 0,
-        "MinMtu": 0,
-        "TotalCongestionWindow": 0,
-        "TotalBytesInFlight": 0,
-        "DatagramsSent": 0,
-        "DatagramsReceived": 0,
-        "DatagramsLost": 0,
-        "DatagramsDropped": 0
+        "SampledSessions": 118,
+        "AverageRttUs": 38400,
+        "MinMtu": 1232,
+        "TotalCongestionWindow": 3866624,
+        "TotalBytesInFlight": 412672,
+        "DatagramsSent": 6900412,
+        "DatagramsReceived": 7010220,
+        "DatagramsLost": 1204,
+        "DatagramsDropped": 37
       }
     },
     "WEBSOCKET": {
@@ -659,6 +761,7 @@
       "UtcNow": "2026-01-15T09:30:00Z",
       "IsDisposed": false,
       "TotalMessages": 5120331,
+      "TotalMessagesSent": 10240662,
       "TotalErrors": 0,
       "IsAccepting": true,
       "KeepConnectionOpen": true
@@ -667,6 +770,7 @@
       "UtcNow": "2026-01-15T09:30:00Z",
       "IsDisposed": false,
       "TotalMessages": 7120273,
+      "TotalMessagesSent": 14240546,
       "TotalErrors": 0,
       "IsAccepting": true,
       "KeepConnectionOpen": true
@@ -675,6 +779,7 @@
       "UtcNow": "2026-01-15T09:30:00Z",
       "IsDisposed": false,
       "TotalMessages": 4000112,
+      "TotalMessagesSent": 8000224,
       "TotalErrors": 0,
       "IsAccepting": true,
       "KeepConnectionOpen": true

@@ -92,7 +92,11 @@
                 continue;
             }
 
-            if (ChartWindow.Slice(Series(spec.Path), spec.Label, 1, window) is not { } first)
+            double? now = spec.Now?.Invoke();
+            UiChartSeries? first = now is null
+                ? ChartWindow.Slice(Series(spec.Path), spec.Label, 1, window)
+                : ChartWindow.SliceUpTo(Series(spec.Path), spec.Label, 1, window, Store.History.LatestTime);
+            if (first is null)
             {
                 continue;
             }
@@ -109,6 +113,7 @@
                 MetricUrl(spec.Path))
             {
                 Facts = spec.Facts?.Invoke() ?? [],
+                Now = now,
             });
         }
     }
