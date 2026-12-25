@@ -301,7 +301,7 @@ dotnet test tests/Nalix.Dashboard.E2E.Tests -c Release                 # add --f
   next version, for the offline and update tests.
 - `Nalix.Dashboard.FakeServer` hosts `Nalix.Hosting` with the two opcodes above and answers from `reports.json`, in a process
   of its own so that a test can kill it. The key is generated for each run; `N12D_FAKE_CONNECTIONS` tells two servers apart,
-  and `N12D_FAKE_WITHOUT` and `N12D_FAKE_NULL` leave fields out or send them as null. `Nalix.Hosting` must have the version of `Nalix.SDK`.
+  `N12D_FAKE_WITHOUT` leaves fields out, and `N12D_FAKE_VALUES` sends others than those of the file, `null` included. `Nalix.Hosting` must have the version of `Nalix.SDK`.
 - Every page of `NavModel` is opened at 360 and 1440 px in both languages; a new page is covered without a new test.
 - Wait for a condition, never for a time, and find elements by role, label or id. `DashboardPage` is the one place that knows
   the connect form and the header.

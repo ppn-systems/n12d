@@ -26,9 +26,7 @@ public static class ChartWindow
             return null;
         }
 
-        long cutoff = windowSeconds <= 0 ? long.MinValue : series.LatestTime - (windowSeconds * 1000L);
-        (long[] times, double[] values) = series.Since(cutoff);
-        return new UiChartSeries(name, times, values, UiTone.Accent, slot) { Breaks = series.BreaksSince(cutoff) };
+        return CUT(series, name, slot, windowSeconds, series.LatestTime);
     }
 
     /// <summary>
@@ -43,17 +41,16 @@ public static class ChartWindow
     /// <returns>The chart series; its last sample is at <paramref name="now"/>.</returns>
     public static UiChartSeries SliceUpTo(MetricSeries? series, string name, int slot, int windowSeconds, long now)
     {
-        long cutoff = windowSeconds <= 0 ? long.MinValue : now - (windowSeconds * 1000L);
-        (long[] times, double[] values) = series?.Since(cutoff) ?? ([], []);
-        int[] breaks = series?.BreaksSince(cutoff) ?? [];
-        if (times.Length == 0 || times[^1] < now)
+        UiChartSeries cut = CUT(series, name, slot, windowSeconds, now);
+        if (cut.Times.Length > 0 && cut.Times.Span[^1] >= now)
         {
-            breaks = [.. breaks, times.Length];
-            times = [.. times, now];
-            values = [.. values, double.NaN];
+            return cut;
         }
 
-        return new UiChartSeries(name, times, values, UiTone.Accent, slot) { Breaks = breaks };
+        long[] times = [.. cut.Times.Span, now];
+        double[] values = [.. cut.Values.Span, double.NaN];
+        int[] breaks = [.. cut.Breaks.Span, cut.Times.Length];
+        return cut with { Times = times, Values = values, Breaks = breaks };
     }
 
     /// <summary>
@@ -85,5 +82,13 @@ public static class ChartWindow
         }
 
         return series with { Values = perMinute };
+    }
+
+    // The samples within the window that ends at a moment.
+    private static UiChartSeries CUT(MetricSeries? series, string name, int slot, int windowSeconds, long end)
+    {
+        long cutoff = windowSeconds <= 0 ? long.MinValue : end - (windowSeconds * 1000L);
+        (long[] times, double[] values) = series?.Since(cutoff) ?? ([], []);
+        return new UiChartSeries(name, times, values, UiTone.Accent, slot) { Breaks = series?.BreaksSince(cutoff) ?? [] };
     }
 }

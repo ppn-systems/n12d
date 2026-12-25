@@ -24,8 +24,8 @@ internal sealed class FakeServerProcess : IAsyncDisposable
     private IReadOnlyList<string> _without = [];
     private Process? _process;
 
-    /// <summary>Gets or sets the dot paths of the reports it sends as <c>null</c>, from the next start on.</summary>
-    public IReadOnlyList<string> Nulls { get; set; } = [];
+    /// <summary>Gets or sets the values it sends instead of those in the file, each as <c>path=json</c>, from the next start on.</summary>
+    public IReadOnlyList<string> Values { get; set; } = [];
 
     /// <summary>Gets the access key, made for this run.</summary>
     public string Key { get; } = RandomNumberGenerator.GetHexString(64, lowercase: true);
@@ -36,11 +36,11 @@ internal sealed class FakeServerProcess : IAsyncDisposable
     /// <summary>Starts a server on a free port.</summary>
     /// <param name="connections">The number of connections it reports; the usual 1,284 when omitted.</param>
     /// <param name="without">Dot paths of the reports it leaves out.</param>
-    /// <param name="nulls">Dot paths of the reports it sends as <c>null</c>.</param>
+    /// <param name="values">Values it sends instead of those in the file, each as <c>path=json</c>.</param>
     /// <returns>The running server.</returns>
-    public static async Task<FakeServerProcess> StartAsync(int? connections = null, IReadOnlyList<string>? without = null, IReadOnlyList<string>? nulls = null)
+    public static async Task<FakeServerProcess> StartAsync(int? connections = null, IReadOnlyList<string>? without = null, IReadOnlyList<string>? values = null)
     {
-        FakeServerProcess server = new() { _connections = connections, _without = without ?? [], Nulls = nulls ?? [] };
+        FakeServerProcess server = new() { _connections = connections, _without = without ?? [], Values = values ?? [] };
         for (int attempt = 1; ; attempt++)
         {
             // Another program can take the port between finding and using it.
@@ -105,7 +105,7 @@ internal sealed class FakeServerProcess : IAsyncDisposable
         }
 
         start.Environment["N12D_FAKE_WITHOUT"] = string.Join(',', _without);
-        start.Environment["N12D_FAKE_NULL"] = string.Join(',', Nulls);
+        start.Environment["N12D_FAKE_VALUES"] = string.Join(',', Values);
 
         TaskCompletionSource<bool> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
         ConcurrentQueue<string> output = new();

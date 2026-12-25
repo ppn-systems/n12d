@@ -20,6 +20,8 @@ public sealed class HandlerTimeTests(TestBed bed) : BrowserTest(bed)
         "Dispatch.PipelineMetrics.P99TimeMs",
     ];
 
+    private static readonly string[] s_noPercentiles = [.. s_percentiles.Select(static path => path + "=null")];
+
     [Fact]
     public async Task Overview_and_dispatch_page_show_the_percentiles_and_the_handlers()
     {
@@ -70,7 +72,8 @@ public sealed class HandlerTimeTests(TestBed bed) : BrowserTest(bed)
     [Fact]
     public async Task Without_a_packet_lately_the_percentiles_are_a_dash()
     {
-        await using FakeServerProcess server = await FakeServerProcess.StartAsync(nulls: s_percentiles);
+        await using FakeServerProcess server = await FakeServerProcess.StartAsync(values:
+            [.. s_noPercentiles, "Dispatch.PipelineMetrics.WindowSeconds=67"]);
         DashboardPage page = await NewPageAsync();
         await page.OpenAsync();
         await page.ConnectAsync(server);
@@ -81,6 +84,7 @@ public sealed class HandlerTimeTests(TestBed bed) : BrowserTest(bed)
         await Expect(time).ToContainTextAsync(new Regex(@"Handler time \(P95\)\s*—"));
         await Expect(time).ToContainTextAsync("P50 —");
         await Expect(time).ToContainTextAsync("P99 —");
+        await Expect(time).ToContainTextAsync("over the last 1m 7s");
         AssertNone(page.Errors);
     }
 
@@ -96,7 +100,7 @@ public sealed class HandlerTimeTests(TestBed bed) : BrowserTest(bed)
         await OPEN_DISPATCH(page);
         await Expect(page.Lane("Handler time")).ToContainTextAsync(new Regex(@"\(P95\)\s*12 ms"));
 
-        server.Nulls = s_percentiles;
+        server.Values = s_noPercentiles;
         await server.RestartAsync();
 
         await Expect(page.Lane("Handler time")).ToContainTextAsync(new Regex(@"\(P95\)\s*—"));

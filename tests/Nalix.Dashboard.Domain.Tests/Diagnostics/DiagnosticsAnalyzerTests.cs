@@ -5,6 +5,7 @@ using System.Globalization;
 using Nalix.Dashboard.Domain.Diagnostics;
 using Nalix.Dashboard.Domain.Metrics;
 using Nalix.Dashboard.Domain.Notices;
+using Nalix.Dashboard.Domain.Reports;
 using Nalix.Dashboard.Domain.Tests.TestSupport;
 using Nalix.Dashboard.TestKit;
 
@@ -89,6 +90,28 @@ public sealed class DiagnosticsAnalyzerTests
             _ = server.Run(To - From - seconds + 140);
             List<DiagnosticFinding> findings = _analyzer.Analyze(server.History, []);
             Assert.Equal(1, findings.Count(static f => f.Severity == FindingSeverity.Critical));
+            Assert.Equal(HealthLevel.Healthy, Verdict(server, findings).Level);
+        }
+    }
+
+    // Slower than the others: the P95 of one or two slow packets stays high for minutes on a quiet server.
+    [Fact]
+    public void SlowHandlers_AreCriticalAfterSixMinutesAndThenForgotten()
+    {
+        const int From = 300;
+        const int To = 700;
+        for (int seed = 0; seed < 20; seed++)
+        {
+            SimulatedServer server = new(seed) { HandlerTime = static i => i is >= From and < To ? 1500 : null };
+
+            Assert.Equal(HealthLevel.Healthy, Verdict(server.Run(From)).Level);
+            Assert.Equal(HealthLevel.Healthy, Verdict(server.Run(360)).Level);
+            Assert.Equal(HealthLevel.Critical, Verdict(server.Run(5)).Level);
+
+            // Some minutes after it is over, the page still lists it and the headline no longer does.
+            _ = server.Run(To - server.Second + 180);
+            List<DiagnosticFinding> findings = _analyzer.Analyze(server.History, []);
+            Assert.Equal(HandlerTimes.P95Path, Assert.Single(findings, static f => f.Severity == FindingSeverity.Critical).Metric);
             Assert.Equal(HealthLevel.Healthy, Verdict(server, findings).Level);
         }
     }

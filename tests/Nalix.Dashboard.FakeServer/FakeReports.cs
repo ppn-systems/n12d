@@ -47,8 +47,8 @@ public sealed class FakeReports
     /// <summary>Initializes a new instance of the <see cref="FakeReports"/> class.</summary>
     /// <param name="connections">The number of connections to report instead of the one in the file, to tell two servers apart.</param>
     /// <param name="without">Dot paths to leave out, as an older server or one without a component does.</param>
-    /// <param name="nulls">Dot paths to send as <c>null</c>.</param>
-    public FakeReports(int? connections = null, IReadOnlyList<string>? without = null, IReadOnlyList<string>? nulls = null)
+    /// <param name="values">Values to send instead of those in the file, each as <c>path=json</c>.</param>
+    public FakeReports(int? connections = null, IReadOnlyList<string>? without = null, IReadOnlyList<string>? values = null)
     {
         using Stream file = typeof(FakeReports).Assembly.GetManifestResourceStream("reports.json")!;
         JsonNode reports = JsonNode.Parse(file)!;
@@ -63,10 +63,11 @@ public sealed class FakeReports
             _ = parent.Remove(name);
         }
 
-        foreach (string path in nulls ?? [])
+        foreach (string pair in values ?? [])
         {
-            (JsonObject parent, string name) = LOCATE(reports, path);
-            parent[name] = null;
+            string[] parts = pair.Split('=', 2);
+            (JsonObject parent, string name) = LOCATE(reports, parts[0]);
+            parent[name] = JsonNode.Parse(parts[1]);
         }
 
         _reports = JsonSerializer.SerializeToElement(reports);
