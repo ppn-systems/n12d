@@ -3,9 +3,9 @@
 
 using Nalix.Dashboard.Application.Connection;
 using Nalix.Dashboard.Application.Logging;
-using Nalix.Dashboard.Application.Tests.TestSupport;
 using Nalix.Dashboard.Domain.Connection;
 using Nalix.Dashboard.Domain.Notices;
+using Nalix.Dashboard.TestKit;
 
 namespace Nalix.Dashboard.Application.Tests.Connection;
 

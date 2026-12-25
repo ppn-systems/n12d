@@ -1,6 +1,7 @@
 // Copyright (c) 2026 PPN Corporation. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using Nalix.Dashboard.TestKit;
 using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Components;
@@ -11,7 +12,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
 using Nalix.Dashboard.Application;
 using Nalix.Dashboard.Application.Diagnostics;
-using Nalix.Dashboard.Application.Tests.TestSupport;
 using Nalix.Dashboard.Controls;
 using Nalix.Dashboard.Controls.Localization;
 using Nalix.Dashboard.Domain.Connection;
