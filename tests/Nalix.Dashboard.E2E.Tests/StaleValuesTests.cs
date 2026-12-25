@@ -46,12 +46,23 @@ public sealed class StaleValuesTests(TestBed bed) : BrowserTest(bed)
         await Expect(tile).ToHaveTextAsync("1,284");
         await Expect(legend).ToHaveTextAsync("1,284");
 
+        await page.Main.GetByRole(AriaRole.Button, new() { Name = "Set a limit" }).ClickAsync();
+        await page.Main.GetByLabel("Limit", new() { Exact = true }).FillAsync("100");
+        await page.Main.GetByLabel("For at least").SelectOptionAsync("5");
+        await page.Main.GetByRole(AriaRole.Button, new() { Name = "Set a limit" }).ClickAsync();
+        ILocator finding = page.Main.Locator(".finding").Filter(new() { HasText = "above the limit of 100" });
+        await Expect(finding).ToContainTextAsync("1,284, above the limit of 100 for the last");
+
         server.Values = ["Connections.TotalConnections=null", "Process.ManagedHeapBytes=null"];
         await server.RestartAsync();
 
         await Expect(tile).ToHaveTextAsync("—");
         await Expect(legend).ToHaveTextAsync("—");
         await Expect(page.Main.Locator(".uilc__line")).ToHaveAttributeAsync("d", new Regex("^M"));
+
+        // No new number comes, and still the card moves on: the breach is over, from one time to another.
+        await Expect(finding).ToContainTextAsync("Was above the limit of 100");
+        await Expect(finding.Locator(".finding-time")).ToContainTextAsync("–");
 
         await page.Tab.GetByRole(AriaRole.Navigation, new() { Name = page.Words.Areas, Exact = true }).GetByRole(AriaRole.Link, new() { Name = "Overview" }).ClickAsync();
         await Expect(page.Lane("Connections")).ToContainTextAsync("—");

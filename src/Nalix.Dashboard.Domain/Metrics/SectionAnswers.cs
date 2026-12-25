@@ -52,9 +52,7 @@ internal sealed class SectionAnswers
     public bool IsCurrent(MetricSeries series)
     {
         // Looked up as a span, because every figure on screen asks at every sample.
-        int end = series.Path.AsSpan().IndexOfAny('.', '[');
-        bool isOfSection = end > 0;
-        long answered = isOfSection && _times.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(series.Path.AsSpan(0, end), out long time)
+        long answered = _times.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(Sections.KeyOf(series.Path), out long time)
             ? time
             : _latest;
         return series.Count > 0 && series.LatestTime == answered;

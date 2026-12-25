@@ -3,4 +3,8 @@
     <ProjectReference Include="..\..\src\Nalix.Dashboard.Pages\Nalix.Dashboard.Pages.csproj" />
     <ProjectReference Include="..\Nalix.Dashboard.TestKit\Nalix.Dashboard.TestKit.csproj" />
   </ItemGroup>
+  <!-- The stand-in for a server, without the tests around it. -->
+  <ItemGroup>
+    <Compile Include="..\Nalix.Dashboard.Application.Tests\TestSupport\FakeServer.cs" LinkBase="TestSupport" />
+  </ItemGroup>
 </Project>

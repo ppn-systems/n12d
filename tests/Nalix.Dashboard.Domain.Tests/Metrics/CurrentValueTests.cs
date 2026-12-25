@@ -111,6 +111,49 @@ public sealed class CurrentValueTests
     }
 
     [Fact]
+    public void ATotalThatDidNotComeAgain_IsNotKnown()
+    {
+        Feed(1000, 100_000, 100);
+        Feed(2000, 101_000, 200);
+        Record(3000, """{"Sessions":{"TotalStoresAttempted":null}}""");
+
+        Assert.True(double.IsNaN(_history.Rate(Counter)!.Total));
+    }
+
+    [Fact]
+    public void AClockSetBack_CostsAFastCounterOneRate()
+    {
+        const long fortnight = 14 * 86_400_000L;
+        long time = 10_000_000;
+        for (int i = 0; i < 60; i++)
+        {
+            time += i == 20 ? -3_600_000 : 1000;
+            Feed(time, fortnight + (i * 1000), 25_000_000 + (i * 20));
+            CounterRate rate = _history.Rate(Counter)!;
+
+            // The first sample has no rate either, and then the one the clock was set back at.
+            Assert.Equal(i is not (0 or 20), rate.IsCurrent);
+            Assert.True(!rate.IsCurrent || Math.Abs(rate.PerSecond.Latest - 20) < 1e-9, "20 a second");
+        }
+    }
+
+    [Fact]
+    public void AClockSetBack_CostsASlowCounterFifteenSeconds()
+    {
+        const long fortnight = 14 * 86_400_000L;
+        long time = 10_000_000;
+        for (int i = 0; i < 70; i++)
+        {
+            time += i == 30 ? -3_600_000 : 1000;
+            Feed(time, fortnight + (i * 1000), 500 + i);
+            CounterRate rate = _history.Rate(Counter)!;
+            Assert.True(rate.IsSlow, "a few hundred since a fortnight");
+            Assert.Equal(i is (>= 15 and < 30) or >= 45, rate.IsCurrent);
+            Assert.True(!rate.IsCurrent || Math.Abs(rate.PerSecond.Latest - 1) < 1e-9, "1 a second");
+        }
+    }
+
+    [Fact]
     public void AShareIsOfCurrentValuesOnly()
     {
         Record(1000, """{"Sessions":{"TotalStoresAttempted":100,"TotalStoresFailed":50}}""");

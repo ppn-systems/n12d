@@ -52,7 +52,7 @@ else
                 }
                 else
                 {
-                    <FindingList Findings="@_findings" Now="@data.LatestTime" />
+                    <FindingList Findings="@_findings" Now="@Store.History.LatestTime" />
                 }
             </UiCard>
         }
@@ -115,7 +115,6 @@ else
         }
 
         Summarize();
-        MarkCurrent();
         return true;
     }
 
@@ -140,29 +139,22 @@ else
 
     private string FormatTotal(double value) => UiFormat.Auto(Name, value);
 
-    // A value stops being current with a sample that brings no new number, so this is not part of the summary.
-    private void MarkCurrent()
-    {
-        bool isCurrent = _shown?.IsCurrent ?? (Data is { } data && Store.History.IsCurrent(data));
-        if (_chart.IsCurrent != isCurrent)
-        {
-            _chart = _chart with { IsCurrent = isCurrent };
-        }
-    }
-
     private void Summarize()
     {
         MetricSeries? data = Data;
-        if (data is null || data.Count == 0 || data.LatestTime == _analyzedAt)
+        // Once per sample, not once per new number: what is current, and whether a limit is breached now, changes without one.
+        if (data is null || data.Count == 0 || Store.History.LatestTime == _analyzedAt)
         {
             return;
         }
 
-        _analyzedAt = data.LatestTime;
+        _analyzedAt = Store.History.LatestTime;
 
         // A counter is read by how fast it grows, unless the viewer wants the total.
         _shown = _total ? null : Store.History.Rate(Path!);
-        _chart = _shown is null ? ChartWindow.Slice(data, Names.Short(Path!), 1, 0)! : ChartWindow.Slice(_shown, Names.Short(Path!), 1, 0);
+        _chart = _shown is null
+            ? ChartWindow.Slice(data, Names.Short(Path!), 1, 0)! with { IsCurrent = Store.History.IsCurrent(data) }
+            : ChartWindow.Slice(_shown, Names.Short(Path!), 1, 0);
         _min = double.PositiveInfinity;
         _max = double.NegativeInfinity;
         _chart.Extend(ref _min, ref _max);

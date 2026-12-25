@@ -10,7 +10,8 @@ namespace Nalix.Dashboard.Domain.Metrics;
 /// Each value covers the last ten seconds, or the last minute for a counter that grows by less than one a second:
 /// four events a minute are "4 a minute", not a row of zeros with a spike of 60 now and then. Bytes and time are amounts,
 /// not events, and are always read per second. A total that goes
-/// backwards, a restart of the server, or a stretch without samples, starts afresh.
+/// backwards, a restart of the server, a clock of the server that was set back, or a stretch without samples, starts
+/// afresh.
 /// </remarks>
 public sealed class CounterRate
 {
@@ -93,7 +94,8 @@ public sealed class CounterRate
     private void STEP(long number, long oldest)
     {
         (long time, double value) = _total.At(number);
-        if (_anchor < 0 || _total.IsBreak(number) || value < _total.At(number - 1).Value || _restarts.Between(_total.At(number - 1).Time, time))
+        if (_anchor < 0 || _total.IsBreak(number) || value < _total.At(number - 1).Value
+            || time <= _total.At(number - 1).Time || _restarts.Between(_total.At(number - 1).Time, time))
         {
             _anchor = number;
             _resumed = true;

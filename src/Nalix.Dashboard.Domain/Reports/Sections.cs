@@ -68,17 +68,25 @@ public static class Sections
             return null;
         }
 
-        int end = path.IndexOfAny(['.', '[']);
-        string key = end < 0 ? path : path[..end];
+        ReadOnlySpan<char> key = KeyOf(path);
         foreach (SectionInfo section in All)
         {
-            if (string.Equals(section.Key, key, StringComparison.Ordinal))
+            if (key.SequenceEqual(section.Key))
             {
                 return section;
             }
         }
 
         return null;
+    }
+
+    /// <summary>Gets the key of the section of a metric path: its first segment.</summary>
+    /// <param name="path">The metric path.</param>
+    /// <returns>The segment; the whole path when it has only one.</returns>
+    public static ReadOnlySpan<char> KeyOf(ReadOnlySpan<char> path)
+    {
+        int end = path.IndexOfAny('.', '[');
+        return end < 0 ? path : path[..end];
     }
 
     /// <summary>
